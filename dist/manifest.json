@@ -1,7 +1,7 @@
 {
   "name": "Daily-Challenge Reminder",
-  "description": "Reminds user to complete the LeetCode Daily Challenge Question",
-  "version": "0.2.1",
+  "description": "Reminds you to complete the LeetCode Daily Challenge, commits accepted solutions to GitHub and drafts LinkedIn posts",
+  "version": "0.5.1",
   "manifest_version": 3,
   "options_page": "settings.html",
   "background": {
@@ -13,10 +13,25 @@
     "128": "Recap.png"
   },
   "permissions": [
-    "cookies","alarms","notifications","storage"
+    "cookies",
+    "alarms",
+    "notifications",
+    "storage",
+    "webNavigation",
+    "identity",
+    "webRequest",
+    "clipboardWrite"
   ],
-  "host_permissions": [ "https://leetcode.com/*","https://codeforces.com/*"],
+  "host_permissions": [
+    "https://leetcode.com/*",
+    "https://codeforces.com/*",
+    "https://github.com/*",
+    "https://api.github.com/*",
+    "https://*.linkedin.com/*",
+    "https://*.workers.dev/*"
+  ],
   "action": {
     "default_popup": "popup.html"
-  }
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqayjtuxxNm4oL04E9BubgSFVTwGSixLkUll/v4++CODJwVFzVZeldRxlPAZ+47LE9Rk+tQ2YMy+KAtwhrej92gJ8ehhprk4eBDHfFunktuF9BdZeVt0akE3GGjLJJP4epbNAhfUFEnFKIFxQs5451d+Isd89+rUkgu044ZcaTYdjbJJEwRzqJcAPcFp5vwJy+pPRkDlmUgzR3p1dUvaYIEfq1Ui8eSQSJeLL2IW+CfnySK0jnHvIxwLDsyeQTVOQCZkGoyTtXpHs0DmC4DtfBTA6b6CKQVfA3Ru+Yx5lyA6NiSJugWzILT6ZsahNNQZSIoFzb5G4cZ1FZVr+RNLAxQIDAQAB"
 }

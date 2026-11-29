@@ -4,6 +4,9 @@ import { Alert, Button, Card, Container, Form } from "react-bootstrap";
 
 import "bootstrap/dist/css/bootstrap.min.css";
 
+import GitHubSection from "./GitHubSection";
+import LinkedInSection from "./LinkedInSection";
+
 // Detect the user's own timezone instead of assuming IST
 const USER_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -215,6 +218,10 @@ function Settings() {
           </div>
         )}
       </SectionCard>
+
+      <GitHubSection />
+
+      <LinkedInSection />
 
       <div className="d-flex justify-content-end">
         <Button variant="primary" onClick={saveSettings}>

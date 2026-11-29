@@ -1,10 +1,11 @@
 {
   "name": "Recap",
-  "version": "0.2.1",
+  "version": "0.5.1",
   "description": "Chrome extension that reminds you to solve LeetCode's daily challenge",
   "scripts": {
     "dev": "webpack --watch --config webpack.dev.js",
-    "build": "webpack --config webpack.prod.js"
+    "build": "webpack --config webpack.prod.js",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "bootstrap": "^5.1.3",

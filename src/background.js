@@ -1,4 +1,8 @@
 import { fetchCodeforcesStreak } from "./codeforces";
+import { fetchLeetCodeSnapshot, getCookie, isSnapshotCurrent } from "./leetcode";
+import { syncSubmission } from "./github/sync";
+import { handleLinkedInSubmission, postDraft } from "./linkedin/capture";
+import { getLinkedInState } from "./linkedin/store";
 
 const LEETCODE_ALARM = "Leetcode-Reminder";
 const CODEFORCES_ALARM = "Codeforces-Reminder";
@@ -6,6 +10,10 @@ const CODEFORCES_ALARM = "Codeforces-Reminder";
 const LEETCODE_NOTIF = "Leetcode Reminder";
 const LEETCODE_ERROR_NOTIF = "Leetcode Reminder Error";
 const CODEFORCES_NOTIF = "Codeforces Reminder";
+const GITHUB_NOTIF = "GitHub Sync";
+const LINKEDIN_NOTIF = "LinkedIn Draft";
+const GITHUB_CONNECT_NOTIF = "GitHub Connect";
+const NUDGE_EVERY_MS = 24 * 60 * 60 * 1000;
 
 const CODEFORCES_RETRY_MINUTES = 120; // mirrors LeetCode's own retry pattern
 
@@ -38,6 +46,21 @@ function getSettings() {
   });
 }
 
+function clearNotification(id) {
+  return new Promise((resolve) => chrome.notifications.clear(id, () => resolve()));
+}
+
+function createNotification(id, options) {
+  return new Promise((resolve) =>
+    chrome.notifications.create(id, options, () => {
+      if (chrome.runtime.lastError) {
+        console.error("Notification failed:", chrome.runtime.lastError.message);
+      }
+      resolve();
+    })
+  );
+}
+
 // ---------- failure counters, persisted across SW restarts ----------
 
 async function getFailureCount(key) {
@@ -51,7 +74,32 @@ async function setFailureCount(key, value) {
   await chrome.storage.local.set({ [key]: value });
 }
 
-// ---------- LeetCode scheduling ----------
+// ---------- Prefetch ----------
+// There is no separate prefetch timer. The LeetCode/Codeforces alarms below
+// (first check at the daily time, then every `retryInterval` minutes until the
+// challenge is done, then sleep until the next daily time) already fetch fresh
+// data and save it for the popup. prefetchAll() is only a one-off warm-up.
+
+async function prefetchCodeforces(handle) {
+  const data = await fetchCodeforcesStreak(handle);
+  await chrome.storage.local.set({
+    codeforcesSnapshot: { handle, data, fetchedAt: Date.now() },
+  });
+}
+
+async function prefetchAll() {
+  const settings = await getSettings();
+  const jobs = [fetchLeetCodeSnapshot()];
+  if (settings.codeforcesEnabled && settings.codeforcesHandle) {
+    jobs.push(prefetchCodeforces(settings.codeforcesHandle));
+  }
+  const results = await Promise.allSettled(jobs);
+  results.forEach((r) => {
+    if (r.status === "rejected") console.log("Prefetch failed:", r.reason);
+  });
+}
+
+// ---------- Shared scheduling ----------
 
 function nextDailyInstant(hourUTC, minuteUTC) {
   const now = new Date();
@@ -62,6 +110,8 @@ function nextDailyInstant(hourUTC, minuteUTC) {
   }
   return next.getTime();
 }
+
+// ---------- LeetCode scheduling ----------
 
 function scheduleLeetCodeDailyCheck(hourUTC, minuteUTC) {
   chrome.alarms.create(LEETCODE_ALARM, { when: nextDailyInstant(hourUTC, minuteUTC) });
@@ -98,8 +148,8 @@ async function rescheduleFromSettings() {
   if (settings.remindersEnabled) {
     scheduleLeetCodeDailyCheck(settings.dailyCheckHourUTC, settings.dailyCheckMinuteUTC);
   } else {
-    chrome.notifications.clear(LEETCODE_NOTIF);
-    chrome.notifications.clear(LEETCODE_ERROR_NOTIF);
+    await clearNotification(LEETCODE_NOTIF);
+    await clearNotification(LEETCODE_ERROR_NOTIF);
     await setFailureCount("leetcodeConsecutiveFailures", 0);
   }
 
@@ -107,9 +157,10 @@ async function rescheduleFromSettings() {
   if (settings.remindersEnabled && settings.codeforcesEnabled && settings.codeforcesHandle) {
     scheduleCodeforcesDailyCheck(settings.dailyCheckHourUTC, settings.dailyCheckMinuteUTC);
   } else {
-    chrome.notifications.clear(CODEFORCES_NOTIF);
+    await clearNotification(CODEFORCES_NOTIF);
     await setFailureCount("codeforcesConsecutiveFailures", 0);
   }
+
 }
 
 // Serialize all reschedule requests through one promise chain so concurrent
@@ -120,14 +171,35 @@ function requestReschedule() {
   return reschedulePromise;
 }
 
-chrome.runtime.onStartup.addListener(requestReschedule);
-chrome.runtime.onInstalled.addListener(requestReschedule);
+function onStartupOrInstall() {
+  requestReschedule();
+  prefetchAll(); // one-off warm-up so the first popup open is instant
+}
+
+chrome.runtime.onStartup.addListener(onStartupOrInstall);
+chrome.runtime.onInstalled.addListener(onStartupOrInstall);
 
 chrome.storage.onChanged.addListener(async (changes, area) => {
   if (area !== "local") return;
 
+  // The popup (or anything else) refreshed the snapshot and today's challenge
+  // is done: stop the retry loop now instead of waiting for the next alarm.
+  if ("leetcodeSnapshot" in changes) {
+    const snapshot = changes.leetcodeSnapshot.newValue;
+    if (snapshot?.challenge?.userStatus === "Finish" && isSnapshotCurrent(snapshot)) {
+      const settings = await getSettings();
+      if (settings.remindersEnabled) {
+        await clearNotification(LEETCODE_NOTIF);
+        await chrome.storage.local.remove("pendingProblemUrl");
+        scheduleLeetCodeDailyCheck(settings.dailyCheckHourUTC, settings.dailyCheckMinuteUTC);
+      }
+    }
+    return;
+  }
+
   if (RESCHEDULE_KEYS.some((key) => key in changes)) {
     requestReschedule();
+    prefetchAll(); // e.g. a new Codeforces handle should show up in the popup immediately
     return; // reschedule already clears notifications where relevant
   }
 
@@ -142,15 +214,141 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   }
 });
 
+// Refresh popup data right after the user signs in or out of LeetCode.
+chrome.cookies.onChanged.addListener(({ cookie }) => {
+  if (cookie.name === "LEETCODE_SESSION" && cookie.domain.includes("leetcode.com")) {
+    prefetchAll();
+  }
+});
+
 chrome.alarms.getAll((alarms) => {
   if (alarms.length === 0) {
     requestReschedule();
   }
 });
 
+
+// ---------- GitHub: commit accepted submissions ----------
+// LeetCode's new UI pushes /problems/<slug>/submissions/<id>/ into the address bar
+// when you hit Submit. That history change is our trigger; sync.js then waits for
+// the verdict and only commits it if it was Accepted (and fresh).
+
+const SUBMISSION_URL = /leetcode\.com\/problems\/[^/]+\/submissions\/(\d+)/;
+
+// Two triggers can fire for one submit (the judging poll and the address-bar change),
+// so a submission is only processed once at a time.
+const activeSubmissions = new Map();
+
+function handleSubmission(submissionId, manual) {
+  const key = String(submissionId);
+  if (activeSubmissions.has(key)) return activeSubmissions.get(key);
+  const promise = runSubmission(key, manual).finally(() => activeSubmissions.delete(key));
+  activeSubmissions.set(key, promise);
+  return promise;
+}
+
+async function runSubmission(submissionId, manual) {
+  // GitHub commit and LinkedIn draft are independent; run them side by side.
+  const [result, linkedin] = await Promise.all([
+    syncSubmission(submissionId, { manual }),
+    handleLinkedInSubmission(submissionId, { manual }),
+  ]);
+  const settings = await getSettings();
+
+  if (settings.notificationsEnabled && linkedin.status === "ok") {
+    await createNotification(LINKEDIN_NOTIF, {
+      type: "basic",
+      iconUrl: "Recap.png",
+      title: linkedin.autoPosted ? "Posted to LinkedIn" : "LinkedIn draft ready",
+      message: linkedin.autoPosted
+        ? linkedin.draft
+        : `${linkedin.draft}: open Recap to review and post.`,
+      priority: 0,
+    });
+  } else if (settings.notificationsEnabled && linkedin.status === "error") {
+    console.error("LinkedIn draft failed:", linkedin.error);
+  }
+
+  if (result.accepted && settings.notificationsEnabled) {
+    const { githubNudgeAt = 0 } = await chrome.storage.local.get("githubNudgeAt");
+    if (Date.now() - githubNudgeAt > NUDGE_EVERY_MS) {
+      await chrome.storage.local.set({ githubNudgeAt: Date.now() });
+      await createNotification(GITHUB_CONNECT_NOTIF, {
+        type: "basic",
+        iconUrl: "Recap.png",
+        title: "Save this solution to GitHub?",
+        message: "Click to connect GitHub in Recap's Settings. Accepted solutions are then committed automatically.",
+        priority: 0,
+      });
+    }
+  }
+
+  if (settings.notificationsEnabled) {
+    if (result.status === "ok" && result.changed.length > 0) {
+      await createNotification(GITHUB_NOTIF, {
+        type: "basic",
+        iconUrl: "Recap.png",
+        title: "Committed to GitHub",
+        message: `${result.problem} \u2192 ${result.repo}`,
+        priority: 0,
+      });
+    } else if (result.status === "error") {
+      await createNotification(GITHUB_NOTIF, {
+        type: "basic",
+        iconUrl: "Recap.png",
+        title: "GitHub sync failed",
+        message: result.error,
+        priority: 1,
+      });
+    }
+  }
+  return result;
+}
+
+chrome.webNavigation.onHistoryStateUpdated.addListener(
+  (details) => {
+    const match = details.url.match(SUBMISSION_URL);
+    if (match) handleSubmission(match[1], false);
+  },
+  { url: [{ hostSuffix: "leetcode.com", pathContains: "/submissions/" }] }
+);
+
+// Earlier trigger: right after you press Submit, LeetCode starts polling
+// /submissions/detail/<id>/check/ for the verdict. That request carries the submission id,
+// so we can start watching the verdict immediately instead of waiting for the page to change.
+chrome.webRequest.onBeforeRequest.addListener(
+  (details) => {
+    const match = details.url.match(/\/submissions\/detail\/(\d+)\/check/);
+    if (match) handleSubmission(match[1], false);
+  },
+  { urls: ["https://leetcode.com/submissions/detail/*/check/*"] }
+);
+
+// Messages from the popup: "Sync this submission" and "Post to LinkedIn"
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type === "github-sync-submission") {
+    handleSubmission(message.submissionId, true).then(sendResponse);
+    return true; // keep the channel open for the async response
+  }
+  if (message?.type === "linkedin-post") {
+    getLinkedInState()
+      .then(({ linkedinDraft }) =>
+        linkedinDraft
+          ? postDraft(linkedinDraft, message.text)
+          : { ok: false, error: "There's no draft to post." }
+      )
+      .then(sendResponse);
+    return true;
+  }
+});
+
 // ---------- Notification click handler ----------
 
 chrome.notifications.onClicked.addListener((notifId) => {
+  if (notifId === GITHUB_CONNECT_NOTIF) {
+    chrome.runtime.openOptionsPage();
+    return;
+  }
   if (notifId !== LEETCODE_NOTIF) return;
 
   chrome.storage.local.get("pendingProblemUrl", (data) => {
@@ -165,107 +363,56 @@ chrome.notifications.onClicked.addListener((notifId) => {
 async function handleLeetCodeAlarm(settings) {
   if (!settings.remindersEnabled) return;
 
-  const graphqlQuery = JSON.stringify({
-    query: `query questionOfToday {
-      activeDailyCodingChallengeQuestion {
-        date
-        userStatus
-        link
-        question {
-          acRate
-          difficulty
-          freqBar
-          frontendQuestionId: questionFrontendId
-          isFavor
-          paidOnly: isPaidOnly
-          status
-          title
-          titleSlug
-          hasVideoSolution
-          hasSolution
-          topicTags { name id slug }
-        }
-      }
-    }`,
-  });
+  try {
+    const session = await getCookie("LEETCODE_SESSION");
+    if (!session) throw new Error("Not signed in to LeetCode");
 
-  chrome.cookies.getAll(
-    { domain: "leetcode.com", name: "LEETCODE_SESSION" },
-    (cookies) => {
-      if (!cookies || cookies.length === 0) {
-        scheduleLeetCodeRetry(settings.retryInterval);
-        return;
-      }
+    // Always a fresh fetch (reminders must not use stale status); it also
+    // refreshes the snapshot the popup reads.
+    const { challenge } = await fetchLeetCodeSnapshot();
 
-      const headers = new Headers();
-      headers.append("Content-Type", "application/json");
-      headers.append("LEETCODE_SESSION", cookies[0].value);
+    await setFailureCount("leetcodeConsecutiveFailures", 0);
+    await clearNotification(LEETCODE_ERROR_NOTIF);
 
-      fetch("https://leetcode.com/graphql", {
-        method: "POST",
-        headers,
-        body: graphqlQuery,
-      })
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error(`LeetCode HTTP ${response.status}`);
-          }
-          return response.json();
-        })
-        .then(async (result) => {
-          const challenge = result?.data?.activeDailyCodingChallengeQuestion;
-          if (!challenge) {
-            throw new Error("Invalid LeetCode response");
-          }
+    if (challenge.userStatus !== "Finish") {
+      await chrome.storage.local.set({
+        pendingProblemUrl: "https://leetcode.com" + challenge.link,
+      });
 
-          await setFailureCount("leetcodeConsecutiveFailures", 0);
-          chrome.notifications.clear(LEETCODE_ERROR_NOTIF);
-
-          if (challenge.userStatus !== "Finish") {
-            const problemUrl = "https://leetcode.com" + challenge.link;
-            chrome.storage.local.set({ pendingProblemUrl: problemUrl });
-
-            if (settings.notificationsEnabled) {
-              chrome.notifications.clear(LEETCODE_NOTIF, () => {
-                chrome.notifications.create(LEETCODE_NOTIF, {
-                  type: "basic",
-                  iconUrl: "/Recap.png",
-                  title: "Daily-Challenge Reminder!",
-                  message:
-                    "You haven't completed today's Problem: " +
-                    challenge.question.title,
-                  priority: 2,
-                });
-              });
-            }
-
-            scheduleLeetCodeRetry(settings.retryInterval);
-          } else {
-            chrome.notifications.clear(LEETCODE_NOTIF);
-            chrome.storage.local.remove("pendingProblemUrl");
-            scheduleLeetCodeDailyCheck(settings.dailyCheckHourUTC, settings.dailyCheckMinuteUTC);
-          }
-        })
-        .catch(async (error) => {
-          console.log(error);
-          const failures = (await getFailureCount("leetcodeConsecutiveFailures")) + 1;
-          await setFailureCount("leetcodeConsecutiveFailures", failures);
-
-          if (failures === 3 && settings.notificationsEnabled) {
-            chrome.notifications.create(LEETCODE_ERROR_NOTIF, {
-              type: "basic",
-              iconUrl: "/Recap.png",
-              title: "Reminder check failing",
-              message:
-                "Couldn't reach LeetCode 3 times in a row — session cookie may have expired.",
-              priority: 1,
-            });
-          }
-
-          scheduleLeetCodeRetry(settings.retryInterval);
+      if (settings.notificationsEnabled) {
+        await clearNotification(LEETCODE_NOTIF);
+        await createNotification(LEETCODE_NOTIF, {
+          type: "basic",
+          iconUrl: "Recap.png",
+          title: "Daily-Challenge Reminder!",
+          message: "You haven't completed today's Problem: " + challenge.title,
+          priority: 2,
         });
+      }
+
+      scheduleLeetCodeRetry(settings.retryInterval);
+    } else {
+      await clearNotification(LEETCODE_NOTIF);
+      await chrome.storage.local.remove("pendingProblemUrl");
+      scheduleLeetCodeDailyCheck(settings.dailyCheckHourUTC, settings.dailyCheckMinuteUTC);
     }
-  );
+  } catch (error) {
+    console.error("LeetCode check failed:", error);
+    const failures = (await getFailureCount("leetcodeConsecutiveFailures")) + 1;
+    await setFailureCount("leetcodeConsecutiveFailures", failures);
+
+    if (failures === 3 && settings.notificationsEnabled) {
+      await createNotification(LEETCODE_ERROR_NOTIF, {
+        type: "basic",
+        iconUrl: "Recap.png",
+        title: "Reminder check failing",
+        message: "Couldn't reach LeetCode 3 times in a row — you may be signed out.",
+        priority: 1,
+      });
+    }
+
+    scheduleLeetCodeRetry(settings.retryInterval);
+  }
 }
 
 // ---------- Codeforces alarm handler ----------
@@ -274,26 +421,29 @@ async function handleCodeforcesAlarm(settings) {
   if (!settings.codeforcesEnabled || !settings.codeforcesHandle) return;
 
   try {
-    const { solvedToday, streak } = await fetchCodeforcesStreak(settings.codeforcesHandle);
+    const data = await fetchCodeforcesStreak(settings.codeforcesHandle);
+    const { solvedToday, streak } = data;
+    await chrome.storage.local.set({
+      codeforcesSnapshot: { handle: settings.codeforcesHandle, data, fetchedAt: Date.now() },
+    });
     await setFailureCount("codeforcesConsecutiveFailures", 0);
 
     if (!solvedToday) {
       if (settings.notificationsEnabled) {
-        chrome.notifications.clear(CODEFORCES_NOTIF, () => {
-          chrome.notifications.create(CODEFORCES_NOTIF, {
-            type: "basic",
-            iconUrl: "/Recap.png",
-            title: "Codeforces streak reminder!",
-            message: `No accepted submission today — current streak: ${streak} day${
-              streak === 1 ? "" : "s"
-            }.`,
-            priority: 2,
-          });
+        await clearNotification(CODEFORCES_NOTIF);
+        await createNotification(CODEFORCES_NOTIF, {
+          type: "basic",
+          iconUrl: "Recap.png",
+          title: "Codeforces streak reminder!",
+          message: `No accepted submission today — current streak: ${streak} day${
+            streak === 1 ? "" : "s"
+          }.`,
+          priority: 2,
         });
       }
       scheduleCodeforcesRetry();
     } else {
-      chrome.notifications.clear(CODEFORCES_NOTIF);
+      await clearNotification(CODEFORCES_NOTIF);
       scheduleCodeforcesDailyCheck(settings.dailyCheckHourUTC, settings.dailyCheckMinuteUTC);
     }
   } catch (error) {

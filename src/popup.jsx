@@ -11,46 +11,15 @@ import Chevron from "react-chevron";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 import { fetchCodeforcesStreak } from "./codeforces";
+import GitHubCard from "./GitHubCard";
+import LinkedInCard from "./LinkedInCard";
+import {
+  fetchLeetCodeSnapshot,
+  getSnapshot,
+  isSnapshotCurrent,
+} from "./leetcode";
 
-const CHALLENGE_QUERY = JSON.stringify({
-  query: `query questionOfToday {
-    activeDailyCodingChallengeQuestion {
-      date
-      userStatus
-      link
-      question {
-        acRate
-        difficulty
-        freqBar
-        frontendQuestionId: questionFrontendId
-        isFavor
-        paidOnly: isPaidOnly
-        status
-        title
-        titleSlug
-        hasVideoSolution
-        hasSolution
-        topicTags { name id slug }
-      }
-    }
-  }`,
-});
-
-const USER_QUERY = JSON.stringify({
-  query: `query globalData {
-    userStatus { userId isSignedIn username }
-  }`,
-});
-
-const STREAK_QUERY = JSON.stringify({
-  query: `query getStreakCounter {
-    streakCounter {
-      streakCount
-      daysSkipped
-      currentDayCompleted
-    }
-  }`,
-});
+const CF_CACHE_MS = 6 * 60 * 60 * 1000; // show cached Codeforces data up to 6h old while refreshing
 
 function ExternalLink({ href, className, children }) {
   return (
@@ -131,6 +100,7 @@ function Popup() {
   const [problemDifficulty, setProblemDifficulty] = useState("");
   const [topicTags, setTopicTags] = useState([]);
   const [problemLink, setProblemLink] = useState("");
+  // null while loading, "" when signed out, username when signed in
   const [userName, setUserName] = useState(null);
   const [profileLink, setProfileLink] = useState("");
   const [streak, setStreak] = useState(null);
@@ -142,81 +112,70 @@ function Popup() {
   const [cfError, setCfError] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
+
+    const applySnapshot = (snap) => {
+      const c = snap.challenge;
+      setStatus(c.userStatus);
+      setProblem(c.title);
+      setProblemLink("https://leetcode.com" + c.link);
+      setProblemDifficulty(c.difficulty);
+      setTopicTags(c.topicTags);
+      setUserName(snap.userName);
+      setProfileLink(snap.userName ? "https://leetcode.com/" + snap.userName : "");
+      setStreak(snap.streak);
+    };
+
+    // ----- LeetCode: show the prefetched snapshot instantly, then refresh -----
+    (async () => {
+      const cached = await getSnapshot();
+      const hasCurrentCache = isSnapshotCurrent(cached);
+      if (hasCurrentCache && !cancelled) applySnapshot(cached);
+
+      try {
+        const fresh = await fetchLeetCodeSnapshot();
+        if (!cancelled) applySnapshot(fresh);
+      } catch (error) {
+        console.error("LeetCode refresh failed:", error);
+        if (!hasCurrentCache && !cancelled) setStatus("Error");
+      }
+    })();
+
+    // ----- Codeforces: same idea -----
     chrome.storage.local.get(
-      { codeforcesEnabled: false, codeforcesHandle: "" },
-      ({ codeforcesEnabled, codeforcesHandle }) => {
+      { codeforcesEnabled: false, codeforcesHandle: "", codeforcesSnapshot: null },
+      ({ codeforcesEnabled, codeforcesHandle, codeforcesSnapshot }) => {
+        if (cancelled) return;
         setCfHandle(codeforcesEnabled ? codeforcesHandle : "");
 
         if (!codeforcesEnabled || !codeforcesHandle) {
           return;
         }
 
+        const hasCache =
+          codeforcesSnapshot &&
+          codeforcesSnapshot.handle === codeforcesHandle &&
+          Date.now() - codeforcesSnapshot.fetchedAt < CF_CACHE_MS;
+        if (hasCache) setCfStreak(codeforcesSnapshot.data);
+
         fetchCodeforcesStreak(codeforcesHandle)
           .then((data) => {
+            if (cancelled) return;
             setCfStreak(data);
+            chrome.storage.local.set({
+              codeforcesSnapshot: { handle: codeforcesHandle, data, fetchedAt: Date.now() },
+            });
           })
           .catch((error) => {
             console.error("Codeforces request failed:", error);
-            setCfError(true);
+            if (!hasCache && !cancelled) setCfError(true);
           });
       }
     );
 
-    chrome.cookies.getAll(
-      { domain: "leetcode.com", name: "LEETCODE_SESSION" },
-      (cookies) => {
-        const headers = new Headers();
-        headers.append("Content-Type", "application/json");
-        if (cookies && cookies.length > 0) {
-          headers.append("LEETCODE_SESSION", cookies[0].value);
-        } else {
-          setUserName("");
-        }
-
-        fetch("https://leetcode.com/graphql", {
-          method: "POST",
-          headers,
-          body: CHALLENGE_QUERY,
-        })
-          .then((r) => r.json())
-          .then((result) => {
-            const challenge = result.data.activeDailyCodingChallengeQuestion;
-            setStatus(challenge.userStatus);
-            setProblem(challenge.question.title);
-            setProblemLink("https://leetcode.com" + challenge.link);
-            setProblemDifficulty(challenge.question.difficulty);
-            setTopicTags(challenge.question.topicTags.map((t) => t.name));
-          })
-          .catch(() => setStatus("Error"));
-
-        fetch("https://leetcode.com/graphql", {
-          method: "POST",
-          headers,
-          body: USER_QUERY,
-        })
-          .then((r) => r.json())
-          .then((result) => {
-            setUserName(result.data.userStatus.username);
-            setProfileLink(
-              "https://leetcode.com/" + result.data.userStatus.username
-            );
-          })
-          .catch(() => {});
-
-        fetch("https://leetcode.com/graphql", {
-          method: "POST",
-          headers,
-          body: STREAK_QUERY,
-        })
-          .then((r) => r.json())
-          .then((result) => {
-            if (result.data.streakCounter) {
-              setStreak(result.data.streakCounter.streakCount);
-            }
-          })
-          .catch(() => {});
-      }
-    );
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
@@ -268,7 +227,9 @@ function Popup() {
         {userName === "" && (
           <Alert variant="warning" className="py-2 mb-2 small">
             Not signed in.{" "}
-            <ExternalLink href="https://leetcode.com">Sign in here</ExternalLink>
+            <ExternalLink href="https://leetcode.com/accounts/login/">
+              Sign in here
+            </ExternalLink>
           </Alert>
         )}
 
@@ -377,6 +338,12 @@ function Popup() {
           </Alert>
         )}
       </PlatformCard>
+
+      {/* GitHub */}
+      <GitHubCard />
+
+      {/* LinkedIn draft */}
+      <LinkedInCard />
     </Container>
   );
 }
