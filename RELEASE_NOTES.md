@@ -1,56 +1,29 @@
-# Recap v0.5.1 — Copy Code
+# Recap v1.0.0 — GitHub Sync
 
-- The GitHub login code is copied to your clipboard automatically when the GitHub tab opens, and Settings has a **Copy code** button, so you only paste it.
-
----
-
-# Recap v0.5.0 — One-Click GitHub Sign-In, Faster Commits
+Recap can now commit your accepted LeetCode solutions to a GitHub repository you own, in the style of [LeetHub v2](https://github.com/arunbhardwaj/LeetHub-2.0) (see `THIRD_PARTY_NOTICES.md`).
 
 ## What's New
 
-- **Sign in with GitHub in one click**: GitHub's authorize page opens in a window, you press Authorize, and it closes by itself. No code to type. It uses a small free Cloudflare Worker that holds the OAuth client secret (see `worker/README.md`); "Use a code instead" remains as a fallback and works without the worker.
-- **Commits start the moment you press Submit**: Recap now watches LeetCode's verdict polling instead of waiting for the page to change, and commits as soon as the verdict is Accepted.
-- **Connect prompt**: if you solve a problem before connecting GitHub, Recap offers (at most once a day) to open Settings and connect.
-- The extension ID is now pinned with a manifest `key`, so the login redirect URL stays the same wherever you load the build from.
-
----
-
-# Recap v0.4.0 — LinkedIn Drafts
-
-## What's New
-
-- **LinkedIn draft after every accepted solution**: a ready-to-post summary (result, runtime/memory, topics, link to your GitHub solution) plus a generated share image of the problem and your code.
-- **Attempt counting**: Recap remembers wrong answers, timeouts and runtime errors you submit on a problem and says how many attempts it took ("Before it passed: 2× Wrong Answer").
-- **Review and edit in the popup**, then post: copy the text and open LinkedIn, or post straight from Recap.
-- **Optional direct posting** through LinkedIn's official Posts API using your own LinkedIn app (Settings → LinkedIn posts). Auto-post without review is available but off by default.
-
-## Notes
-
-- Post text is escaped for LinkedIn's "little text" format; unescaped parentheses would otherwise cut a post short.
-- LinkedIn logins last about 60 days; Recap asks you to reconnect when it expires.
-
----
-
-# Recap v0.3.0 — GitHub Sync
-
-Recap can now commit your accepted LeetCode solutions to a GitHub repository, in the style of [LeetHub v2](https://github.com/arunbhardwaj/LeetHub-2.0) (see `THIRD_PARTY_NOTICES.md`).
-
-## What's New
-
-- **Connect GitHub** from Settings using GitHub's device flow: no client secret ships in the extension.
-- **Create a private repo or link an existing one**; solutions land in `NNNN-problem-name/` with the code, a README of the problem, and a topic index in the repo's root README.
-- **Auto-commit** when you submit an Accepted solution (toggle in Settings), with runtime and memory percentiles in the commit message. Unchanged code never makes an empty commit.
-- **Solved stats** (easy / medium / hard) in the popup, also stored in `stats.json` in your repo so reinstalling doesn't lose them.
-- **"Sync this submission"** button in the popup for any submission page you have open.
+- **GitHub sync**: sign in once, create a private repository or link an existing one, and every accepted solution is committed automatically: the code, a README for the problem, a topic index in the repository README, and a `stats.json` with your solved counts.
+- **Fast, one commit per solve**: Recap starts watching the verdict the moment you press Submit and writes everything in a single commit (two GitHub requests), instead of a commit per file. Unchanged files are never committed again.
+- **Automatic commits switch** in Settings, on by default. Turn it off any time; there is also a "Sync this submission" button in the popup.
+- **Sign in with GitHub**: one click through GitHub's authorize page (needs the small sign-in worker in `worker/`, see `worker/README.md`), or sign in with a short code that Recap copies to your clipboard for you.
+- **Redesigned Settings page** using the same look as the Recap website: sections for General, LeetCode, Codeforces and GitHub, light and dark themes, icons instead of emoji, and changes saved automatically with a confirmation.
+- **Independent LeetCode switch**: turn LeetCode reminders off without touching Codeforces or GitHub.
+- **Popup** shows your GitHub repository, solved counts and last commit, and opens instantly from prefetched data.
+- **Website**: new Terms of Use and Privacy Policy pages.
+- Optional support link (Buy Me a Coffee) in Settings and the website footer.
 
 ## Fixes
 
-- LeetCode requests now send the session cookie and CSRF token correctly, so the daily-challenge reminder and popup work again.
-- Reminders poll on your configured schedule until the challenge is done, then sleep until the next daily check; the popup shows prefetched data instantly.
+- LeetCode requests now send the session cookie and CSRF token correctly, so the Daily Challenge reminder and popup work again.
+- Reminders follow your schedule until the challenge is done, then sleep until the next daily check.
 
-## Setup
+## Upgrade Notes
 
-Create a GitHub OAuth App with **Enable Device Flow** ticked, put its client ID in `src/github/config.js`, then `npm run build`.
+- New permissions: `webNavigation`, `webRequest`, `identity`, `clipboardWrite`, plus access to github.com, api.github.com and `*.workers.dev`.
+- Your existing reminder, retry and Codeforces settings are kept.
+- To enable GitHub sync from source, put your GitHub OAuth App client ID in `src/github/config.js` and rebuild.
 
 ---
 

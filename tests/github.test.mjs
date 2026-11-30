@@ -38,9 +38,12 @@ test("topic index: adds, sorts by problem number, and never duplicates", () => {
   assert.ok(readme.startsWith("# My repo"));
 });
 
-// ---------- full sync against fake GitHub + fake LeetCode ----------
+// ---------- full sync against fake GitHub (GraphQL + Contents API) and fake LeetCode ----------
 
-function setup({ code = "print(1)", statusCode = 10, ageSeconds = 10, connected = true, autoSync = true } = {}) {
+function setup({
+  code = "print(1)", statusCode = 10, ageSeconds = 10, connected = true, autoSync = true,
+  emptyRepo = false, staleOnce = false, graphqlStatus = 200,
+} = {}) {
   const store = {
     githubToken: connected ? "tok" : "",
     githubUser: "me",
@@ -49,14 +52,12 @@ function setup({ code = "print(1)", statusCode = 10, ageSeconds = 10, connected 
     githubStats: { problems: {} },
     githubLastSync: null,
   };
-  const files = new Map(); // path -> { text, sha }
-  const commits = [];
-  let shaCounter = 0;
-  const lc = {
-    code,
-    statusCode,
-    timestamp: Math.floor(Date.now() / 1000) - ageSeconds,
-  };
+  const files = new Map(); // path -> text
+  const commits = []; // { headline, body, paths }
+  const requests = { graphql: 0, contents: 0 };
+  let head = 0;
+  let stale = staleOnce;
+  const lc = { code, statusCode, timestamp: Math.floor(Date.now() / 1000) - ageSeconds };
 
   globalThis.chrome = {
     storage: {
@@ -73,27 +74,19 @@ function setup({ code = "print(1)", statusCode = 10, ageSeconds = 10, connected 
 
   globalThis.fetch = async (url, options = {}) => {
     url = String(url);
+
     if (url.startsWith("https://leetcode.com/graphql")) {
       const body = JSON.parse(options.body);
       if (body.operationName === "submissionDetails") {
         return json(200, {
           data: {
             submissionDetails: {
-              runtimeDisplay: "3 ms",
-              runtimePercentile: 90.5,
-              memoryDisplay: "17 MB",
-              memoryPercentile: 50,
-              code: lc.code,
-              timestamp: lc.timestamp,
-              statusCode: lc.statusCode,
+              runtimeDisplay: "3 ms", runtimePercentile: 90.5, memoryDisplay: "17 MB", memoryPercentile: 50,
+              code: lc.code, timestamp: lc.timestamp, statusCode: lc.statusCode,
               lang: { name: "python3", verboseName: "Python3" },
               question: {
-                questionId: "999",
-                title: "Two Sum",
-                titleSlug: "two-sum",
-                content: "<p>Find two numbers</p>",
-                difficulty: "Easy",
-                topicTags: [{ name: "Array", slug: "array" }, { name: "Hash Table", slug: "hash-table" }],
+                questionId: "999", title: "Two Sum", titleSlug: "two-sum", content: "<p>Find two numbers</p>",
+                difficulty: "Easy", topicTags: [{ name: "Array", slug: "array" }, { name: "Hash Table", slug: "hash-table" }],
               },
             },
           },
@@ -102,103 +95,151 @@ function setup({ code = "print(1)", statusCode = 10, ageSeconds = 10, connected 
       return json(200, { data: { question: { questionFrontendId: "1" } } });
     }
 
+    if (url === "https://api.github.com/graphql") {
+      requests.graphql++;
+      if (graphqlStatus !== 200) return json(graphqlStatus, { message: "Bad credentials" });
+      const { query, variables } = JSON.parse(options.body);
+
+      if (query.includes("createCommitOnBranch")) {
+        const input = variables.input;
+        if (stale || input.expectedHeadOid !== `oid${head}`) {
+          stale = false;
+          return json(200, { errors: [{ message: `Expected branch to point to "${input.expectedHeadOid}" but it did not. Pull and try again.` }] });
+        }
+        assert.equal(input.branch.repositoryNameWithOwner, "me/leetcode");
+        assert.equal(input.branch.branchName, "main");
+        for (const add of input.fileChanges.additions) {
+          files.set(add.path, Buffer.from(add.contents, "base64").toString("utf8"));
+        }
+        head++;
+        commits.push({ ...input.message, paths: input.fileChanges.additions.map((a) => a.path) });
+        return json(200, { data: { createCommitOnBranch: { commit: { oid: `oid${head}`, url: "https://github.com/me/leetcode/commit/x" } } } });
+      }
+
+      const repository = { defaultBranchRef: emptyRepo ? null : { name: "main", target: { oid: `oid${head}` } } };
+      Object.keys(variables).filter((k) => /^e\d+$/.test(k)).forEach((k) => {
+        const text = files.get(variables[k].replace("HEAD:", ""));
+        repository["f" + k.slice(1)] = text === undefined ? null : { text };
+      });
+      return json(200, { data: { repository } });
+    }
+
     const m = url.match(/^https:\/\/api\.github\.com\/repos\/me\/leetcode\/contents\/(.+)$/);
     if (m) {
+      requests.contents++;
       const path = decodeURIComponent(m[1]);
       if (!options.method || options.method === "GET") {
-        const f = files.get(path);
-        return f
-          ? json(200, { sha: f.sha, content: Buffer.from(f.text).toString("base64") })
+        return files.has(path)
+          ? json(200, { sha: "s", content: Buffer.from(files.get(path)).toString("base64") })
           : json(404, { message: "Not Found" });
       }
       const body = JSON.parse(options.body);
-      const existing = files.get(path);
-      if (existing && !body.sha) return json(422, { message: "sha wasn't supplied" });
-      if (existing && body.sha !== existing.sha) return json(409, { message: "does not match" });
-      files.set(path, { text: Buffer.from(body.content, "base64").toString("utf8"), sha: `sha${++shaCounter}` });
-      commits.push({ path, message: body.message });
+      if (files.has(path) && !body.sha) return json(422, { message: "sha wasn't supplied" });
+      files.set(path, Buffer.from(body.content, "base64").toString("utf8"));
+      commits.push({ headline: body.message, paths: [path] });
       return json(201, {});
     }
     throw new Error("unexpected fetch " + url);
   };
 
-  return { store, files, commits, lc };
+  return { store, files, commits, requests, lc };
 }
 
-test("accepted submission is committed: code, problem README, topic index, stats", async () => {
+test("an accepted solve is ONE commit: code, problem README, topic index, stats", async () => {
   const env = setup();
   const { syncSubmission } = await import("../src/github/sync.js");
   const result = await syncSubmission("111");
 
   assert.equal(result.status, "ok", result.error);
   assert.equal(result.problem, "0001-two-sum");
-  assert.equal(env.files.get("0001-two-sum/0001-two-sum.py").text, "print(1)");
-  assert.match(env.files.get("0001-two-sum/README.md").text, /1\. Two Sum.*Easy/);
-  assert.match(env.files.get("README.md").text, /## Array[\s\S]*0001-two-sum/);
-  assert.deepEqual(JSON.parse(env.files.get("stats.json").text).problems, { "0001-two-sum": "easy" });
-  assert.equal(
-    env.commits.find((c) => c.path.endsWith(".py")).message,
-    "Time: 3 ms (90.5%), Space: 17 MB (50%) - Recap"
+  assert.equal(env.commits.length, 1);
+  assert.deepEqual(
+    [...env.commits[0].paths].sort(),
+    ["0001-two-sum/0001-two-sum.py", "0001-two-sum/README.md", "README.md", "stats.json"]
   );
-  assert.equal(env.store.githubLastSync.status, "ok");
+  assert.equal(env.commits[0].headline, "Time: 3 ms (90.5%), Space: 17 MB (50%) - Recap");
+  assert.equal(env.commits[0].body, "1. Two Sum (Easy), Python3");
+
+  assert.equal(env.files.get("0001-two-sum/0001-two-sum.py"), "print(1)");
+  assert.match(env.files.get("0001-two-sum/README.md"), /1\. Two Sum.*Easy/);
+  assert.match(env.files.get("README.md"), /## Array[\s\S]*0001-two-sum/);
+  assert.deepEqual(JSON.parse(env.files.get("stats.json")).problems, { "0001-two-sum": "easy" });
+  assert.deepEqual(env.store.githubStats.problems, { "0001-two-sum": "easy" });
+  assert.equal(env.requests.graphql, 2, "one read + one write");
+  assert.equal(env.requests.contents, 0);
 });
 
-test("re-syncing identical code makes no new commits; changed code updates the file", async () => {
+test("re-syncing identical code commits nothing; changed code commits only that file", async () => {
   const env = setup();
   const { syncSubmission } = await import("../src/github/sync.js");
   await syncSubmission("200", { manual: true });
-  const before = env.commits.length;
+  assert.equal(env.commits.length, 1);
 
   await syncSubmission("201", { manual: true });
-  assert.equal(env.commits.length, before, "identical content must not create commits");
+  assert.equal(env.commits.length, 1, "identical content must not create a commit");
 
   env.lc.code = "print(2)";
   await syncSubmission("202", { manual: true });
-  assert.equal(env.files.get("0001-two-sum/0001-two-sum.py").text, "print(2)");
+  assert.equal(env.commits.length, 2);
+  assert.deepEqual(env.commits[1].paths, ["0001-two-sum/0001-two-sum.py"]);
+  assert.equal(env.files.get("0001-two-sum/0001-two-sum.py"), "print(2)");
+});
+
+test("a push that lands in between is retried against the new head", async () => {
+  const env = setup({ staleOnce: true });
+  const { syncSubmission } = await import("../src/github/sync.js");
+  const result = await syncSubmission("300");
+  assert.equal(result.status, "ok", result.error);
+  assert.equal(env.commits.length, 1);
+  assert.equal(env.requests.graphql, 4, "read, rejected write, read again, write");
+});
+
+test("an empty repository falls back to the Contents API (first commit)", async () => {
+  const env = setup({ emptyRepo: true });
+  const { syncSubmission } = await import("../src/github/sync.js");
+  const result = await syncSubmission("400");
+  assert.equal(result.status, "ok", result.error);
+  assert.ok(env.files.has("0001-two-sum/0001-two-sum.py"));
+  assert.ok(env.files.has("stats.json"));
+  assert.ok(env.requests.contents > 0);
 });
 
 test("skips: not accepted, old submission (auto), duplicate id, not connected, auto-sync off", async () => {
   const { syncSubmission } = await import("../src/github/sync.js");
 
   setup({ statusCode: 11 });
-  assert.equal((await syncSubmission("300")).status, "skipped");
+  assert.equal((await syncSubmission("500")).status, "skipped");
 
   setup({ ageSeconds: 3600 });
-  const old = await syncSubmission("301");
+  const old = await syncSubmission("501");
   assert.equal(old.status, "skipped");
   assert.match(old.reason, /fresh/);
 
   const manualOld = setup({ ageSeconds: 3600 });
-  assert.equal((await syncSubmission("302", { manual: true })).status, "ok");
+  assert.equal((await syncSubmission("502", { manual: true })).status, "ok");
   assert.equal(manualOld.store.githubLastSync.status, "ok");
 
   setup();
-  assert.equal((await syncSubmission("303")).status, "ok");
-  assert.equal((await syncSubmission("303")).reason, "Already committed");
+  assert.equal((await syncSubmission("503")).status, "ok");
+  assert.equal((await syncSubmission("503")).reason, "Already committed");
 
   setup({ connected: false });
-  const unconnected = await syncSubmission("304");
+  const unconnected = await syncSubmission("504");
   assert.equal(unconnected.status, "skipped");
   assert.equal(unconnected.accepted, true, "an accepted solve while disconnected should allow a connect prompt");
 
   setup({ connected: false, statusCode: 11 });
-  assert.equal((await syncSubmission("306")).accepted, false);
+  assert.equal((await syncSubmission("506")).accepted, false);
 
   setup({ autoSync: false });
-  assert.equal((await syncSubmission("305")).status, "skipped");
-  assert.equal((await syncSubmission("305", { manual: true })).status, "ok");
+  assert.equal((await syncSubmission("505")).status, "skipped");
+  assert.equal((await syncSubmission("505", { manual: true })).status, "ok");
 });
 
 test("a GitHub failure is reported, not thrown", async () => {
-  const env = setup();
-  const original = globalThis.fetch;
-  globalThis.fetch = async (url, options) =>
-    String(url).includes("api.github.com") && options?.method === "PUT"
-      ? new Response(JSON.stringify({ message: "Bad credentials" }), { status: 401 })
-      : original(url, options);
-
+  const env = setup({ graphqlStatus: 401 });
   const { syncSubmission } = await import("../src/github/sync.js");
-  const result = await syncSubmission("400");
+  const result = await syncSubmission("600");
   assert.equal(result.status, "error");
   assert.match(result.error, /Bad credentials/);
   assert.equal(env.store.githubLastSync.status, "error");

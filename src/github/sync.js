@@ -1,8 +1,8 @@
 import { leetcodeGraphQL } from "../leetcode.js";
-import { getFile, upsertFile } from "./api.js";
+import { commitChanges } from "./api.js";
 import { appendProblemToReadme, sortTopicsInReadme } from "./readmeTopics.js";
-import { mergeStatsWithRepo } from "./stats.js";
-import { getGitHubState, isReady, recordProblem, saveLastSync } from "./store.js";
+import { mergeProblems, statsFileText } from "./stats.js";
+import { getGitHubState, isReady, saveLastSync, setProblems } from "./store.js";
 import {
   capitalize,
   formatStats,
@@ -56,7 +56,7 @@ const FRONTEND_ID_QUERY = (titleSlug) =>
   });
 
 /** Polls until LeetCode has finished judging the submission. */
-export async function fetchSubmission(submissionId, { attempts = 20, delayMs = 1500 } = {}) {
+export async function fetchSubmission(submissionId, { attempts = 30, delayMs = 1000 } = {}) {
   for (let i = 0; i < attempts; i++) {
     const json = await leetcodeGraphQL(SUBMISSION_QUERY(submissionId));
     const details = json?.data?.submissionDetails;
@@ -83,16 +83,10 @@ function problemReadme(details, frontendId) {
   )}</h3><hr>${question.content ?? ""}`;
 }
 
-async function updateTopicsReadme(token, repo, topicTags, slug) {
-  if (!topicTags?.length) return { path: readmeFilename, changed: false };
-
-  const existing = await getFile(token, repo, readmeFilename);
-  let readme = existing ? existing.text : defaultRepoReadme;
-  for (const topic of topicTags) {
-    readme = appendProblemToReadme(topic.name, readme, repo, slug);
-  }
-  readme = sortTopicsInReadme(readme);
-  return upsertFile(token, repo, readmeFilename, readme, "Update README - Topic Tags");
+function topicsReadme(existingText, topicTags, repo, slug) {
+  let readme = existingText ?? defaultRepoReadme;
+  for (const topic of topicTags) readme = appendProblemToReadme(topic.name, readme, repo, slug);
+  return sortTopicsInReadme(readme);
 }
 
 function isFresh(details) {
@@ -156,22 +150,41 @@ async function run(id, manual) {
   const slug = problemSlug(frontendId, details.question.titleSlug);
   const difficulty = getDifficulty(details.question.difficulty);
   const filename = slug + getLanguageExtension(details.lang);
+  const solutionPath = `${slug}/${filename}`;
+  const problemReadmePath = `${slug}/README.md`;
+  const tags = details.question.topicTags || [];
 
-  // Sequential on purpose: parallel writes to one repo make GitHub answer 409.
-  const files = [];
-  files.push(await upsertFile(token, repo, `${slug}/${filename}`, details.code, formatStats(details)));
-  files.push(
-    await upsertFile(token, repo, `${slug}/README.md`, problemReadme(details, frontendId), "Create README - Recap")
-  );
-  files.push(await updateTopicsReadme(token, repo, details.question.topicTags, slug));
-
-  await recordProblem(slug, difficulty);
-  await mergeStatsWithRepo(token, repo);
-
-  return {
-    status: "ok",
-    problem: slug,
+  // One read and one commit: everything that changed goes in together.
+  let problems = {};
+  const commit = await commitChanges(
+    token,
     repo,
-    changed: files.filter((f) => f.changed).map((f) => f.path),
-  };
+    [solutionPath, problemReadmePath, readmeFilename, "stats.json"],
+    async (existing) => {
+      const local = (await getGitHubState()).githubStats?.problems || {};
+      problems = mergeProblems({ ...local, [slug]: difficulty }, existing["stats.json"]);
+
+      const files = [
+        { path: solutionPath, text: details.code },
+        { path: problemReadmePath, text: problemReadme(details, frontendId) },
+        { path: "stats.json", text: statsFileText(problems) },
+      ];
+      if (tags.length) {
+        files.push({ path: readmeFilename, text: topicsReadme(existing[readmeFilename], tags, repo, slug) });
+      }
+      return {
+        message: {
+          headline: formatStats(details),
+          body: `${frontendId}. ${details.question.title} (${capitalize(difficulty)}), ${
+            details.lang.verboseName || details.lang.name
+          }`,
+        },
+        files,
+      };
+    }
+  );
+
+  await setProblems(problems);
+
+  return { status: "ok", problem: slug, repo, changed: commit.changed };
 }
