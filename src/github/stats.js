@@ -3,6 +3,22 @@ import { getGitHubState, setProblems } from "./store.js";
 
 const sorted = (obj) => Object.fromEntries(Object.entries(obj).sort(([a], [b]) => a.localeCompare(b)));
 
+export const statsFileText = (problems) =>
+  JSON.stringify({ version: 1, problems: sorted(problems) }, null, 2) + "\n";
+
+/** Union of the local list and the repo's stats.json text (local wins on conflicts). */
+export function mergeProblems(local, remoteText) {
+  let remote = {};
+  if (remoteText) {
+    try {
+      remote = JSON.parse(remoteText).problems || {};
+    } catch (e) {
+      /* a corrupted stats.json is simply rewritten */
+    }
+  }
+  return sorted({ ...remote, ...local });
+}
+
 /**
  * Merges the solved-problem list kept in the repo's stats.json with the local one
  * (so reinstalling the extension or relinking a repo doesn't lose your counts).

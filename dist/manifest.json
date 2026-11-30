@@ -1,7 +1,7 @@
 {
   "name": "Daily-Challenge Reminder",
-  "description": "Reminds you to complete the LeetCode Daily Challenge, commits accepted solutions to GitHub and drafts LinkedIn posts",
-  "version": "0.5.1",
+  "description": "Reminds you to complete the LeetCode Daily Challenge, tracks your streaks and commits accepted solutions to GitHub",
+  "version": "1.0.0",
   "manifest_version": 3,
   "options_page": "settings.html",
   "background": {
@@ -27,7 +27,6 @@
     "https://codeforces.com/*",
     "https://github.com/*",
     "https://api.github.com/*",
-    "https://*.linkedin.com/*",
     "https://*.workers.dev/*"
   ],
   "action": {

@@ -12,7 +12,6 @@ import "bootstrap/dist/css/bootstrap.min.css";
 
 import { fetchCodeforcesStreak } from "./codeforces";
 import GitHubCard from "./GitHubCard";
-import LinkedInCard from "./LinkedInCard";
 import {
   fetchLeetCodeSnapshot,
   getSnapshot,
@@ -341,9 +340,6 @@ function Popup() {
 
       {/* GitHub */}
       <GitHubCard />
-
-      {/* LinkedIn draft */}
-      <LinkedInCard />
     </Container>
   );
 }

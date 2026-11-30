@@ -1,8 +1,6 @@
 import { fetchCodeforcesStreak } from "./codeforces";
 import { fetchLeetCodeSnapshot, getCookie, isSnapshotCurrent } from "./leetcode";
 import { syncSubmission } from "./github/sync";
-import { handleLinkedInSubmission, postDraft } from "./linkedin/capture";
-import { getLinkedInState } from "./linkedin/store";
 
 const LEETCODE_ALARM = "Leetcode-Reminder";
 const CODEFORCES_ALARM = "Codeforces-Reminder";
@@ -11,7 +9,6 @@ const LEETCODE_NOTIF = "Leetcode Reminder";
 const LEETCODE_ERROR_NOTIF = "Leetcode Reminder Error";
 const CODEFORCES_NOTIF = "Codeforces Reminder";
 const GITHUB_NOTIF = "GitHub Sync";
-const LINKEDIN_NOTIF = "LinkedIn Draft";
 const GITHUB_CONNECT_NOTIF = "GitHub Connect";
 const NUDGE_EVERY_MS = 24 * 60 * 60 * 1000;
 
@@ -19,6 +16,7 @@ const CODEFORCES_RETRY_MINUTES = 120; // mirrors LeetCode's own retry pattern
 
 const DEFAULT_SETTINGS = {
   remindersEnabled: true,
+  leetcodeEnabled: true,
   retryInterval: 30,
   notificationsEnabled: true,
   codeforcesEnabled: false,
@@ -30,6 +28,7 @@ const DEFAULT_SETTINGS = {
 // Keys that require rebuilding alarms
 const RESCHEDULE_KEYS = [
   "remindersEnabled",
+  "leetcodeEnabled",
   "retryInterval",
   "dailyCheckHourUTC",
   "dailyCheckMinuteUTC",
@@ -145,7 +144,7 @@ async function rescheduleFromSettings() {
   const settings = await getSettings();
 
   await clearLeetCodeAlarm();
-  if (settings.remindersEnabled) {
+  if (settings.remindersEnabled && settings.leetcodeEnabled) {
     scheduleLeetCodeDailyCheck(settings.dailyCheckHourUTC, settings.dailyCheckMinuteUTC);
   } else {
     await clearNotification(LEETCODE_NOTIF);
@@ -188,7 +187,7 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
     const snapshot = changes.leetcodeSnapshot.newValue;
     if (snapshot?.challenge?.userStatus === "Finish" && isSnapshotCurrent(snapshot)) {
       const settings = await getSettings();
-      if (settings.remindersEnabled) {
+      if (settings.remindersEnabled && settings.leetcodeEnabled) {
         await clearNotification(LEETCODE_NOTIF);
         await chrome.storage.local.remove("pendingProblemUrl");
         scheduleLeetCodeDailyCheck(settings.dailyCheckHourUTC, settings.dailyCheckMinuteUTC);
@@ -248,26 +247,8 @@ function handleSubmission(submissionId, manual) {
 }
 
 async function runSubmission(submissionId, manual) {
-  // GitHub commit and LinkedIn draft are independent; run them side by side.
-  const [result, linkedin] = await Promise.all([
-    syncSubmission(submissionId, { manual }),
-    handleLinkedInSubmission(submissionId, { manual }),
-  ]);
+  const result = await syncSubmission(submissionId, { manual });
   const settings = await getSettings();
-
-  if (settings.notificationsEnabled && linkedin.status === "ok") {
-    await createNotification(LINKEDIN_NOTIF, {
-      type: "basic",
-      iconUrl: "Recap.png",
-      title: linkedin.autoPosted ? "Posted to LinkedIn" : "LinkedIn draft ready",
-      message: linkedin.autoPosted
-        ? linkedin.draft
-        : `${linkedin.draft}: open Recap to review and post.`,
-      priority: 0,
-    });
-  } else if (settings.notificationsEnabled && linkedin.status === "error") {
-    console.error("LinkedIn draft failed:", linkedin.error);
-  }
 
   if (result.accepted && settings.notificationsEnabled) {
     const { githubNudgeAt = 0 } = await chrome.storage.local.get("githubNudgeAt");
@@ -324,21 +305,11 @@ chrome.webRequest.onBeforeRequest.addListener(
   { urls: ["https://leetcode.com/submissions/detail/*/check/*"] }
 );
 
-// Messages from the popup: "Sync this submission" and "Post to LinkedIn"
+// Message from the popup: "Sync this submission"
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "github-sync-submission") {
     handleSubmission(message.submissionId, true).then(sendResponse);
     return true; // keep the channel open for the async response
-  }
-  if (message?.type === "linkedin-post") {
-    getLinkedInState()
-      .then(({ linkedinDraft }) =>
-        linkedinDraft
-          ? postDraft(linkedinDraft, message.text)
-          : { ok: false, error: "There's no draft to post." }
-      )
-      .then(sendResponse);
-    return true;
   }
 });
 
@@ -361,7 +332,7 @@ chrome.notifications.onClicked.addListener((notifId) => {
 // ---------- LeetCode alarm handler ----------
 
 async function handleLeetCodeAlarm(settings) {
-  if (!settings.remindersEnabled) return;
+  if (!settings.remindersEnabled || !settings.leetcodeEnabled) return;
 
   try {
     const session = await getCookie("LEETCODE_SESSION");
