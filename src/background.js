@@ -256,7 +256,7 @@ async function runSubmission(submissionId, manual) {
       await chrome.storage.local.set({ githubNudgeAt: Date.now() });
       await createNotification(GITHUB_CONNECT_NOTIF, {
         type: "basic",
-        iconUrl: "Recap.png",
+        iconUrl: "icon-128.png",
         title: "Save this solution to GitHub?",
         message: "Click to connect GitHub in Recap's Settings. Accepted solutions are then committed automatically.",
         priority: 0,
@@ -268,7 +268,7 @@ async function runSubmission(submissionId, manual) {
     if (result.status === "ok" && result.changed.length > 0) {
       await createNotification(GITHUB_NOTIF, {
         type: "basic",
-        iconUrl: "Recap.png",
+        iconUrl: "icon-128.png",
         title: "Committed to GitHub",
         message: `${result.problem} \u2192 ${result.repo}`,
         priority: 0,
@@ -276,7 +276,7 @@ async function runSubmission(submissionId, manual) {
     } else if (result.status === "error") {
       await createNotification(GITHUB_NOTIF, {
         type: "basic",
-        iconUrl: "Recap.png",
+        iconUrl: "icon-128.png",
         title: "GitHub sync failed",
         message: result.error,
         priority: 1,
@@ -354,7 +354,7 @@ async function handleLeetCodeAlarm(settings) {
         await clearNotification(LEETCODE_NOTIF);
         await createNotification(LEETCODE_NOTIF, {
           type: "basic",
-          iconUrl: "Recap.png",
+          iconUrl: "icon-128.png",
           title: "Daily-Challenge Reminder!",
           message: "You haven't completed today's Problem: " + challenge.title,
           priority: 2,
@@ -375,7 +375,7 @@ async function handleLeetCodeAlarm(settings) {
     if (failures === 3 && settings.notificationsEnabled) {
       await createNotification(LEETCODE_ERROR_NOTIF, {
         type: "basic",
-        iconUrl: "Recap.png",
+        iconUrl: "icon-128.png",
         title: "Reminder check failing",
         message: "Couldn't reach LeetCode 3 times in a row — you may be signed out.",
         priority: 1,
@@ -404,7 +404,7 @@ async function handleCodeforcesAlarm(settings) {
         await clearNotification(CODEFORCES_NOTIF);
         await createNotification(CODEFORCES_NOTIF, {
           type: "basic",
-          iconUrl: "Recap.png",
+          iconUrl: "icon-128.png",
           title: "Codeforces streak reminder!",
           message: `No accepted submission today — current streak: ${streak} day${
             streak === 1 ? "" : "s"

@@ -31,3 +31,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Fonts (SIL Open Font License 1.1)
+
+The extension bundles Latin subsets of two fonts, unmodified, from the Fontsource packages:
+
+- **Inter**: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+- **JetBrains Mono**: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+
+Both are licensed under the SIL Open Font License, Version 1.1. The full license texts are in
+`src/fonts/LICENSE-Inter-OFL.txt` and `src/fonts/LICENSE-JetBrainsMono-OFL.txt`.

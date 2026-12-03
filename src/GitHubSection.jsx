@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Copy, ExternalLink, GitBranch, KeyRound, Link2, LogOut } from "lucide-react";
+import { Check, Copy, ExternalLink, GitCommitHorizontal, KeyRound, Link2, LogOut } from "lucide-react";
 
-import { Button, Notice, Row, Section, Switch } from "./ui.jsx";
+import { Button, Chip, Switch } from "./ui.jsx";
 import {
   isClientIdConfigured,
   isWebFlowConfigured,
@@ -135,137 +135,136 @@ export default function GitHubSection({ notify }) {
 
   const connected = !!state.githubToken;
   const counts = countStats(state.githubStats?.problems);
+  const linked = connected && !!state.githubRepo;
 
   return (
-    <Section
-      id="github"
-      icon={GitBranch}
-      title="GitHub"
-      description="Commit every accepted LeetCode solution to a repository you own."
-    >
-      <Row
-        htmlFor="githubAutoSync"
-        title="Automatic commits"
-        description="Commit as soon as a submission is accepted. Needs a connected account and a linked repository."
-      >
-        <Switch id="githubAutoSync" checked={state.githubAutoSync} onChange={setAutoSync} />
-      </Row>
+    <section className="db-card" id="github" aria-label="GitHub">
+      <div className="db-card-head">
+        <GitCommitHorizontal size={16} aria-hidden="true" />
+        <h3>GitHub</h3>
+        <Chip kind={linked ? "green" : connected ? "amber" : ""}>{linked ? "Syncing" : connected ? "No repo" : "Not connected"}</Chip>
+      </div>
 
-      <Row
-        title="Account"
-        description={
-          connected
-            ? `Signed in as ${state.githubUser}.`
-            : "Sign in so Recap can write to your repository. Access can be revoked any time on GitHub."
-        }
-      >
-        {connected ? (
-          <Button icon={LogOut} variant="danger" onClick={disconnect}>
-            Disconnect
-          </Button>
-        ) : isWebFlowConfigured() ? (
-          <>
-            <Button variant="primary" icon={Link2} busy={busy === "signin"} disabled={!!busy} onClick={signIn}>
-              Sign in with GitHub
-            </Button>
-            <Button variant="ghost" icon={KeyRound} disabled={!!busy} onClick={connectWithCode}>
-              Use a code
-            </Button>
-          </>
-        ) : (
-          <Button
-            variant="primary"
-            icon={KeyRound}
-            busy={busy === "code"}
-            disabled={!!busy || !isClientIdConfigured()}
-            onClick={connectWithCode}
-          >
-            Connect with a code
-          </Button>
+      <div className="db-kv">
+        <div>
+          <span>Account</span>
+          <span>
+            {connected ? (
+              <a href={`https://github.com/${state.githubUser}`} target="_blank" rel="noreferrer">
+                <span>{state.githubUser}</span> <ExternalLink size={11} aria-hidden="true" />
+              </a>
+            ) : (
+              "Not signed in"
+            )}
+          </span>
+        </div>
+        <div>
+          <span>Repository</span>
+          <span>
+            {state.githubRepo ? (
+              <a href={`https://github.com/${state.githubRepo}`} target="_blank" rel="noreferrer" title={state.githubRepo}>
+                <span>{state.githubRepo}</span> <ExternalLink size={11} aria-hidden="true" />
+              </a>
+            ) : (
+              "None"
+            )}
+          </span>
+        </div>
+        {linked && (
+          <div>
+            <span>Solved</span>
+            <span>
+              <a href={`https://github.com/${state.githubRepo}/blob/HEAD/stats.json`} target="_blank" rel="noreferrer">
+                <span>{counts.solved} ({counts.easy}E {counts.medium}M {counts.hard}H)</span> <ExternalLink size={11} aria-hidden="true" />
+              </a>
+            </span>
+          </div>
         )}
-      </Row>
+      </div>
+
+      <div className="db-switch-row">
+        <div>
+          <div className="db-row-title">Automatic commits</div>
+          <div className="db-row-desc">Commit when a submission is accepted.</div>
+        </div>
+        <Switch id="githubAutoSync" label="Automatic commits" checked={state.githubAutoSync} onChange={setAutoSync} />
+      </div>
 
       {!connected && !isClientIdConfigured() && (
-        <Notice kind="warn">
+        <div className="db-note warn" style={{ margin: 0 }}>
           Add your GitHub OAuth App client ID to <code>src/github/config.js</code> and rebuild first.
-        </Notice>
+        </div>
       )}
 
       {device && (
-        <Notice kind="info">
-          Enter this code on GitHub (a tab just opened). It is already copied: click the first box and paste.
-          <div className="rc-code">
+        <div className="db-note" style={{ margin: 0 }} role="status">
+          Enter this code on GitHub (a tab just opened). It is copied: click the first box and paste.
+          <div className="db-code">
             <strong>{device.user_code}</strong>
-            <Button icon={copied ? Check : Copy} variant={copied ? "success" : ""} onClick={() => copyCode(device.user_code)}>
+            <Button icon={copied ? Check : Copy} onClick={() => copyCode(device.user_code)}>
               {copied ? "Copied" : "Copy"}
             </Button>
-            <a href={device.verification_uri} target="_blank" rel="noreferrer">
-              github.com/login/device
-            </a>
           </div>
           <span className="rc-muted">Waiting for you to authorize…</span>{" "}
-          <Button variant="ghost" onClick={() => abortRef.current?.abort()}>
-            Cancel
-          </Button>
-        </Notice>
+          <Button variant="ghost" onClick={() => abortRef.current?.abort()}>Cancel</Button>
+        </div>
       )}
 
-      {error && <Notice kind="error">{error}</Notice>}
+      {error && <div className="db-note error" style={{ margin: 0 }} role="alert">{error}</div>}
 
-      {connected && (
-        <Row
-          stack={!state.githubRepo}
-          title="Repository"
-          description={
-            state.githubRepo ? (
-              <a href={`https://github.com/${state.githubRepo}`} target="_blank" rel="noreferrer">
-                {state.githubRepo}
-              </a>
-            ) : (
-              "Create a private repository, or link one you already have."
-            )
-          }
-        >
-          {state.githubRepo ? (
-            <Button variant="ghost" onClick={() => chrome.storage.local.remove("githubRepo").then(reload)}>
-              Change
+      {connected && !state.githubRepo && (
+        <div style={{ display: "grid", gap: 6 }}>
+          <input
+            className="rc-input"
+            aria-label="Repository name"
+            placeholder="repo-name or owner/repo-name"
+            value={repoInput}
+            onChange={(e) => setRepoInput(e.target.value)}
+          />
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <Button variant="primary" busy={busy === "repo"} disabled={!!busy} onClick={() => chooseRepo(true)}>
+              Create private repo
             </Button>
-          ) : (
-            <>
-              <input
-                className="rc-input grow"
-                aria-label="Repository name"
-                placeholder="repo-name or owner/repo-name"
-                value={repoInput}
-                onChange={(e) => setRepoInput(e.target.value)}
-              />
-              <Button variant="primary" busy={busy === "repo"} disabled={!!busy} onClick={() => chooseRepo(true)}>
-                Create private repo
-              </Button>
-              <Button disabled={!!busy} onClick={() => chooseRepo(false)}>
-                Link existing
-              </Button>
-            </>
-          )}
-        </Row>
+            <Button disabled={!!busy} onClick={() => chooseRepo(false)}>Link existing</Button>
+          </div>
+        </div>
       )}
 
-      {connected && state.githubRepo && (
-        <Row title="Solved" description="Counted from your commits; also saved as stats.json in the repository.">
-          <div className="rc-pills">
-            <span className="rc-pill">{counts.solved} total</span>
-            <span className="rc-pill easy">{counts.easy} easy</span>
-            <span className="rc-pill medium">{counts.medium} medium</span>
-            <span className="rc-pill hard">{counts.hard} hard</span>
-          </div>
-        </Row>
-      )}
+      <div className="db-card-actions">
+        {!connected &&
+          (isWebFlowConfigured() ? (
+            <>
+              <Button variant="primary" icon={Link2} busy={busy === "signin"} disabled={!!busy} onClick={signIn}>
+                Sign in with GitHub
+              </Button>
+              <Button variant="ghost" icon={KeyRound} disabled={!!busy} onClick={connectWithCode}>Use a code</Button>
+            </>
+          ) : (
+            <Button
+              variant="primary"
+              icon={KeyRound}
+              busy={busy === "code"}
+              disabled={!!busy || !isClientIdConfigured()}
+              onClick={connectWithCode}
+            >
+              Connect with a code
+            </Button>
+          ))}
+        {linked && (
+          <Button variant="ghost" onClick={() => chrome.storage.local.remove("githubRepo").then(reload)}>
+            Change repository
+          </Button>
+        )}
+        {connected && (
+          <Button variant="ghost" className="danger" icon={LogOut} onClick={disconnect}>Disconnect</Button>
+        )}
+      </div>
 
       {!connected && isWebFlowConfigured() && (
-        <Row title="Redirect URL" description="Add this to your GitHub OAuth App's redirect URIs for one-click sign-in.">
-          <code>{redirectUri()}</code>
-        </Row>
+        <div className="rc-muted" style={{ fontSize: 11 }}>
+          Redirect URL for your OAuth App: <code>{redirectUri()}</code>
+        </div>
       )}
-    </Section>
+    </section>
   );
 }

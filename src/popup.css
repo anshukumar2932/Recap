@@ -1,0 +1,53 @@
+body { width: 400px; }
+.pp { position: relative; }
+.pp-bar { height: 2px; background: var(--line-strong); }
+.pp[data-state="done"] .pp-bar { background: var(--green); }
+.pp[data-state="todo"] .pp-bar { background: var(--red); }
+.pp[data-state="error"] .pp-bar { background: var(--red); }
+
+.pp-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.pp-wordmark { height: 34px; width: auto; border-radius: 7px; display: block; }
+.pp-spacer { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+
+.pp-body { padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.pp-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 8px; }
+.pp-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pp-tile { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: var(--r-sm); background: var(--elev); border: 1px solid var(--line); color: var(--muted); }
+.pp-name { font-size: 13px; font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.pp-name a { color: inherit; }
+.pp-name a:hover { color: var(--blue-text); }
+.pp-right { margin-left: auto; display: flex; align-items: center; gap: 6px; flex: none; }
+
+.pp-inset { margin-top: 8px; background: var(--inset); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 8px; display: grid; gap: 6px; }
+.pp-problem { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pp-problem .num { color: var(--subtle); flex: none; }
+.pp-problem .title { font-family: var(--font-ui); font-size: 13px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.pp-problem .title:hover { color: var(--blue-text); text-decoration: none; }
+.pp-problem .rc-chip { margin-left: auto; }
+.pp-state { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+.pp-state > span { display: inline-flex; align-items: center; gap: 5px; }
+.pp-hint { margin-top: 8px; color: var(--muted); font-size: 12px; }
+.pp-linkbtn { padding: 0; border: 0; background: none; color: var(--blue-text); cursor: pointer; }
+.pp-linkbtn:hover { text-decoration: underline; }
+.pp-toggle { display: inline-flex; align-items: center; gap: 2px; margin-top: 6px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 11px; cursor: pointer; }
+.pp-toggle:hover { color: var(--text); }
+.pp-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+
+.pp-gh-head { width: 100%; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }
+.pp-gh-body { margin-top: 8px; display: grid; gap: 6px; }
+.pp-counts { display: flex; flex-wrap: wrap; gap: 4px; }
+.pp-feedback { padding: 6px 8px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--inset); font-size: 12px; }
+.pp-feedback.success { color: var(--green); } .pp-feedback.warn { color: var(--amber); } .pp-feedback.danger { color: var(--red); }
+
+.pp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pp-actions .rc-btn { width: 100%; background: var(--panel); }
+.pp-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px; background: var(--panel); border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+.pp-foot span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* streak sections: green when today is done, red when it is not */
+.pp-card.is-done { border-color: color-mix(in srgb, var(--green) 45%, var(--line)); background: color-mix(in srgb, var(--green) 6%, var(--panel)); }
+.pp-card.is-todo { border-color: color-mix(in srgb, var(--red) 45%, var(--line)); background: color-mix(in srgb, var(--red) 6%, var(--panel)); }
+.pp-card.is-done .pp-inset { border-color: color-mix(in srgb, var(--green) 35%, var(--line)); }
+.pp-card.is-todo .pp-inset { border-color: color-mix(in srgb, var(--red) 35%, var(--line)); }
+.pp-card.is-done .pp-tile { color: var(--green); border-color: color-mix(in srgb, var(--green) 40%, var(--line)); }
+.pp-card.is-todo .pp-tile { color: var(--red); border-color: color-mix(in srgb, var(--red) 40%, var(--line)); }

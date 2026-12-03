@@ -1,64 +1,64 @@
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { render } from "react-dom";
-import Alert from "react-bootstrap/Alert";
-import Container from "react-bootstrap/Container";
-import Button from "react-bootstrap/Button";
-import Card from "react-bootstrap/Card";
-import Badge from "react-bootstrap/Badge";
-import Spinner from "react-bootstrap/Spinner";
-import Chevron from "react-chevron";
+import {
+  BarChart3,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  Code2,
+  ExternalLink,
+  Flame,
+  GitBranch,
+  Loader2,
+  Play,
+  RefreshCw,
+  Settings as SettingsIcon,
+} from "lucide-react";
 
-import "bootstrap/dist/css/bootstrap.min.css";
+import "./theme.css";
+import "./popup.css";
+import { initTheme } from "./theme.js";
 
 import { fetchCodeforcesStreak } from "./codeforces";
-import GitHubCard from "./GitHubCard";
-import {
-  fetchLeetCodeSnapshot,
-  getSnapshot,
-  isSnapshotCurrent,
-} from "./leetcode";
+import GitHubCard, { timeAgo } from "./GitHubCard";
+import { Button, Chip, Dot } from "./ui.jsx";
+import { getGitHubState, isReady } from "./github/store.js";
+import { fetchLeetCodeSnapshot, getSnapshot, isSnapshotCurrent } from "./leetcode";
 
 const CF_CACHE_MS = 6 * 60 * 60 * 1000; // show cached Codeforces data up to 6h old while refreshing
+const LEETCODE_ALARM = "Leetcode-Reminder";
 
-function ExternalLink({ href, className, children }) {
-  return (
-    <a href={href} target="_blank" rel="noreferrer" className={className}>
-      {children}
-    </a>
-  );
+const openSettings = () => chrome.runtime.openOptionsPage();
+
+function formatIn(ms) {
+  const minutes = Math.max(0, Math.round(ms / 60000));
+  if (minutes < 1) return "<1m";
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h ? `${h}h ${m}m` : `${m}m`;
 }
 
-function QuestionDifficulty({ difficulty }) {
-  const bg =
-    { Easy: "success", Medium: "warning", Hard: "danger" }[difficulty] ||
-    "secondary";
-
+function Checking({ text }) {
   return (
-    <Badge bg={bg} className="ms-2">
-      {difficulty}
-    </Badge>
+    <span className="rc-muted">
+      <Loader2 size={13} className="rc-spin" aria-hidden="true" /> {text}
+    </span>
   );
 }
 
 function TopicTags({ topicTags }) {
-  const [expanded, setExpanded] = useState(false);
-
+  const [open, setOpen] = useState(false);
+  const Chevron = open ? ChevronDown : ChevronRight;
   return (
-    <div className="mt-2">
-      <div
-        className="small"
-        onClick={() => setExpanded(!expanded)}
-        style={{ cursor: "pointer" }}
-      >
-        <Chevron direction={expanded ? "down" : "right"} /> Topic tags
-      </div>
-
-      {expanded && (
-        <div className="mt-1 d-flex flex-wrap gap-1">
+    <div>
+      <button type="button" className="pp-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Chevron size={13} aria-hidden="true" /> Topic tags
+      </button>
+      {open && (
+        <div className="pp-chips">
           {topicTags.map((topic) => (
-            <Badge key={topic} bg="light" text="dark" className="border">
-              {topic}
-            </Badge>
+            <Chip key={topic} kind="plain">{topic}</Chip>
           ))}
         </div>
       )}
@@ -66,92 +66,64 @@ function TopicTags({ topicTags }) {
   );
 }
 
-// One reusable card shell for every platform
-function PlatformCard({ title, subtitle, badge, children }) {
-  return (
-    <Card className="mb-2 shadow-sm border-0">
-      <Card.Body className="p-3">
-        <div className="d-flex justify-content-between align-items-start mb-2">
-          <div>
-            <div className="fw-bold">{title}</div>
-            <small className="text-muted">{subtitle}</small>
-          </div>
-          {badge}
-        </div>
-        {children}
-      </Card.Body>
-    </Card>
-  );
-}
-
-function Checking({ text }) {
-  return (
-    <div className="text-muted small">
-      <Spinner animation="border" size="sm" className="me-2" />
-      {text}
-    </div>
-  );
-}
-
 function Popup() {
   const [status, setStatus] = useState("Loading");
-  const [problem, setProblem] = useState("");
-  const [problemDifficulty, setProblemDifficulty] = useState("");
-  const [topicTags, setTopicTags] = useState([]);
-  const [problemLink, setProblemLink] = useState("");
-  // null while loading, "" when signed out, username when signed in
-  const [userName, setUserName] = useState(null);
-  const [profileLink, setProfileLink] = useState("");
+  const [challenge, setChallenge] = useState(null); // { title, link, difficulty, frontendId, topicTags }
+  const [userName, setUserName] = useState(null); // null loading, "" signed out
   const [streak, setStreak] = useState(null);
+  const [fetchedAt, setFetchedAt] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [nextCheck, setNextCheck] = useState(null); // ms until the next scheduled check, or "off"
 
-  // Codeforces: cfHandle is null while settings load, "" when not
-  // configured OR when the feature toggle is off
-  const [cfHandle, setCfHandle] = useState(null);
+  const [cfHandle, setCfHandle] = useState(null); // null loading, "" not configured
   const [cfStreak, setCfStreak] = useState(null);
   const [cfError, setCfError] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
+  const [gh, setGh] = useState(null);
+  const alive = useRef(true);
+  const version = chrome.runtime.getManifest().version;
 
-    const applySnapshot = (snap) => {
-      const c = snap.challenge;
-      setStatus(c.userStatus);
-      setProblem(c.title);
-      setProblemLink("https://leetcode.com" + c.link);
-      setProblemDifficulty(c.difficulty);
-      setTopicTags(c.topicTags);
-      setUserName(snap.userName);
-      setProfileLink(snap.userName ? "https://leetcode.com/" + snap.userName : "");
-      setStreak(snap.streak);
-    };
+  const apply = useCallback((snap) => {
+    const c = snap.challenge;
+    setStatus(c.userStatus);
+    setChallenge({
+      title: c.title,
+      link: "https://leetcode.com" + c.link,
+      difficulty: c.difficulty,
+      frontendId: c.frontendId,
+      topicTags: c.topicTags,
+    });
+    setUserName(snap.userName);
+    setStreak(snap.streak);
+    setFetchedAt(snap.fetchedAt);
+  }, []);
 
-    // ----- LeetCode: show the prefetched snapshot instantly, then refresh -----
-    (async () => {
-      const cached = await getSnapshot();
+  const loadLeetCode = useCallback(
+    async (useCache) => {
+      const cached = useCache ? await getSnapshot() : null;
       const hasCurrentCache = isSnapshotCurrent(cached);
-      if (hasCurrentCache && !cancelled) applySnapshot(cached);
-
+      if (hasCurrentCache && alive.current) apply(cached);
       try {
         const fresh = await fetchLeetCodeSnapshot();
-        if (!cancelled) applySnapshot(fresh);
+        if (alive.current) apply(fresh);
       } catch (error) {
         console.error("LeetCode refresh failed:", error);
-        if (!hasCurrentCache && !cancelled) setStatus("Error");
+        if (!hasCurrentCache && alive.current) setStatus("Error");
       }
-    })();
+    },
+    [apply]
+  );
 
-    // ----- Codeforces: same idea -----
+  const loadCodeforces = useCallback((useCache) => {
     chrome.storage.local.get(
       { codeforcesEnabled: false, codeforcesHandle: "", codeforcesSnapshot: null },
       ({ codeforcesEnabled, codeforcesHandle, codeforcesSnapshot }) => {
-        if (cancelled) return;
+        if (!alive.current) return;
         setCfHandle(codeforcesEnabled ? codeforcesHandle : "");
-
-        if (!codeforcesEnabled || !codeforcesHandle) {
-          return;
-        }
+        if (!codeforcesEnabled || !codeforcesHandle) return;
 
         const hasCache =
+          useCache &&
           codeforcesSnapshot &&
           codeforcesSnapshot.handle === codeforcesHandle &&
           Date.now() - codeforcesSnapshot.fetchedAt < CF_CACHE_MS;
@@ -159,188 +131,206 @@ function Popup() {
 
         fetchCodeforcesStreak(codeforcesHandle)
           .then((data) => {
-            if (cancelled) return;
+            if (!alive.current) return;
             setCfStreak(data);
+            setCfError(false);
             chrome.storage.local.set({
               codeforcesSnapshot: { handle: codeforcesHandle, data, fetchedAt: Date.now() },
             });
           })
           .catch((error) => {
             console.error("Codeforces request failed:", error);
-            if (!hasCache && !cancelled) setCfError(true);
+            if (!hasCache && alive.current) setCfError(true);
           });
       }
     );
-
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
-  return (
-    <Container fluid className="px-3 py-3">
-      {/* Header */}
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <div className="d-flex align-items-center">
-          <img
-            src="/Recap.png"
-            width="32"
-            height="32"
-            alt="Recap logo"
-            className="me-2"
-          />
-          <div className="fw-bold fs-5">Recap</div>
-        </div>
-        <Button
-          variant="outline-secondary"
-          size="sm"
-          onClick={() => chrome.runtime.openOptionsPage()}
-        >
-          ⚙ Settings
-        </Button>
-      </div>
+  const loadNextCheck = useCallback(() => {
+    chrome.storage.local.get({ remindersEnabled: true, leetcodeEnabled: true }, async (s) => {
+      if (!alive.current) return;
+      if (!s.remindersEnabled || !s.leetcodeEnabled) return setNextCheck("off");
+      const alarm = await chrome.alarms.get(LEETCODE_ALARM);
+      setNextCheck(alarm ? alarm.scheduledTime - Date.now() : null);
+    });
+  }, []);
 
-      {/* LeetCode */}
-      <PlatformCard
-        title="LeetCode"
-        subtitle={
-          userName ? (
+  useEffect(() => {
+    initTheme();
+    alive.current = true;
+    loadLeetCode(true);
+    loadCodeforces(true);
+    loadNextCheck();
+    getGitHubState().then((s) => alive.current && setGh(s));
+    return () => {
+      alive.current = false;
+    };
+  }, [loadLeetCode, loadCodeforces, loadNextCheck]);
+
+  const refresh = async () => {
+    setRefreshing(true);
+    loadCodeforces(false);
+    await loadLeetCode(false);
+    loadNextCheck();
+    getGitHubState().then((s) => alive.current && setGh(s));
+    setRefreshing(false);
+  };
+
+  const reloadGh = () => getGitHubState().then((s) => alive.current && setGh(s));
+
+  const state = { Finish: "done", NotStart: "todo", Error: "error" }[status] || "";
+  const ready = gh && isReady(gh);
+
+  return (
+    <div className="pp" data-state={state}>
+      <div className="pp-bar" />
+      <header className="pp-head">
+        <img className="pp-wordmark" src="/Recap-wordmark.png" alt="Recap" />
+        <div className="pp-spacer">
+          <Button variant="ghost" icon={RefreshCw} onClick={refresh} busy={refreshing} aria-label="Refresh" title="Refresh" />
+          <Button icon={SettingsIcon} onClick={openSettings}>Settings</Button>
+        </div>
+      </header>
+
+      <main className="pp-body">
+        {/* LeetCode */}
+        <section className={`pp-card ${status === "Finish" ? "is-done" : status === "NotStart" ? "is-todo" : ""}`} aria-label="LeetCode">
+          <div className="pp-row">
+            <span className="pp-tile"><Code2 size={14} aria-hidden="true" /></span>
+            <span className="pp-name">
+              {userName ? (
+                <a href={`https://leetcode.com/${userName}`} target="_blank" rel="noreferrer">{userName}</a>
+              ) : (
+                "LeetCode"
+              )}
+            </span>
+            {userName && <Dot kind="ok" />}
+            <span className="pp-right">
+              {streak !== null && (
+                <Chip kind={status === "Finish" ? "green" : status === "NotStart" ? "red" : "amber"}>
+                  <Flame size={11} aria-hidden="true" /> {streak}d streak
+                </Chip>
+              )}
+            </span>
+          </div>
+
+          {userName === "" && (
+            <div className="pp-hint">
+              Not signed in.{" "}
+              <a href="https://leetcode.com/accounts/login/" target="_blank" rel="noreferrer">Sign in to LeetCode</a>
+            </div>
+          )}
+
+          <div className="pp-inset">
+            {challenge && status !== "Error" && (
+              <div className="pp-problem">
+                {challenge.frontendId && <span className="num">#{challenge.frontendId}</span>}
+                <a className="title" href={challenge.link} target="_blank" rel="noreferrer" title={challenge.title}>
+                  {challenge.title}
+                </a>
+                <Chip kind={challenge.difficulty.toLowerCase()}>{challenge.difficulty}</Chip>
+              </div>
+            )}
+            <div className="pp-state">
+              {status === "Loading" && <Checking text="Checking today's challenge…" />}
+              {status === "Finish" && <span className="rc-ok"><Check size={13} aria-hidden="true" /> Daily solved</span>}
+              {status === "NotStart" && <span className="rc-err"><Dot kind="err" /> Not solved yet</span>}
+              {status === "Error" && <span className="rc-err"><Dot kind="err" /> Couldn't load today's challenge</span>}
+              {nextCheck !== null && status !== "Loading" && (
+                <span className="rc-muted">
+                  <Clock size={12} aria-hidden="true" />
+                  {nextCheck === "off" ? "Reminders off" : `Next check in ${formatIn(nextCheck)}`}
+                </span>
+              )}
+            </div>
+          </div>
+          {status === "NotStart" && challenge && <TopicTags topicTags={challenge.topicTags} />}
+        </section>
+
+        {/* Codeforces */}
+        <section className={`pp-card ${cfStreak ? (cfStreak.solvedToday ? "is-done" : "is-todo") : ""}`} aria-label="Codeforces">
+          <div className="pp-row">
+            <span className="pp-tile"><BarChart3 size={14} aria-hidden="true" /></span>
+            <span className="pp-name">
+              {cfHandle ? (
+                <a href={`https://codeforces.com/profile/${cfHandle}`} target="_blank" rel="noreferrer">
+                  {cfHandle} <ExternalLink size={11} aria-hidden="true" />
+                </a>
+              ) : (
+                "Codeforces"
+              )}
+            </span>
+            <span className="pp-right">
+              {cfStreak && (
+                <Chip kind={cfStreak.solvedToday ? "green" : "red"}>
+                  <Flame size={11} aria-hidden="true" /> {cfStreak.streak}d streak
+                </Chip>
+              )}
+            </span>
+          </div>
+          {cfHandle === "" && (
+            <div className="pp-hint">
+              Add your handle in{" "}
+              <button type="button" className="pp-linkbtn" onClick={openSettings}>Settings</button>{" "}
+              to track your streak.
+            </div>
+          )}
+          {cfHandle && !cfStreak && !cfError && <div className="pp-inset"><Checking text="Checking submissions…" /></div>}
+          {cfStreak && (
+            <div className="pp-inset">
+              <div className="pp-state">
+                {cfStreak.solvedToday ? (
+                  <span className="rc-ok"><Check size={13} aria-hidden="true" /> Solved today</span>
+                ) : (
+                  <span className="rc-err"><Dot kind="err" /> No accepted submission today</span>
+                )}
+              </div>
+            </div>
+          )}
+          {cfError && (
+            <div className="pp-inset">
+              <span className="rc-err"><Dot kind="err" /> Codeforces unavailable. Check the handle in Settings.</span>
+            </div>
+          )}
+        </section>
+
+        {/* GitHub */}
+        {gh && <GitHubCard state={gh} reload={reloadGh} />}
+
+        <div className="pp-actions">
+          <a
+            className="rc-btn"
+            href={challenge ? challenge.link : "https://leetcode.com/problemset/"}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Play size={13} aria-hidden="true" /> {status === "Finish" ? "Open today's problem" : "Solve today's problem"}
+          </a>
+          {ready ? (
+            <a className="rc-btn" href={`https://github.com/${gh.githubRepo}`} target="_blank" rel="noreferrer">
+              <GitBranch size={13} aria-hidden="true" /> Open repository
+            </a>
+          ) : (
+            <Button icon={SettingsIcon} onClick={openSettings}>Connect GitHub</Button>
+          )}
+        </div>
+      </main>
+
+      <footer className="pp-foot">
+        <span>
+          {ready ? (
             <>
-              Signed in as{" "}
-              <ExternalLink href={profileLink} className="text-decoration-none">
-                {userName}
-              </ExternalLink>
+              <Dot kind={gh.githubAutoSync ? "ok" : "warn"} /> Auto-commit {gh.githubAutoSync ? "on" : "off"}
             </>
           ) : (
-            "Daily Challenge"
-          )
-        }
-        badge={
-          streak !== null && (
-            <Badge bg="warning" text="dark" className="fs-6">
-              🔥 {streak} day{streak === 1 ? "" : "s"}
-            </Badge>
-          )
-        }
-      >
-        {userName === "" && (
-          <Alert variant="warning" className="py-2 mb-2 small">
-            Not signed in.{" "}
-            <ExternalLink href="https://leetcode.com/accounts/login/">
-              Sign in here
-            </ExternalLink>
-          </Alert>
-        )}
-
-        {status === "Loading" && (
-          <Checking text="Checking today's challenge..." />
-        )}
-
-        {status === "NotStart" && (
-          <Alert variant="danger" className="mb-0 py-2">
-            <div className="fw-bold small mb-1">
-              Today's challenge isn't done yet.
-            </div>
-            <ExternalLink
-              href={problemLink}
-              className="fw-bold text-decoration-none"
-            >
-              {problem}
-            </ExternalLink>
-            <QuestionDifficulty difficulty={problemDifficulty} />
-            <TopicTags topicTags={topicTags} />
-          </Alert>
-        )}
-
-        {status === "Finish" && (
-          <Alert variant="success" className="mb-0 py-2">
-            <div className="fw-bold small">✓ Challenge completed!</div>
-            <small>Come back tomorrow for the next one.</small>
-          </Alert>
-        )}
-
-        {status === "Error" && (
-          <Alert variant="danger" className="mb-0 py-2">
-            <div className="fw-bold small">Something went wrong.</div>
-            <small>Couldn't fetch today's challenge status.</small>
-          </Alert>
-        )}
-      </PlatformCard>
-
-      {/* Codeforces */}
-      <PlatformCard
-        title="Codeforces"
-        subtitle={
-          cfHandle ? (
-            <ExternalLink
-              href={`https://codeforces.com/profile/${cfHandle}`}
-              className="text-decoration-none"
-            >
-              {cfHandle}
-            </ExternalLink>
-          ) : (
-            "Daily solving streak"
-          )
-        }
-        badge={
-          cfStreak && (
-            <Badge
-              bg={cfStreak.solvedToday ? "success" : "secondary"}
-              className="fs-6"
-            >
-              {cfStreak.solvedToday ? "🔥" : "⏳"} {cfStreak.streak} day
-              {cfStreak.streak === 1 ? "" : "s"}
-            </Badge>
-          )
-        }
-      >
-        {cfHandle === "" && (
-          <div className="text-muted small">
-            Add your handle in{" "}
-            <button
-              type="button"
-              className="btn btn-link btn-sm p-0 align-baseline"
-              onClick={() => chrome.runtime.openOptionsPage()}
-            >
-              Settings
-            </button>{" "}
-            to track your streak.
-          </div>
-        )}
-
-        {cfHandle && !cfStreak && !cfError && (
-          <Checking text="Checking submissions..." />
-        )}
-
-        {cfStreak && (
-          <Alert
-            variant={cfStreak.solvedToday ? "success" : "warning"}
-            className="mb-0 py-2"
-          >
-            <div className="fw-bold small">
-              {cfStreak.solvedToday
-                ? "✓ Solved something today!"
-                : "⏳ No accepted submission today."}
-            </div>
-            <small>
-              {cfStreak.solvedToday
-                ? "Keep the streak going tomorrow."
-                : "Solve one problem to keep your streak alive."}
-            </small>
-          </Alert>
-        )}
-
-        {cfError && (
-          <Alert variant="danger" className="mb-0 py-2">
-            <div className="fw-bold small">Codeforces unavailable.</div>
-            <small>Check the handle in Settings, or try again later.</small>
-          </Alert>
-        )}
-      </PlatformCard>
-
-      {/* GitHub */}
-      <GitHubCard />
-    </Container>
+            <>
+              <Dot /> GitHub not connected
+            </>
+          )}
+        </span>
+        <span>{fetchedAt ? `Synced ${timeAgo(fetchedAt)} · ` : ""}v{version}</span>
+      </footer>
+    </div>
   );
 }
 
