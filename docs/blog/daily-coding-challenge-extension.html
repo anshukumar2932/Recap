@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Need an Extension for the Daily Coding Challenge? Why I Built Recap</title>
+    <meta name="description" content="It is easy to forget the daily LeetCode problem, and one missed day breaks the streak. Here is why Recap exists and how it keeps the habit going.">
+    <meta name="author" content="Anshu Kumar">
+    <meta name="keywords" content="leetcode daily challenge extension, forgot leetcode daily problem, keep leetcode streak, leetcode monthly badges, leetcode reminder chrome extension">
+    <link rel="canonical" href="https://anshukumar2932.github.io/Recap/blog/daily-coding-challenge-extension.html">
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <meta name="theme-color" content="#0b57d0">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Recap">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Need an Extension for the Daily Coding Challenge? Why I Built Recap">
+    <meta property="og:description" content="It is easy to forget the daily LeetCode problem, and one missed day breaks the streak. Here is why Recap exists and how it keeps the habit going.">
+    <meta property="og:url" content="https://anshukumar2932.github.io/Recap/blog/daily-coding-challenge-extension.html">
+    <meta property="og:image" content="https://anshukumar2932.github.io/Recap/assets/recap-og.webp">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Recap LeetCode reminder Chrome extension">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Need an Extension for the Daily Coding Challenge? Why I Built Recap">
+    <meta name="twitter:description" content="It is easy to forget the daily LeetCode problem, and one missed day breaks the streak. Here is why Recap exists and how it keeps the habit going.">
+    <meta name="twitter:image" content="https://anshukumar2932.github.io/Recap/assets/recap-og.webp">
+    <meta name="twitter:image:alt" content="Recap LeetCode reminder Chrome extension">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "Need an Extension for the Daily Coding Challenge? Why I Built Recap",
+      "description": "It is easy to forget the daily LeetCode problem, and one missed day breaks the streak. Here is why Recap exists and how it keeps the habit going.",
+      "url": "https://anshukumar2932.github.io/Recap/blog/daily-coding-challenge-extension.html",
+      "mainEntityOfPage": "https://anshukumar2932.github.io/Recap/blog/daily-coding-challenge-extension.html",
+      "image": "https://anshukumar2932.github.io/Recap/assets/recap-og.webp",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "inLanguage": "en",
+      "keywords": "leetcode daily challenge extension, forgot leetcode daily problem, keep leetcode streak, leetcode monthly badges, leetcode reminder chrome extension",
+      "articleSection": "Why Recap exists",
+      "author": {
+        "@type": "Person",
+        "name": "Anshu Kumar",
+        "url": "https://github.com/anshukumar2932"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Anshu Kumar",
+        "url": "https://github.com/anshukumar2932"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://anshukumar2932.github.io/Recap/blog/daily-coding-challenge-extension.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Recap",
+          "item": "https://anshukumar2932.github.io/Recap/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://anshukumar2932.github.io/Recap/blog/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Need an Extension for the Daily Coding Challenge? Why I Built Recap",
+          "item": "https://anshukumar2932.github.io/Recap/blog/daily-coding-challenge-extension.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+    <link rel="stylesheet" href="../assets/style.css">
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff27040f640f4f04bc47ea9a1eae0f90"}'></script><!-- End Cloudflare Web Analytics -->
+    <script src="../assets/site-url.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header>
+        <div class="container narrow nav">
+            <a class="brand" href="../index.html">Recap</a>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="../index.html">Home</a>
+                <a href="../installation.html">Install</a>
+                <a href="../troubleshooting.html">Troubleshooting</a>
+                <a href="index.html">Blog</a>
+                <a href="../index.html#faq">FAQ</a>
+                <a href="https://github.com/anshukumar2932/Recap">GitHub</a>
+            </nav>
+        </div>
+    </header>
+    <main id="main-content">
+        <div class="container narrow">
+            <div class="breadcrumb"><a href="../index.html">Recap</a> <span aria-hidden="true">/</span> <a href="index.html">Blog</a> <span aria-hidden="true">/</span> Why Recap exists</div>
+            <article class="prose">
+                <p class="eyebrow">Recap blog · Why Recap exists</p>
+                <h1>Need an Extension for the Daily Coding Challenge? Why I Built Recap</h1>
+                <p class="intro">It is easy to forget the daily LeetCode problem, and one missed day breaks the streak. Here is why Recap exists and how it keeps the habit going.</p>
+
+                <section>
+                    <h2>Motivation: the forgetting tendency</h2>
+                    <p>We all have a strong tendency to forget whatever we find least important, but importance also has a priority list.</p>
+                    <p>My motivation for building Recap was to earn as many of LeetCode&#39;s monthly badges as possible.</p>
+                </section>
+
+                <section aria-labelledby="faq-heading">
+                    <h2 id="faq-heading">Frequently asked questions</h2>
+                    <div class="faq-list">
+                        <details>
+                            <summary>Does Recap solve the daily problem for me?</summary>
+                            <p>No. Recap reminds you and shows today&#39;s problem and your completion status. Solving it is up to you.</p>
+                        </details>
+                        <details>
+                            <summary>What happens once I have solved it?</summary>
+                            <p>Recap checks your completion status and stops reminding you for the day as soon as today&#39;s Daily Challenge is solved.</p>
+                        </details>
+                    </div>
+                </section>
+
+                <p><a class="button button-primary" href="../installation.html">Install Recap</a></p>
+                <p><a href="index.html">← Back to all articles</a></p>
+            </article>
+        </div>
+    </main>
+    <footer class="site-footer">
+        <div class="container narrow">
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <a href="../index.html">Recap</a>
+                <a href="../installation.html">Installation</a>
+                <a href="../troubleshooting.html">Troubleshooting</a>
+                <a href="index.html">Blog</a>
+                <a href="../privacy.html">Privacy</a>
+                <a href="../terms.html">Terms</a>
+                <a href="https://github.com/anshukumar2932/Recap">GitHub</a>
+            </nav>
+            <p class="footer-description">Recap is a free, open-source Chrome extension for LeetCode reminders and streak tracking.</p>
+            <p class="footer-copyright">© 2026 Recap.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

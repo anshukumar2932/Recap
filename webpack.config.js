@@ -12,6 +12,7 @@ module.exports = {
   output: {
     path: path.resolve(__dirname, "dist"),
     filename: "[name].js",
+    clean: true,
   },
 
   module: {
@@ -24,6 +25,11 @@ module.exports = {
       {
         test: /\.css$/,
         use: ["style-loader", "css-loader"],
+      },
+      {
+        test: /\.woff2$/,
+        type: "asset/resource",
+        generator: { filename: "fonts/[name][ext]" },
       },
     ],
   },
@@ -49,7 +55,11 @@ module.exports = {
       patterns: [
         { from: "public/manifest.json", to: "manifest.json" },
         { from: "public/Recap.png", to: "Recap.png" },
-        { from: "public/leetcode-logo.png", to: "leetcode-logo.png" },
+        { from: "public/Recap-wordmark.png", to: "Recap-wordmark.png" },
+        { from: "public/icon-16.png", to: "icon-16.png" },
+        { from: "public/icon-32.png", to: "icon-32.png" },
+        { from: "public/icon-48.png", to: "icon-48.png" },
+        { from: "public/icon-128.png", to: "icon-128.png" },
       ],
     }),
   ],

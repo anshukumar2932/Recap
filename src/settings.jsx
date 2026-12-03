@@ -1,10 +1,24 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { render } from "react-dom";
-import { AlertCircle, Bell, Check, Code2, ExternalLink, Heart, Info, Trophy } from "lucide-react";
+import {
+  AlertCircle,
+  BarChart3,
+  Check,
+  Code2,
+  ExternalLink,
+  Heart,
+  Info,
+  Palette,
+  Plug,
+  SlidersHorizontal,
+} from "lucide-react";
 
-import "./settings.css";
+import "./theme.css";
+import "./dashboard.css";
+import { applyTheme, initTheme } from "./theme.js";
 import GitHubSection from "./GitHubSection.jsx";
-import { Notice, Row, Section, Switch } from "./ui.jsx";
+import { Button, Chip, Dot, Segmented, Switch } from "./ui.jsx";
+import { getSnapshot } from "./leetcode.js";
 import { PRIVACY_URL, REPO_URL, SITE_URL, SUPPORT_URL, TERMS_URL } from "./links.js";
 
 const DEFAULT_SETTINGS = {
@@ -16,6 +30,7 @@ const DEFAULT_SETTINGS = {
   codeforcesHandle: "",
   dailyCheckHourUTC: 0, // 00:00 UTC, when LeetCode's daily challenge changes
   dailyCheckMinuteUTC: 0,
+  theme: "auto",
 };
 
 const USER_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -42,7 +57,7 @@ function useToast() {
   const notify = useCallback((kind, text) => {
     setToast({ visible: true, kind, text });
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setToast((t) => ({ ...t, visible: false })), kind === "error" ? 5000 : 2000);
+    timer.current = setTimeout(() => setToast((t) => ({ ...t, visible: false })), kind === "error" ? 5000 : 1800);
   }, []);
   return [toast, notify];
 }
@@ -98,9 +113,73 @@ function useSettings(notify) {
   return [settings, update];
 }
 
+function Row({ title, description, children }) {
+  return (
+    <div className="db-row">
+      <div>
+        <div className="db-row-title">{title}</div>
+        {description && <div className="db-row-desc">{description}</div>}
+      </div>
+      <div className="db-ctl">{children}</div>
+    </div>
+  );
+}
+
+const NAV = [
+  { id: "general", label: "General", icon: SlidersHorizontal },
+  { id: "integrations", label: "Integrations", icon: Plug },
+  { id: "appearance", label: "Appearance", icon: Palette },
+  { id: "about", label: "About", icon: Info },
+];
+
+const THEMES = [
+  {
+    value: "light",
+    name: "Warm Ivory",
+    note: "Paper-like daylight palette.",
+    swatch: { background: "#FBF8F1", borderColor: "#DED6C8", blocks: ["#EEE8DC", "#2E6F40", "#B45309"] },
+  },
+  {
+    value: "dark",
+    name: "Deep Charcoal",
+    note: "Low-glare dark palette.",
+    swatch: { background: "#121316", borderColor: "#2B2E35", blocks: ["#21242A", "#10B981", "#F59E0B"] },
+  },
+  {
+    value: "auto",
+    name: "System",
+    note: "Follows your operating system.",
+    swatch: { background: "linear-gradient(90deg, #FBF8F1 50%, #121316 50%)", borderColor: "#8F939D", blocks: ["#8F939D", "#8F939D", "#8F939D"] },
+  },
+];
+
 function Settings() {
   const [toast, notify] = useToast();
   const [settings, update] = useSettings(notify);
+  const [leetcodeUser, setLeetcodeUser] = useState(null);
+  const [active, setActive] = useState("general");
+
+  useEffect(() => {
+    initTheme();
+    getSnapshot().then((snap) => setLeetcodeUser(snap?.userName ?? null));
+  }, []);
+
+  // highlight the section that is on screen
+  useEffect(() => {
+    if (!settings) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActive(visible[0].target.id);
+      },
+      { rootMargin: "-10% 0px -70% 0px" }
+    );
+    NAV.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [settings]);
 
   if (!settings) return null;
 
@@ -109,172 +188,215 @@ function Settings() {
   const resetLocal = utcToLocalTime(0, 0);
   const off = !settings.remindersEnabled;
 
+  const chooseTheme = (value) => {
+    applyTheme(value);
+    update({ theme: value });
+  };
+
   return (
-    <div className="rc-page">
-      <header className="rc-header">
-        <img src="/Recap.png" alt="" />
-        <div>
-          <h1>Recap settings</h1>
-          <div className="rc-sub">Changes are saved automatically.</div>
+    <div className="db">
+      <aside className="db-side">
+        <div className="db-brand">
+          <img src="/Recap-wordmark.png" alt="Recap" />
         </div>
-        <span className="rc-version">v{version}</span>
-      </header>
-
-      <nav className="rc-tabs" aria-label="Settings sections">
-        <a href="#general">General</a>
-        <a href="#leetcode">LeetCode</a>
-        <a href="#codeforces">Codeforces</a>
-        <a href="#github">GitHub</a>
-        <a href="#about">About</a>
-      </nav>
-
-      <Section id="general" icon={Bell} title="General" description="When and how Recap reminds you.">
-        <Row htmlFor="remindersEnabled" title="Daily reminders" description="Master switch for every reminder below.">
-          <Switch
-            id="remindersEnabled"
-            checked={settings.remindersEnabled}
-            onChange={(v) => update({ remindersEnabled: v })}
-          />
-        </Row>
-        <Row
-          htmlFor="notificationsEnabled"
-          title="Chrome notifications"
-          description="Show a desktop notification. Turn off to keep tracking without pop-ups."
-        >
-          <Switch
-            id="notificationsEnabled"
-            checked={settings.notificationsEnabled}
-            onChange={(v) => update({ notificationsEnabled: v })}
-          />
-        </Row>
-        <Row
-          htmlFor="dailyTime"
-          title="First check of the day"
-          description={`Your time zone: ${USER_TZ}. Stored as ${pad(settings.dailyCheckHourUTC)}:${pad(
-            settings.dailyCheckMinuteUTC
-          )} UTC.`}
-        >
-          <input
-            id="dailyTime"
-            className="rc-input"
-            type="time"
-            value={localTime}
-            disabled={off}
-            onChange={(e) => e.target.value && update(localTimeToUTC(e.target.value), 400)}
-          />
-        </Row>
-        <Row
-          htmlFor="retryInterval"
-          title="Retry interval"
-          description="While today's challenge is unsolved, check again this often. Checks stop once it's done."
-        >
-          <select
-            id="retryInterval"
-            className="rc-select"
-            value={settings.retryInterval}
-            disabled={off}
-            onChange={(e) => update({ retryInterval: Number(e.target.value) })}
-          >
-            <option value={15}>Every 15 minutes</option>
-            <option value={30}>Every 30 minutes</option>
-            <option value={60}>Every hour</option>
-            <option value={120}>Every 2 hours</option>
-          </select>
-        </Row>
-      </Section>
-
-      <Section
-        id="leetcode"
-        icon={Code2}
-        title="LeetCode"
-        description="Daily Challenge tracking. Sign in to leetcode.com in this browser profile."
-      >
-        <Row
-          htmlFor="leetcodeEnabled"
-          title="Daily Challenge reminders"
-          description={`The challenge changes at 00:00 UTC (${resetLocal} for you). ${
-            off ? "Turn on daily reminders in General first." : "Recap stops reminding once you solve it."
-          }`}
-        >
-          <Switch
-            id="leetcodeEnabled"
-            checked={settings.leetcodeEnabled}
-            disabled={off}
-            onChange={(v) => update({ leetcodeEnabled: v })}
-          />
-        </Row>
-      </Section>
-
-      <Section
-        id="codeforces"
-        icon={Trophy}
-        title="Codeforces"
-        description="Track your daily solving streak from your public submissions."
-      >
-        <Row
-          htmlFor="codeforcesEnabled"
-          title="Streak tracking"
-          description="Counts days with at least one accepted submission."
-        >
-          <Switch
-            id="codeforcesEnabled"
-            checked={settings.codeforcesEnabled}
-            onChange={(v) => update({ codeforcesEnabled: v })}
-          />
-        </Row>
-        <Row htmlFor="codeforcesHandle" title="Handle" description="Your Codeforces username, for example tourist.">
-          <input
-            id="codeforcesHandle"
-            className="rc-input"
-            type="text"
-            placeholder="handle"
-            autoComplete="off"
-            spellCheck={false}
-            value={settings.codeforcesHandle}
-            disabled={!settings.codeforcesEnabled}
-            onChange={(e) => update({ codeforcesHandle: e.target.value.trim() }, 600)}
-          />
-        </Row>
-        {settings.codeforcesEnabled && !settings.codeforcesHandle && (
-          <Notice kind="warn">Enter your handle to start tracking.</Notice>
-        )}
-      </Section>
-
-      <GitHubSection notify={notify} />
-
-      <Section id="about" icon={Info} title="About" description={`Recap v${version}`}>
-        <Row title="Links">
-          <div className="rc-links">
-            <a href={SITE_URL} target="_blank" rel="noreferrer">
-              Website <ExternalLink size={12} aria-hidden="true" />
+        <div className="rc-label db-nav-label">Settings</div>
+        <nav className="db-nav" aria-label="Settings sections">
+          {NAV.map(({ id, label, icon: Icon }) => (
+            <a key={id} href={`#${id}`} aria-current={active === id} onClick={() => setActive(id)}>
+              <Icon size={14} aria-hidden="true" /> {label}
             </a>
-            <a href={REPO_URL} target="_blank" rel="noreferrer">
-              Source <ExternalLink size={12} aria-hidden="true" />
-            </a>
-            <a href={PRIVACY_URL} target="_blank" rel="noreferrer">
-              Privacy <ExternalLink size={12} aria-hidden="true" />
-            </a>
-            <a href={TERMS_URL} target="_blank" rel="noreferrer">
-              Terms <ExternalLink size={12} aria-hidden="true" />
-            </a>
+          ))}
+        </nav>
+        <div className="db-side-foot">
+          <span><Dot kind="ok" /> Saved automatically</span>
+          <span>v{version}</span>
+        </div>
+      </aside>
+
+      <main className="db-main">
+        <div className="db-crumbs">
+          <span>Recap / Settings</span>
+          <span className="db-saved"><Dot kind="ok" /> Changes apply immediately</span>
+        </div>
+        <h1 className="db-title">Settings</h1>
+        <p className="db-sub">Reminders, connected accounts and appearance. Everything is stored in this browser only.</p>
+
+        <section className="db-section" id="general" aria-labelledby="general-t">
+          <div className="db-section-head">
+            <h2 id="general-t"><span>01</span> General</h2>
+            <span className="rc-label">Reminders</span>
           </div>
-        </Row>
-        <Row
-          title="Support Recap"
-          description="Recap is free to use. If it helps you keep your streak, you can chip in towards its upkeep. It's entirely optional."
-        >
-          <a className="rc-btn" href={SUPPORT_URL} target="_blank" rel="noreferrer">
-            <Heart size={15} aria-hidden="true" /> Buy me a coffee
-          </a>
-        </Row>
-      </Section>
+          <div className="db-panel">
+            <Row title="Daily reminders" description="Master switch for every reminder.">
+              <Switch id="remindersEnabled" label="Daily reminders" checked={settings.remindersEnabled} onChange={(v) => update({ remindersEnabled: v })} />
+            </Row>
+            <Row title="Desktop notifications" description="Show a Chrome notification. Turn off to keep tracking without pop-ups.">
+              <Switch id="notificationsEnabled" label="Desktop notifications" checked={settings.notificationsEnabled} onChange={(v) => update({ notificationsEnabled: v })} />
+            </Row>
+            <Row title="First check of the day" description={`Your time zone: ${USER_TZ}. Stored as UTC.`}>
+              <input
+                id="dailyTime"
+                className="rc-input"
+                type="time"
+                aria-label="First check of the day"
+                value={localTime}
+                disabled={off}
+                onChange={(e) => e.target.value && update(localTimeToUTC(e.target.value), 400)}
+              />
+              <Chip kind="plain">= {pad(settings.dailyCheckHourUTC)}:{pad(settings.dailyCheckMinuteUTC)} UTC</Chip>
+            </Row>
+            <Row title="Retry interval" description="While today's challenge is unsolved, check again this often. Checks stop once it's done.">
+              <Segmented
+                label="Retry interval"
+                value={settings.retryInterval}
+                disabled={off}
+                onChange={(v) => update({ retryInterval: v })}
+                options={[
+                  { value: 15, label: "15m" },
+                  { value: 30, label: "30m" },
+                  { value: 60, label: "1h" },
+                  { value: 120, label: "2h" },
+                ]}
+              />
+            </Row>
+          </div>
+        </section>
 
-      <div
-        className={`rc-toast${toast.visible ? " show" : ""}${toast.kind === "error" ? " error" : ""}`}
-        role="status"
-        aria-live="polite"
-      >
-        {toast.kind === "error" ? <AlertCircle size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
+        <section className="db-section" id="integrations" aria-labelledby="integrations-t">
+          <div className="db-section-head">
+            <h2 id="integrations-t"><span>02</span> Integrations</h2>
+            <span className="rc-label">Platforms</span>
+          </div>
+          <div className="db-grid">
+            <section className="db-card" aria-label="LeetCode">
+              <div className="db-card-head">
+                <Code2 size={16} aria-hidden="true" />
+                <h3>LeetCode</h3>
+                <Chip kind={leetcodeUser ? "green" : leetcodeUser === "" ? "amber" : ""}>
+                  {leetcodeUser ? "Signed in" : leetcodeUser === "" ? "Signed out" : "Unknown"}
+                </Chip>
+              </div>
+              <div className="db-kv">
+                <div>
+                  <span>Account</span>
+                  <span>
+                    {leetcodeUser ? (
+                      <a href={`https://leetcode.com/${leetcodeUser}`} target="_blank" rel="noreferrer">
+                        <span>{leetcodeUser}</span> <ExternalLink size={11} aria-hidden="true" />
+                      </a>
+                    ) : (
+                      "Open the popup to detect"
+                    )}
+                  </span>
+                </div>
+                <div><span>Challenge resets</span><span>{pad(0)}:{pad(0)} UTC ({resetLocal} local)</span></div>
+              </div>
+              <div className="db-switch-row">
+                <div>
+                  <div className="db-row-title">Daily Challenge reminders</div>
+                  <div className="db-row-desc">{off ? "Turn on daily reminders first." : "Reminds you until it's solved."}</div>
+                </div>
+                <Switch id="leetcodeEnabled" label="Daily Challenge reminders" checked={settings.leetcodeEnabled} disabled={off} onChange={(v) => update({ leetcodeEnabled: v })} />
+              </div>
+              <div className="db-card-actions">
+                {!leetcodeUser && (
+                  <a className="rc-btn" href="https://leetcode.com/accounts/login/" target="_blank" rel="noreferrer">
+                    Sign in to LeetCode
+                  </a>
+                )}
+              </div>
+            </section>
+
+            <section className="db-card" aria-label="Codeforces">
+              <div className="db-card-head">
+                <BarChart3 size={16} aria-hidden="true" />
+                <h3>Codeforces</h3>
+                <Chip kind={settings.codeforcesEnabled && settings.codeforcesHandle ? "green" : ""}>
+                  {settings.codeforcesEnabled ? (settings.codeforcesHandle ? "Tracking" : "Needs handle") : "Off"}
+                </Chip>
+              </div>
+              <div className="db-field">
+                <label className="rc-label" htmlFor="codeforcesHandle">Handle</label>
+                <input
+                  id="codeforcesHandle"
+                  className="rc-input"
+                  type="text"
+                  placeholder="tourist"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={settings.codeforcesHandle}
+                  disabled={!settings.codeforcesEnabled}
+                  onChange={(e) => update({ codeforcesHandle: e.target.value.trim() }, 600)}
+                />
+              </div>
+              <div className="db-switch-row">
+                <div>
+                  <div className="db-row-title">Streak tracking</div>
+                  <div className="db-row-desc">Days with an accepted submission.</div>
+                </div>
+                <Switch id="codeforcesEnabled" label="Codeforces streak tracking" checked={settings.codeforcesEnabled} onChange={(v) => update({ codeforcesEnabled: v })} />
+              </div>
+              {settings.codeforcesEnabled && !settings.codeforcesHandle && (
+                <div className="db-note warn" style={{ margin: 0 }}>Enter your handle to start tracking.</div>
+              )}
+            </section>
+
+            <GitHubSection notify={notify} />
+          </div>
+        </section>
+
+        <section className="db-section" id="appearance" aria-labelledby="appearance-t">
+          <div className="db-section-head">
+            <h2 id="appearance-t"><span>03</span> Appearance</h2>
+            <span className="rc-label">Theme</span>
+          </div>
+          <div className="db-panel">
+            <div className="db-themes">
+              {THEMES.map((t) => (
+                <button key={t.value} type="button" className="db-theme" aria-pressed={settings.theme === t.value} onClick={() => chooseTheme(t.value)}>
+                  <span className="db-theme-top">
+                    {t.name} {settings.theme === t.value && <Check size={14} aria-hidden="true" />}
+                  </span>
+                  <span className="db-swatch" style={{ background: t.swatch.background, borderColor: t.swatch.borderColor }}>
+                    {t.swatch.blocks.map((c, i) => <i key={i} style={{ background: c }} />)}
+                  </span>
+                  <small>{t.note}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="db-section" id="about" aria-labelledby="about-t">
+          <div className="db-section-head">
+            <h2 id="about-t"><span>04</span> About</h2>
+            <span className="rc-label">v{version}</span>
+          </div>
+          <div className="db-about">
+            <div className="db-panel">
+              <Row title="Recap" description="LeetCode and Codeforces reminders, streaks and GitHub sync. Free and open source (MIT).">
+                <Chip>v{version}</Chip>
+              </Row>
+              <div className="db-links">
+                <a href={SITE_URL} target="_blank" rel="noreferrer">Website <ExternalLink size={11} aria-hidden="true" /></a>
+                <a href={REPO_URL} target="_blank" rel="noreferrer">Source <ExternalLink size={11} aria-hidden="true" /></a>
+                <a href={PRIVACY_URL} target="_blank" rel="noreferrer">Privacy <ExternalLink size={11} aria-hidden="true" /></a>
+                <a href={TERMS_URL} target="_blank" rel="noreferrer">Terms <ExternalLink size={11} aria-hidden="true" /></a>
+              </div>
+            </div>
+            <div className="db-panel">
+              <Row title="Support Recap" description="Optional. If Recap helps you keep your streak, you can chip in towards its upkeep.">
+                <a className="rc-btn" href={SUPPORT_URL} target="_blank" rel="noreferrer">
+                  <Heart size={13} aria-hidden="true" /> Buy me a coffee
+                </a>
+              </Row>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div className={`db-toast ${toast.kind}${toast.visible ? " show" : ""}`} role="status" aria-live="polite">
+        {toast.kind === "error" ? <AlertCircle size={14} aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
         {toast.text}
       </div>
     </div>

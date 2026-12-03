@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Free Open Source Coding Tracker: How Recap Is Built</title>
+    <meta name="description" content="Recap is a free, open-source Chrome extension. Explore the repository, permissions and how to contribute to the tracker.">
+    <meta name="author" content="Anshu Kumar">
+    <meta name="keywords" content="free open source coding tracker, open source coding tools, leetcode open source extension, open source chrome extension">
+    <link rel="canonical" href="https://anshukumar2932.github.io/Recap/blog/open-source-coding-tracker.html">
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <meta name="theme-color" content="#0b57d0">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Recap">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Free Open Source Coding Tracker: How Recap Is Built">
+    <meta property="og:description" content="Recap is a free, open-source Chrome extension. Explore the repository, permissions and how to contribute to the tracker.">
+    <meta property="og:url" content="https://anshukumar2932.github.io/Recap/blog/open-source-coding-tracker.html">
+    <meta property="og:image" content="https://anshukumar2932.github.io/Recap/assets/recap-og.webp">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Recap LeetCode reminder Chrome extension">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free Open Source Coding Tracker: How Recap Is Built">
+    <meta name="twitter:description" content="Recap is a free, open-source Chrome extension. Explore the repository, permissions and how to contribute to the tracker.">
+    <meta name="twitter:image" content="https://anshukumar2932.github.io/Recap/assets/recap-og.webp">
+    <meta name="twitter:image:alt" content="Recap LeetCode reminder Chrome extension">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "Free Open Source Coding Tracker: How Recap Is Built",
+      "description": "Recap is a free, open-source Chrome extension. Explore the repository, permissions and how to contribute to the tracker.",
+      "url": "https://anshukumar2932.github.io/Recap/blog/open-source-coding-tracker.html",
+      "mainEntityOfPage": "https://anshukumar2932.github.io/Recap/blog/open-source-coding-tracker.html",
+      "image": "https://anshukumar2932.github.io/Recap/assets/recap-og.webp",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "inLanguage": "en",
+      "keywords": "free open source coding tracker, open source coding tools, leetcode open source extension, open source chrome extension",
+      "articleSection": "Open-source coding tools",
+      "author": {
+        "@type": "Person",
+        "name": "Anshu Kumar",
+        "url": "https://github.com/anshukumar2932"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Anshu Kumar",
+        "url": "https://github.com/anshukumar2932"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://anshukumar2932.github.io/Recap/blog/open-source-coding-tracker.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Recap",
+          "item": "https://anshukumar2932.github.io/Recap/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://anshukumar2932.github.io/Recap/blog/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Free Open Source Coding Tracker: How Recap Is Built",
+          "item": "https://anshukumar2932.github.io/Recap/blog/open-source-coding-tracker.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+    <link rel="stylesheet" href="../assets/style.css">
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff27040f640f4f04bc47ea9a1eae0f90"}'></script><!-- End Cloudflare Web Analytics -->
+    <script src="../assets/site-url.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header>
+        <div class="container narrow nav">
+            <a class="brand" href="../index.html">Recap</a>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="../index.html">Home</a>
+                <a href="../installation.html">Install</a>
+                <a href="../troubleshooting.html">Troubleshooting</a>
+                <a href="index.html">Blog</a>
+                <a href="../index.html#faq">FAQ</a>
+                <a href="https://github.com/anshukumar2932/Recap">GitHub</a>
+            </nav>
+        </div>
+    </header>
+    <main id="main-content">
+        <div class="container narrow">
+            <div class="breadcrumb"><a href="../index.html">Recap</a> <span aria-hidden="true">/</span> <a href="index.html">Blog</a> <span aria-hidden="true">/</span> Open-source coding tools</div>
+            <article class="prose">
+                <p class="eyebrow">Recap blog · Open-source coding tools</p>
+                <h1>Free Open Source Coding Tracker: How Recap Is Built</h1>
+                <p class="intro">Recap is a free, open-source Chrome extension. Explore the repository, permissions and how to contribute to the tracker.</p>
+
+                <section>
+                    <h2>Why open source matters for a browser extension</h2>
+                    <p>Extensions read sensitive information from the pages you visit. Recap&#39;s source is public so anyone can check exactly which requests it makes, what it stores locally and how reminders are scheduled.</p>
+                    <p>The MIT licensed repository includes the popup, background service worker and the worker used for optional GitHub sign-in.</p>
+                </section>
+
+                <section>
+                    <h2>Contributing and building from source</h2>
+                    <p>Bug reports and pull requests are welcome on GitHub. Local builds use npm install followed by npm run build, then Load unpacked on the dist folder.</p>
+                    <p>The privacy page documents every data source and destination, including the Cloudflare Worker used only for one-click GitHub sign-in.</p>
+                </section>
+
+                <section aria-labelledby="faq-heading">
+                    <h2 id="faq-heading">Frequently asked questions</h2>
+                    <div class="faq-list">
+                        <details>
+                            <summary>Is Recap really free?</summary>
+                            <p>Yes. The extension is free and open source, with no account system or paid tier.</p>
+                        </details>
+                        <details>
+                            <summary>Can I audit the permissions?</summary>
+                            <p>Yes. The permissions page explains each one, and the source is available in the GitHub repository.</p>
+                        </details>
+                    </div>
+                </section>
+
+                <p><a class="button button-primary" href="../installation.html">Install Recap</a></p>
+                <p><a href="index.html">← Back to all articles</a></p>
+            </article>
+        </div>
+    </main>
+    <footer class="site-footer">
+        <div class="container narrow">
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <a href="../index.html">Recap</a>
+                <a href="../installation.html">Installation</a>
+                <a href="../troubleshooting.html">Troubleshooting</a>
+                <a href="index.html">Blog</a>
+                <a href="../privacy.html">Privacy</a>
+                <a href="../terms.html">Terms</a>
+                <a href="https://github.com/anshukumar2932/Recap">GitHub</a>
+            </nav>
+            <p class="footer-description">Recap is a free, open-source Chrome extension for LeetCode reminders and streak tracking.</p>
+            <p class="footer-copyright">© 2026 Recap.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

@@ -5,35 +5,40 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Recap – LeetCode Daily Challenge Reminder Chrome Extension</title>
+    <title>Recap – LeetCode Reminder &amp; Daily Challenge Streak Extension</title>
 
     <meta name="description"
-        content="Recap is a free, open-source Chrome extension that reminds you to solve the LeetCode Daily Challenge, shows completion status, difficulty and topics, and tracks your LeetCode and Codeforces streaks.">
+        content="Recap is a free Chrome extension that reminds you to solve the LeetCode Daily Challenge, tracks your LeetCode and Codeforces streaks, and shows completion status, difficulty and topics.">
+    <meta name="author" content="Anshu Kumar">
+    <meta name="keywords" content="leetcode reminder, leetcode daily challenge reminder, leetcode daily challenge tracker, leetcode streak tracker, codeforces streak tracker, coding habit tracker, leetcode chrome extension, free open source coding tracker">
+    <meta name="application-name" content="Recap">
 
     <link rel="canonical" href="https://anshukumar2932.github.io/Recap/">
     <link rel="icon" href="assets/favicon.png">
 
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
     <meta name="theme-color" content="#0b57d0">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Recap">
-    <meta property="og:title" content="Recap – LeetCode Daily Challenge Reminder">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Recap – LeetCode Reminder & Daily Challenge Streak Tracker">
     <meta property="og:description"
-        content="A free Chrome extension that reminds you to solve the LeetCode Daily Challenge and tracks your completion and streak.">
+        content="Never miss a LeetCode Daily Challenge. Get Chrome reminders, completion status, and LeetCode & Codeforces streak tracking — free and open source.">
     <meta property="og:url" content="https://anshukumar2932.github.io/Recap/">
-    <meta property="og:image" content="https://anshukumar2932.github.io/Recap/assets/recap-og.png">
+    <meta property="og:image" content="https://anshukumar2932.github.io/Recap/assets/recap-og.webp">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Recap Chrome extension for LeetCode Daily Challenge reminders">
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Recap – LeetCode Daily Challenge Reminder">
+    <meta name="twitter:title" content="Recap – LeetCode Reminder & Streak Tracker">
     <meta name="twitter:description"
-        content="Never miss the LeetCode Daily Challenge with reminders, completion tracking and streaks.">
+        content="Free Chrome extension for LeetCode Daily Challenge reminders, completion tracking and Codeforces streaks.">
     <meta name="twitter:image" content="https://anshukumar2932.github.io/Recap/assets/recap-og.webp">
+    <meta name="twitter:image:alt" content="Recap Chrome extension for LeetCode Daily Challenge reminders">
 
     <!-- Structured data -->
     <script type="application/ld+json">
@@ -44,8 +49,16 @@
         "description": "A free, open-source Chrome extension that reminds you to solve the LeetCode Daily Challenge, shows completion status, difficulty and topics, and tracks LeetCode and Codeforces streaks.",
         "applicationCategory": "BrowserApplication",
         "operatingSystem": "Chrome",
+        "softwareVersion": "1.0.0",
         "url": "https://anshukumar2932.github.io/Recap/",
         "image": "https://anshukumar2932.github.io/Recap/assets/recap-og.webp",
+        "keywords": "leetcode reminder, leetcode daily challenge, leetcode streak, codeforces streak, chrome extension",
+        "featureList": [
+            "LeetCode Daily Challenge reminders",
+            "LeetCode completion status and streak",
+            "Codeforces streak tracking",
+            "Chrome notifications with custom retry intervals"
+        ],
         "isAccessibleForFree": true,
         "codeRepository": "https://github.com/anshukumar2932/Recap",
         "author": {
@@ -62,6 +75,78 @@
             "price": "0",
             "priceCurrency": "USD"
         }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Recap",
+        "url": "https://anshukumar2932.github.io/Recap/",
+        "description": "LeetCode reminder, Daily Challenge tracker and Codeforces streak tracker for Chrome.",
+        "inLanguage": "en",
+        "author": {
+            "@type": "Person",
+            "name": "Anshu Kumar",
+            "url": "https://github.com/anshukumar2932"
+        }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "@id": "https://anshukumar2932.github.io/Recap/#faq",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "What does Recap do?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Recap reminds you to solve the LeetCode Daily Challenge and shows the challenge's completion status, difficulty, topics and streak."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Does Recap send LeetCode reminders?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes. Recap uses Chrome notifications at your chosen time and can retry reminders until the Daily Challenge is completed."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Do I need a LeetCode account?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes. You must be signed in to LeetCode in Chrome to see your challenge status and streak."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Does Recap track Codeforces?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes. Add your Codeforces handle in Recap's settings to see your Codeforces streak."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Is Recap free and open source?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes. Recap is free and open source. The source code is available on GitHub."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How do I install Recap?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Download Recap and follow the installation guide to install it using Chrome's Load unpacked option."
+                }
+            }
+        ]
     }
     </script>
 
@@ -626,6 +711,9 @@
             }
         }
     </style>
+
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff27040f640f4f04bc47ea9a1eae0f90"}'></script><!-- End Cloudflare Web Analytics -->
+    <script src="assets/site-url.js"></script>
 </head>
 
 <body>
@@ -640,6 +728,7 @@
                 <a href="index.html">Home</a>
                 <a href="installation.html">Install</a>
                 <a href="troubleshooting.html">Troubleshooting</a>
+                <a href="blog/index.html">Blog</a>
                 <a href="#features">Features</a>
                 <a href="#faq">FAQ</a>
                 <a href="https://github.com/anshukumar2932/Recap">GitHub</a>
@@ -950,6 +1039,7 @@
                 <a href="index.html">Recap</a>
                 <a href="installation.html">Installation</a>
                 <a href="troubleshooting.html">Troubleshooting</a>
+                <a href="blog/index.html">Blog</a>
                 <a href="https://github.com/anshukumar2932/Recap">GitHub</a>
                 <a href="privacy.html">Privacy</a>
                 <a href="terms.html">Terms</a>

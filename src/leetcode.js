@@ -14,6 +14,7 @@ export const CHALLENGE_QUERY = JSON.stringify({
       link
       question {
         difficulty
+        frontendQuestionId: questionFrontendId
         title
         titleSlug
         topicTags { name }
@@ -146,6 +147,7 @@ export async function fetchLeetCodeSnapshot() {
       date: raw.date,
       userStatus: raw.userStatus,
       link: raw.link,
+      frontendId: raw.question.frontendQuestionId ?? null,
       title: raw.question.title,
       difficulty: raw.question.difficulty,
       topicTags: (raw.question.topicTags || []).map((t) => t.name),
