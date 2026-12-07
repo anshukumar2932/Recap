@@ -242,5 +242,7 @@ test("a GitHub failure is reported, not thrown", async () => {
   const result = await syncSubmission("600");
   assert.equal(result.status, "error");
   assert.match(result.error, /Bad credentials/);
+  assert.equal(result.authError, true, "a 401 means the login must be renewed");
   assert.equal(env.store.githubLastSync.status, "error");
+  assert.equal(env.store.githubLastSync.authError, true);
 });

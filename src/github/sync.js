@@ -105,7 +105,11 @@ export function syncSubmission(submissionId, { manual = false } = {}) {
   if (inflight.has(id)) return inflight.get(id);
 
   const promise = run(id, manual)
-    .catch((error) => ({ status: "error", error: error.message || String(error) }))
+    .catch((error) => ({
+      status: "error",
+      error: error.message || String(error),
+      authError: error?.status === 401, // token revoked, expired or invalid
+    }))
     .then(async (result) => {
       if (result.status !== "skipped") {
         await saveLastSync({
@@ -114,6 +118,7 @@ export function syncSubmission(submissionId, { manual = false } = {}) {
           status: result.status,
           problem: result.problem ?? null,
           error: result.error ?? null,
+          authError: result.authError ?? false,
         });
       }
       return result;

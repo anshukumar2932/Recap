@@ -11,6 +11,8 @@ const CODEFORCES_NOTIF = "Codeforces Reminder";
 const GITHUB_NOTIF = "GitHub Sync";
 const GITHUB_CONNECT_NOTIF = "GitHub Connect";
 const NUDGE_EVERY_MS = 24 * 60 * 60 * 1000;
+const AUTH_NUDGE_EVERY_MS = 6 * 60 * 60 * 1000;
+const CODEFORCES_NETWORK_RETRY_MINUTES = 15; // offline / blocked: try again soon, not in 2 hours
 
 const CODEFORCES_RETRY_MINUTES = 120; // mirrors LeetCode's own retry pattern
 
@@ -130,8 +132,8 @@ function scheduleCodeforcesDailyCheck(hourUTC, minuteUTC) {
   chrome.alarms.create(CODEFORCES_ALARM, { when: nextDailyInstant(hourUTC, minuteUTC) });
 }
 
-function scheduleCodeforcesRetry() {
-  chrome.alarms.create(CODEFORCES_ALARM, { delayInMinutes: CODEFORCES_RETRY_MINUTES });
+function scheduleCodeforcesRetry(minutes = CODEFORCES_RETRY_MINUTES) {
+  chrome.alarms.create(CODEFORCES_ALARM, { delayInMinutes: minutes });
 }
 
 function clearCodeforcesAlarm() {
@@ -273,6 +275,19 @@ async function runSubmission(submissionId, manual) {
         message: `${result.problem} \u2192 ${result.repo}`,
         priority: 0,
       });
+    } else if (result.status === "error" && result.authError) {
+      // GitHub rejected the saved login: say what to do instead of repeating "Bad credentials"
+      const { githubAuthNudgeAt = 0 } = await chrome.storage.local.get("githubAuthNudgeAt");
+      if (Date.now() - githubAuthNudgeAt > AUTH_NUDGE_EVERY_MS) {
+        await chrome.storage.local.set({ githubAuthNudgeAt: Date.now() });
+        await createNotification(GITHUB_CONNECT_NOTIF, {
+          type: "basic",
+          iconUrl: "icon-128.png",
+          title: "GitHub login expired",
+          message: "Recap can't commit until you sign in to GitHub again. Click to open Settings.",
+          priority: 1,
+        });
+      }
     } else if (result.status === "error") {
       await createNotification(GITHUB_NOTIF, {
         type: "basic",
@@ -418,10 +433,12 @@ async function handleCodeforcesAlarm(settings) {
       scheduleCodeforcesDailyCheck(settings.dailyCheckHourUTC, settings.dailyCheckMinuteUTC);
     }
   } catch (error) {
-    console.error("Codeforces check failed:", error);
+    // "Failed to fetch" is a network problem (offline, VPN, blocker), so retry soon.
+    const offline = error instanceof TypeError;
+    console[offline ? "warn" : "error"]("Codeforces check failed:", error);
     const failures = (await getFailureCount("codeforcesConsecutiveFailures")) + 1;
     await setFailureCount("codeforcesConsecutiveFailures", failures);
-    scheduleCodeforcesRetry();
+    scheduleCodeforcesRetry(offline ? CODEFORCES_NETWORK_RETRY_MINUTES : CODEFORCES_RETRY_MINUTES);
   }
 }
 
