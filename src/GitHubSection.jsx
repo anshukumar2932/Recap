@@ -40,19 +40,47 @@ export default function GitHubSection({ notify }) {
     return () => abortRef.current?.abort();
   }, []);
 
-  const copyCode = async (code) => {
+  // Copies text and says so: a toast here, plus a desktop notification because the GitHub tab
+  // opens in front of this page and would hide the toast.
+  const copyText = async (text, { toast, desktop } = {}) => {
     try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 3000);
+      await navigator.clipboard.writeText(text);
     } catch (e) {
-      /* clipboard unavailable: the code is still on screen */
+      notify("error", "Couldn't copy. Select the text and copy it by hand.");
+      return;
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 3000);
+    if (toast) notify("success", toast);
+    if (desktop) {
+      const { notificationsEnabled = true } = await chrome.storage.local.get("notificationsEnabled");
+      if (notificationsEnabled) {
+        chrome.notifications.create("github-code-copied", {
+          type: "basic",
+          iconUrl: "icon-128.png",
+          title: desktop.title,
+          message: desktop.message,
+          priority: 0,
+        });
+      }
     }
   };
 
+  const copyCode = (code) =>
+    copyText(code, {
+      toast: "Code copied. Paste it on GitHub.",
+      desktop: { title: "GitHub code copied", message: `Paste ${code} into the box on GitHub.` },
+    });
+
   const saveLogin = async (token) => {
     const user = await getUser(token);
-    await chrome.storage.local.set({ githubToken: token, githubUser: user.login });
+    const { githubLastSync } = await getGitHubState();
+    await chrome.storage.local.set({
+      githubToken: token,
+      githubUser: user.login,
+      // a fresh login clears an earlier "login rejected" error
+      ...(githubLastSync?.authError ? { githubLastSync: null } : {}),
+    });
     notify("success", `Signed in as ${user.login}`);
   };
 
@@ -125,6 +153,14 @@ export default function GitHubSection({ notify }) {
     reload();
   };
 
+  // Keeps the repository and statistics; only the login is replaced.
+  const reconnect = async () => {
+    await chrome.storage.local.remove(["githubToken", "githubUser"]);
+    await reload();
+    if (isWebFlowConfigured()) await signIn();
+    else await connectWithCode();
+  };
+
   const setAutoSync = async (checked) => {
     await chrome.storage.local.set({ githubAutoSync: checked });
     notify("success", checked ? "Automatic commits on" : "Automatic commits off");
@@ -136,13 +172,16 @@ export default function GitHubSection({ notify }) {
   const connected = !!state.githubToken;
   const counts = countStats(state.githubStats?.problems);
   const linked = connected && !!state.githubRepo;
+  const loginRejected = connected && !!state.githubLastSync?.authError;
 
   return (
     <section className="db-card" id="github" aria-label="GitHub">
       <div className="db-card-head">
         <GitCommitHorizontal size={16} aria-hidden="true" />
         <h3>GitHub</h3>
-        <Chip kind={linked ? "green" : connected ? "amber" : ""}>{linked ? "Syncing" : connected ? "No repo" : "Not connected"}</Chip>
+        <Chip kind={loginRejected ? "red" : linked ? "green" : connected ? "amber" : ""}>
+          {loginRejected ? "Login expired" : linked ? "Syncing" : connected ? "No repo" : "Not connected"}
+        </Chip>
       </div>
 
       <div className="db-kv">
@@ -210,6 +249,15 @@ export default function GitHubSection({ notify }) {
         </div>
       )}
 
+      {loginRejected && (
+        <div className="db-note error" style={{ margin: 0 }} role="alert">
+          GitHub rejected the saved login (it was revoked or it expired), so commits are paused.
+          <div style={{ marginTop: 6 }}>
+            <Button variant="primary" icon={Link2} busy={!!busy} onClick={reconnect}>Sign in again</Button>
+          </div>
+        </div>
+      )}
+
       {error && <div className="db-note error" style={{ margin: 0 }} role="alert">{error}</div>}
 
       {connected && !state.githubRepo && (
@@ -262,7 +310,14 @@ export default function GitHubSection({ notify }) {
 
       {!connected && isWebFlowConfigured() && (
         <div className="rc-muted" style={{ fontSize: 11 }}>
-          Redirect URL for your OAuth App: <code>{redirectUri()}</code>
+          Redirect URL for your OAuth App: <code>{redirectUri()}</code>{" "}
+          <Button
+            variant="ghost"
+            icon={Copy}
+            onClick={() => copyText(redirectUri(), { toast: "Redirect URL copied." })}
+          >
+            Copy
+          </Button>
         </div>
       )}
     </section>
