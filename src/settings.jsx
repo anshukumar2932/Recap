@@ -385,9 +385,9 @@ function Settings() {
               </div>
             </div>
             <div className="db-panel">
-              <Row title="Support Recap" description="Optional. If Recap helps you keep your streak, you can chip in towards its upkeep.">
-                <a className="rc-btn" href={SUPPORT_URL} target="_blank" rel="noreferrer">
-                  <Heart size={13} aria-hidden="true" /> Buy me a coffee
+              <Row title="Support Recap" description="Recap is free and ad-free. If it helps keep your streak alive, consider chipping in toward its upkeep.">
+                <a className="rc-btn" href={SUPPORT_URL} target="_blank"rel="noreferrer" style={{ background: "#FFDD00", color: "#000000",Color: "#000000", fontWeight: 600 }}>
+                  <Heart size={13} fill="#000000" aria-hidden="true" /> Buy me a coffee
                 </a>
               </Row>
             </div>

@@ -45,8 +45,9 @@ export default function GitHubCard({ state, reload }) {
   const ready = isReady(state);
   const counts = countStats(state.githubStats?.problems);
   const last = state.githubLastSync;
+  const authError = !!last?.authError;
   const health = !ready ? "" : last?.status === "error" ? "err" : state.githubAutoSync ? "ok" : "warn";
-  const word = !ready ? "" : last?.status === "error" ? "error" : state.githubAutoSync ? "synced" : "paused";
+  const word = !ready ? "" : authError ? "sign in again" : last?.status === "error" ? "error" : state.githubAutoSync ? "synced" : "paused";
   const Chevron = open ? ChevronDown : ChevronRight;
 
   if (!ready) {
@@ -87,11 +88,20 @@ export default function GitHubCard({ state, reload }) {
             <Chip kind="hard">{counts.hard} hard</Chip>
           </div>
           <div className="rc-muted">
-            {last
-              ? last.status === "ok"
+            {authError ? (
+              <>
+                GitHub rejected the saved login.{" "}
+                <button type="button" className="pp-linkbtn" onClick={() => chrome.runtime.openOptionsPage()}>
+                  Sign in again in Settings
+                </button>
+              </>
+            ) : last ? (
+              last.status === "ok"
                 ? `Last commit: ${last.problem} · ${timeAgo(last.at)}`
                 : `Last sync failed: ${last.error}`
-              : "No commits yet."}
+            ) : (
+              "No commits yet."
+            )}
           </div>
           <div style={{ display: "flex", gap: 6 }}>
             {submissionId && (
