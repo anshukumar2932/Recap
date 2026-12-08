@@ -1,3 +1,4 @@
+#Code_analysis 
 # Logs
 logs
 *.log
@@ -141,3 +142,5 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
 Algo_Understanding_using_LLM_Finetuning.md
+**/venv/
+**/.env
