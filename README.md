@@ -1,6 +1,6 @@
-# Recap: LeetCode Daily Challenge Reminder Chrome Extension
+# Recap v1.0.0: LeetCode Reminders & GitHub Solution Push
 
-Recap is a free, open-source Chrome extension that reminds you to solve the LeetCode Daily Challenge, shows whether today's problem is completed, and tracks your LeetCode and Codeforces streaks from the toolbar. Set your own reminder time and retry interval, then let Recap nudge you until the problem is solved.
+Recap is a free, open-source Chrome extension that commits your accepted LeetCode solutions to GitHub, reminds you to solve the Daily Challenge, and tracks your LeetCode and Codeforces streaks. Set your reminder time and watch solutions sync automatically to your repository.
 
 [Website](https://anshukumar2932.github.io/Recap/) | [Documentation](docs/installation.md) | [FAQ](docs/faq.md)
 
@@ -13,13 +13,14 @@ The LeetCode Daily Challenge changes every day, and a missed day breaks your str
 
 ## Features
 
+- **GitHub solution sync:** automatically commit accepted solutions to your repository with README and stats tracking.
 - **LeetCode Daily Challenge tracker:** today's problem title, link, difficulty, and topic tags.
 - **Completion status:** see at a glance whether you solved today's problem.
-- **Smart daily reminders:** a first check at your local time, then retries every 15, 30, 60, or 120 minutes until you finish.
-- **LeetCode streak counter:** your current streak in the popup navbar.
-- **Codeforces streak tracking:** add your Codeforces handle to see your solving streak and whether you solved a problem today.
-- **Settings page:** turn reminders and Chrome notifications on or off, and set the check time.
-- **Sign-in detection:** shows your LeetCode username or prompts you to sign in.
+- **Smart daily reminders:** check at your chosen time, then retry every 15-120 minutes until solved.
+- **LeetCode streak counter:** track your current streak from the toolbar.
+- **Codeforces integration:** add your handle to track Codeforces streaks independently.
+- **New themes:** Warm Ivory (light) and Deep Charcoal (dark), or follow system settings.
+- **Settings dashboard:** full control over reminders, GitHub sync, appearance and integrations.
 
 <!-- IMAGE 2: settings page screenshot -->
 ![Recap settings page with reminder time, retry interval, and Codeforces handle options](assets/recap-settings-page.png)
@@ -49,7 +50,7 @@ Full steps, including building from source, are in the [installation guide](docs
 
 ## Built with
 
-React, JavaScript, Chrome Extensions Manifest V3, Chrome Alarms, Notifications and Storage APIs, Webpack, Babel, the LeetCode GraphQL API, and the Codeforces API.
+React, Chrome Manifest V3, LeetCode GraphQL API, Codeforces API, GitHub REST and GraphQL APIs. 556 KB total. No analytics. No tracking.
 
 ## Roadmap
 
