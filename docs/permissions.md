@@ -4,13 +4,17 @@ Recap requests only what its features need. Keep this table in sync with `public
 
 | Permission | Why Recap needs it |
 | --- | --- |
-| `cookies` | Read the `LEETCODE_SESSION` cookie so LeetCode returns your own status, username, and streak |
-| `alarms` | Schedule the daily check and retries |
+| `cookies`, `https://leetcode.com/*` | Read your LeetCode session to fetch challenge status, username and streak |
+| `https://codeforces.com/*` | Fetch public submissions to track your Codeforces streak |
+| `https://github.com/*`, `https://api.github.com/*` | Sign in and write solution commits to your chosen repository |
+| `storage` | Save your settings, GitHub token, repository choice and cached results locally in your browser |
+| `alarms` | Schedule the daily check and retry reminders |
 | `notifications` | Show reminder notifications |
-| `storage` | Save your settings and reminder state locally |
-| Host access: leetcode.com | Call the LeetCode GraphQL API |
-| Host access: Codeforces API | Fetch your solving streak when Codeforces tracking is on |
+| `webNavigation`, `webRequest` | Detect when you submit a solution on LeetCode so it can be committed right away |
+| `identity` | Open GitHub's sign-in window (only for the optional one-click sign-in flow) |
+| `clipboardWrite` | Copy the GitHub sign-in code for you |
+| `https://*.workers.dev/*` | Reach the optional sign-in service for one-click GitHub authentication |
 
-VERIFY: confirm the exact permission names and host patterns against `manifest.json`.
+All settings, tokens and cached data are stored only in your browser. Nothing is sent to Recap servers.
 
 See [privacy](privacy.md) for how data is handled.

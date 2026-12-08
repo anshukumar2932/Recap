@@ -1,4 +1,17 @@
-# Recap Features: LeetCode Reminders, Streaks, and Codeforces Tracking
+# Recap Features
+
+## GitHub Solution Sync
+
+When an accepted LeetCode submission is made, Recap commits it to your chosen repository. Each commit includes:
+
+- Your solution code (follows the language of your submission)
+- Problem README with statement, difficulty, and link
+- Topic-indexed main README (Array, Hash Table, etc.)
+- stats.json with solved problem counts
+
+Commits are written in a single GitHub request and include performance metrics in the message: "Time: 3 ms (90.5%), Space: 17 MB (50%) - Recap".
+
+Safe by design: only recent submissions are committed, so opening old code never overwrites your current work.
 
 ## LeetCode Daily Challenge
 
@@ -35,18 +48,23 @@ Enable Codeforces in Settings and enter your handle. The popup then shows your h
 
 ![Recap popup showing a Codeforces handle and solving streak](../assets/recap-codeforces-streak.png)
 
-## Settings page
+## Settings Dashboard
 
-- Enable or disable daily reminders.
-- Choose the first daily check time.
-- Choose the retry interval (15, 30, 60, or 120 minutes).
-- Enable or disable Chrome notifications.
-- Enable Codeforces tracking and set your handle.
+Full settings dashboard with sections for General, Integrations, Appearance and About.
 
-![Recap settings page](../assets/recap-settings-page.png)
+- General: daily reminder time, retry interval, notifications.
+- Integrations: GitHub connection (create or link repository), Codeforces handle.
+- Appearance: choose theme (Warm Ivory light, Deep Charcoal dark, or System).
+- About: version, links to privacy and terms.
 
-## Sign-in detection
+All changes save automatically with confirmation. No Save button needed.
 
-Recap shows your LeetCode username with a profile link, or prompts you to sign in.
+## Themes
+
+Two carefully designed color schemes: Warm Ivory (light) and Deep Charcoal (dark), plus System to follow your OS preference. Bundled fonts (Inter and JetBrains Mono) load from the browser, not the internet.
+
+## Sign-in and GitHub Authentication
+
+Recap shows your LeetCode username with a profile link. GitHub sign-in uses a secure short code that Recap copies for you. If authentication fails, a clear error message offers Sign in again without losing your repository or statistics.
 
 Related: [architecture](architecture.md), [permissions](permissions.md), [FAQ](faq.md).
