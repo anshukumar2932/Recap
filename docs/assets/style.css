@@ -746,3 +746,6 @@ footer {
         width: 100%
     }
 }
+
+:root{--ac:#137a3a;--ac-hover:#0e602d;--on-ac:#fff}
+@media(prefers-color-scheme:dark){:root{--ac:#4cd97b;--ac-hover:#7ae6a0;--on-ac:#06210f}}
