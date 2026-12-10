@@ -1,15 +1,19 @@
-:root{color-scheme:dark;--bg:#12102a;--surface:#1c1940;--surface-hover:#28245a;--fg:#f4f2ff;--mut:#b9b4e0;--ac:#3ee68a;--ac-hover:#7cf5b2;--on-ac:#08240f;--border:#39347a;--code-bg:#090818;--code-fg:#f4f2ff}
+/* Game-specific color overrides for the maze game - only applied to game elements */
 h1,h2,h3,.brand,.button,.streak-count{font-family:system-ui,sans-serif;letter-spacing:0}
 .button{border-radius:14px;box-shadow:0 5px 0 #0007;transition:transform .1s,box-shadow .1s}
 .button:hover{transform:translateY(-2px);box-shadow:0 7px 0 #0007}.button:active{transform:translateY(5px);box-shadow:none}
 .feature,.about-card,details,.screenshot-card{border:2px solid var(--border);border-radius:18px;background:var(--surface)}
 .step-number{border-radius:10px}
-header.g-header{position:sticky;top:0;z-index:30;background:#12102aee;border-bottom:2px solid var(--border);padding:env(safe-area-inset-top,0) 0 0}
+header.g-header{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--bg);border-bottom:2px solid var(--border);padding:env(safe-area-inset-top,0) 0 0;width:100%}
+
+main, main#main-content {
+    margin-top: 70px;
+}
 .g-bar{width:min(1080px,100% - 32px);margin:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding:12px 0}
-.g-header .brand{font-size:1.4rem;color:#fff;text-decoration:none}
+.g-header .brand{font-size:1.4rem;color:var(--fg);text-decoration:none}
 .g-bar nav{display:flex;flex-wrap:wrap;gap:6px}
 .g-bar nav a{padding:5px 12px;border-radius:99px;color:var(--mut);text-decoration:none}
-.g-bar nav a:hover,.g-bar nav a:focus-visible{background:var(--surface-hover);color:#fff}
+.g-bar nav a:hover,.g-bar nav a:focus-visible{background:var(--surface-hover);color:var(--fg)}
 .g-xp{height:5px;background:linear-gradient(90deg,#3ee68a,#ffd84d,#ff8a3d);transform-origin:left;transform:scaleX(0)}
 footer.g-footer{margin-top:48px;padding:0 0 28px;border-top:2px solid var(--border);background:var(--surface)}
 .g-in{animation:pop-in .6s cubic-bezier(.3,1.6,.5,1) backwards}
