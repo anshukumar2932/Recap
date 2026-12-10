@@ -5,12 +5,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Recap – LeetCode Reminder &amp; Daily Challenge Streak Extension</title>
+    <title>Recap – Auto-Sync LeetCode Solutions to GitHub | LeetCode Streak Tracker & Codeforces Reminder</title>
 
     <meta name="description"
-        content="Recap is a free Chrome extension that reminds you to solve the LeetCode Daily Challenge, tracks your LeetCode and Codeforces streaks, and shows completion status, difficulty and topics.">
+        content="Recap is a free, open-source Chrome extension that automatically pushes accepted LeetCode solutions to GitHub, tracks LeetCode & Codeforces streaks, sends smart daily reminders, and builds your coding portfolio.">
     <meta name="author" content="Anshu Kumar">
-    <meta name="keywords" content="leetcode reminder, leetcode daily challenge reminder, leetcode daily challenge tracker, leetcode streak tracker, codeforces streak tracker, coding habit tracker, leetcode chrome extension, free open source coding tracker">
+    <meta name="keywords" content="LeetCode GitHub sync Chrome extension, LeetCode streak tracker, Codeforces streak tracker, LeetHub alternative, auto commit LeetCode to GitHub, LeetCode daily challenge reminder, GitHub green squares, competitive programming tracker, DSA practice tool, free LeetCode automation">
     <meta name="application-name" content="Recap">
 
     <link rel="canonical" href="https://anshukumar2932.github.io/Recap/">
@@ -19,13 +19,28 @@
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
     <meta name="theme-color" content="#0b57d0">
 
+    <!-- SEO: Article Schema for Blog Content -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Recap – Auto-Sync LeetCode Solutions to GitHub | LeetCode Streak Tracker",
+        "description": "Free Chrome extension that automatically pushes accepted LeetCode solutions to GitHub, tracks LeetCode & Codeforces streaks, sends smart daily reminders. Modern LeetHub alternative.",
+        "url": "https://anshukumar2932.github.io/Recap/",
+        "author": {
+            "@type": "Person",
+            "name": "Anshu Kumar"
+        }
+    }
+    </script>
+
     <!-- Open Graph -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Recap">
     <meta property="og:locale" content="en_US">
-    <meta property="og:title" content="Recap – LeetCode Reminder & Daily Challenge Streak Tracker">
+    <meta property="og:title" content="Recap v1.0.0 – LeetCode GitHub Sync Extension | Auto-Commit Solutions & Track Streaks">
     <meta property="og:description"
-        content="Never miss a LeetCode Daily Challenge. Get Chrome reminders, completion status, and LeetCode & Codeforces streak tracking — free and open source.">
+        content="Automatically push accepted LeetCode solutions to GitHub. Track LeetCode & Codeforces streaks. Get smart daily reminders. 100% open-source, no tracking, 556 KB. LeetHub alternative.">
     <meta property="og:url" content="https://anshukumar2932.github.io/Recap/">
     <meta property="og:image" content="https://anshukumar2932.github.io/Recap/assets/recap-og.webp">
     <meta property="og:image:width" content="1200">
@@ -34,9 +49,9 @@
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Recap – LeetCode Reminder & Streak Tracker">
+    <meta name="twitter:title" content="Recap – Auto-Sync LeetCode to GitHub Chrome Extension">
     <meta name="twitter:description"
-        content="Free Chrome extension for LeetCode Daily Challenge reminders, completion tracking and Codeforces streaks.">
+        content="Free open-source Chrome extension: auto-commit LeetCode solutions to GitHub, track LeetCode & Codeforces streaks, smart daily reminders, dark mode. LeetHub alternative 2026.">
     <meta name="twitter:image" content="https://anshukumar2932.github.io/Recap/assets/recap-og.webp">
     <meta name="twitter:image:alt" content="Recap Chrome extension for LeetCode Daily Challenge reminders">
 
@@ -52,12 +67,14 @@
         "softwareVersion": "1.0.0",
         "url": "https://anshukumar2932.github.io/Recap/",
         "image": "https://anshukumar2932.github.io/Recap/assets/recap-og.webp",
-        "keywords": "leetcode reminder, leetcode daily challenge, leetcode streak, codeforces streak, chrome extension",
+        "keywords": "LeetCode GitHub sync, Codeforces tracker, LeetHub alternative, auto-commit solutions, streak tracker, Chrome extension",
         "featureList": [
-            "LeetCode Daily Challenge reminders",
-            "LeetCode completion status and streak",
-            "Codeforces streak tracking",
-            "Chrome notifications with custom retry intervals"
+            "Automatically sync accepted LeetCode solutions to GitHub",
+            "Track LeetCode and Codeforces daily streaks",
+            "Smart daily challenge reminders with retry intervals",
+            "GitHub README and topic index generation",
+            "Warm Ivory and Deep Charcoal themes",
+            "100% open source, no analytics, no tracking"
         ],
         "isAccessibleForFree": true,
         "codeRepository": "https://github.com/anshukumar2932/Recap",
@@ -132,10 +149,26 @@
             },
             {
                 "@type": "Question",
-                "name": "Is Recap free and open source?",
+                "name": "Can I build a GitHub portfolio with Recap and LeetCode solutions?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "Yes. Recap is free and open source. The source code is available on GitHub."
+                    "text": "Yes. Recap automatically organizes all your solved problems by topic into a GitHub repository with READMEs and statistics. Perfect for showing technical interviewers your DSA mastery."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Does Recap track my data or upload to Recap servers?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "No. Recap has zero servers and zero analytics. All data stays in your browser. Solutions are sent directly from your browser to GitHub's official API only."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How is Recap different from LeetHub?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Recap is actively maintained for 2026, supports both LeetCode and Codeforces streaks, works faster with fewer GitHub API calls, includes Warm Ivory and Deep Charcoal themes, and is fully open-source under MIT license."
                 }
             },
             {
@@ -798,7 +831,7 @@
 
     <a class="skip-link" href="#main-content">Skip to content</a>
 
-    <header class="g-header"><div class="g-bar"><a class="brand" href="index.html"><img src="assets/recap-logo.png" alt="Recap" width="80" height="28"></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="index.html#features">Features</a><a href="#faq">FAQ</a><a href="installation.html">Install</a><a href="troubleshooting.html">Help</a><a href="blog/index.html">Blog</a><a href="https://github.com/anshukumar2932/Recap">GitHub</a></nav></div><div class="g-xp"></div></header>
+    <header class="g-header"><div class="g-bar"><a class="brand" href="index.html"><img src="assets/recap-logo.png" alt="Recap" width="80" height="28"></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="roadmap.html">Roadmap</a><a href="index.html#features">Features</a><a href="#faq">FAQ</a><a href="installation.html">Install</a><a href="troubleshooting.html">Help</a><a href="blog/index.html">Blog</a><a href="https://github.com/anshukumar2932/Recap">GitHub</a></nav></div><div class="g-xp"></div></header>
     <main id="main-content">
 
         <!-- Hero -->
@@ -806,12 +839,12 @@
             <div class="container hero-grid">
 
                 <div>
-                    <span class="eyebrow">LeetCode & GitHub productivity</span>
+                    <span class="eyebrow">LeetCode & Codeforces Automation</span>
 
-                    <h1>Push solutions to GitHub. Never miss a Daily Challenge.</h1>
+                    <h1>Push solutions to GitHub. Never miss a LeetCode Streak.</h1>
 
                     <p class="hero-text">
-                        Recap v1.0.0 is a free, open-source Chrome extension that automatically commits your accepted LeetCode solutions to GitHub, reminds you to solve the Daily Challenge, and tracks your LeetCode and Codeforces streaks with new Warm Ivory and Deep Charcoal themes.
+                        Recap v1.0.0 is a free, open-source Chrome extension that automatically commits your accepted LeetCode solutions to GitHub, tracks your LeetCode and Codeforces daily streaks, sends smart reminders, and generates organized solution repositories. No tracking. No servers. 100% privacy-first.
                     </p>
 
                     <div class="actions">
@@ -857,19 +890,18 @@
             <div class="container">
 
                 <div class="section-heading">
-                    <h2>Everything you need to stay consistent</h2>
+                    <h2>Everything you need to stay consistent with LeetCode and Codeforces</h2>
                     <p>
-                        Recap keeps the Daily Challenge visible without adding
-                        unnecessary complexity.
+                        Recap automates GitHub sync, streak tracking, and daily reminders so you focus on solving problems. All features work offline in your browser with zero tracking.
                     </p>
                 </div>
 
                 <div class="feature-grid">
 
                     <article class="feature">
-                        <h3>GitHub Solution Sync</h3>
+                        <h3>Auto-Sync to GitHub</h3>
                         <p>
-                            Automatically commit accepted solutions to your GitHub repository with code, problem README, topic index and statistics.
+                            Every accepted LeetCode solution commits to your GitHub repository with problem README, topic tags, and performance metrics.
                         </p>
                     </article>
 
@@ -881,16 +913,16 @@
                     </article>
 
                     <article class="feature">
-                        <h3>Smart Reminders</h3>
+                        <h3>Smart Daily Reminders</h3>
                         <p>
-                            First check at your time, then retry every 15-120 minutes until solved. Independent LeetCode switch.
+                            Get reminded at your chosen time. Retry every 15, 30, 60 or 120 minutes until the LeetCode daily challenge is solved.
                         </p>
                     </article>
 
                     <article class="feature">
-                        <h3>Streaks & Status</h3>
+                        <h3>LeetCode & Codeforces Streaks</h3>
                         <p>
-                            Track LeetCode and Codeforces streaks. Green when solved today, red when not. Completion status at a glance.
+                            Track both your LeetCode and Codeforces solving streaks side-by-side. Green for today solved, red for missed day.
                         </p>
                     </article>
 
@@ -928,9 +960,9 @@
             <div class="container">
 
                 <div class="section-heading">
-                    <h2>How Recap v1.0.0 Works</h2>
+                    <h2>How Recap Solves LeetCode Consistency Problems</h2>
                     <p>
-                        Download, configure once, let Recap handle reminders and GitHub sync.
+                        From lost streaks to disorganized solutions, Recap automates the parts that slow you down. Download, configure once, and watch GitHub sync happen automatically.
                     </p>
                 </div>
 
@@ -939,9 +971,9 @@
                     <article class="step">
                         <span class="step-number">1</span>
                         <div>
-                            <h3>Install</h3>
+                            <h3>Install Recap Chrome Extension</h3>
                             <p>
-                                Download Recap v1.0.0 from GitHub Releases and load it as an unpacked extension via chrome://extensions.
+                                Download Recap v1.0.0 from GitHub Releases and load it as an unpacked extension via chrome://extensions in under 2 minutes.
                             </p>
                         </div>
                     </article>
@@ -949,9 +981,9 @@
                     <article class="step">
                         <span class="step-number">2</span>
                         <div>
-                            <h3>Configure</h3>
+                            <h3>Connect GitHub (Optional but Recommended)</h3>
                             <p>
-                                Choose reminder time, connect GitHub with one-click code, pick your theme (Warm Ivory or Deep Charcoal).
+                                One-click GitHub OAuth authorization. Choose to create a private repo or link an existing one. That's it.
                             </p>
                         </div>
                     </article>
@@ -959,9 +991,9 @@
                     <article class="step">
                         <span class="step-number">3</span>
                         <div>
-                            <h3>Solve & Sync</h3>
+                            <h3>Solve LeetCode, Watch GitHub Sync</h3>
                             <p>
-                                Get reminders, solve on LeetCode, Recap commits accepted solutions to your GitHub repo automatically.
+                                Every accepted LeetCode submission commits automatically to your repository with clean code, problem details, and performance metrics.
                             </p>
                         </div>
                     </article>
@@ -983,9 +1015,9 @@
             <div class="container">
 
                 <div class="section-heading">
-                    <h2>Frequently asked questions</h2>
+                    <h2>Frequently Asked Questions About LeetCode Automation & Streak Tracking</h2>
                     <p>
-                        About Recap v1.0.0: GitHub integration, reminders, themes and privacy.
+                        Find answers about LeetCode to GitHub sync, Codeforces tracking, privacy, and how Recap compares to LeetHub and other tools.
                     </p>
                 </div>
 
@@ -1013,9 +1045,9 @@
                     </details>
 
                     <details>
-                        <summary>What are the new themes?</summary>
+                        <summary>Is Recap a LeetHub alternative?</summary>
                         <p>
-                            Recap v1.0.0 includes Warm Ivory (light) and Deep Charcoal (dark) themes, plus System to follow your OS preference. Themes apply instantly everywhere: popup, settings and notifications.
+                            Yes. Recap is a modern LeetHub alternative that works reliably in 2026. It syncs LeetCode solutions to GitHub faster, tracks both LeetCode and Codeforces streaks, supports dark/light themes, and respects your privacy with zero servers or analytics.
                         </p>
                     </details>
 
@@ -1037,6 +1069,27 @@
                         </p>
                     </details>
 
+                    <details>
+                        <summary>How do I automatically push LeetCode solutions to GitHub?</summary>
+                        <p>
+                            Install Recap, connect your GitHub account in one click via Settings / Integrations / GitHub, and start solving LeetCode problems. Recap automatically commits each accepted solution to your GitHub repository with clean code, problem README, and performance metrics.
+                        </p>
+                    </details>
+
+                    <details>
+                        <summary>Can I track both LeetCode and Codeforces streaks together?</summary>
+                        <p>
+                            Yes. Add your Codeforces handle in Recap Settings and both streaks appear in the popup. Codeforces reminders work independently of LeetCode to keep you coding on both platforms.
+                        </p>
+                    </details>
+
+                    <details>
+                        <summary>What data does Recap collect and where does it go?</summary>
+                        <p>
+                            None. Recap has zero servers, zero analytics, and zero data collection. All data stays in your browser. Solutions are sent directly from your browser to GitHub's official API only. Your privacy is protected by design.
+                        </p>
+                    </details>
+
                 </div>
             </div>
         </section>
@@ -1046,15 +1099,13 @@
             <div class="container about">
 
                 <article class="about-card">
-                    <h2>Open source</h2>
+                    <h2>Why Recap? The Better LeetCode Automation</h2>
                     <p>
-                        Recap is an open-source project developed and
-                        maintained on GitHub. You can inspect the source code,
-                        report issues and contribute to the project.
+                        Recap solves the core problems with LeetCode practice: lost streaks, disorganized solutions, and no portfolio to show. Unlike older tools like LeetHub, Recap works in 2026 with modern security, tracks both LeetCode and Codeforces, and respects your privacy with zero servers or tracking. Download free and open-source today.
                     </p>
 
                     <a href="https://github.com/anshukumar2932/Recap">
-                        View Recap on GitHub →
+                        Star Recap on GitHub →
                     </a>
                 </article>
 
