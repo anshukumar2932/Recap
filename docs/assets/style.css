@@ -10,7 +10,7 @@
     --border: #e5e7eb;
     --code-bg: #111827;
     --code-fg: #f3f4f6;
-    --success: #16803c;
+    --success: #2cbb5d;
     --shadow: 0 8px 30px rgba(15, 23, 42, .08);
     --radius: 14px
 }
@@ -88,7 +88,14 @@ code {
 }
 
 header {
-    border-bottom: 1px solid var(--border)
+    border-bottom: 1px solid var(--border);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    width: 100%;
+    background: var(--bg);
 }
 
 .nav {

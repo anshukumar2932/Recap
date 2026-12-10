@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Recap Roadmap – Upcoming Features for v1.1+ | LeetCode GitHub Sync</title>
+    <meta name="description"
+        content="See what's coming next to Recap. Chrome Web Store listing, spaced repetition reminders, Codeforces GitHub sync, custom commit templates, and more. Vote on features or request new ones.">
+    <meta name="keywords"
+        content="Recap roadmap, upcoming features, Recap v1.1, LeetCode Chrome extension features, GitHub integration">
+    <link rel="canonical" href="https://anshukumar2932.github.io/Recap/roadmap.html">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <meta name="theme-color" content="#0b57d0">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Recap">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Recap Roadmap – Upcoming Features & Planned Improvements">
+    <meta property="og:description"
+        content="Discover what's coming to Recap: Chrome Web Store, spaced repetition, Codeforces sync, and more developer-requested features.">
+    <meta property="og:url" content="https://anshukumar2932.github.io/Recap/roadmap.html">
+    <meta property="og:image" content="https://anshukumar2932.github.io/Recap/assets/recap-og.webp">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Recap Roadmap – What's Coming Next">
+    <meta name="twitter:description"
+        content="See upcoming features: Chrome Web Store, spaced repetition reminders, Codeforces GitHub sync, and more.">
+    <meta name="twitter:image" content="https://anshukumar2932.github.io/Recap/assets/recap-og.webp">
+    <script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Recap Roadmap","description":"See what's coming next to Recap. Chrome Web Store, spaced repetition, Codeforces sync, and more.","url":"https://anshukumar2932.github.io/Recap/roadmap.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Recap","url":"https://anshukumar2932.github.io/Recap/"},"breadcrumb":{"@id":"https://anshukumar2932.github.io/Recap/roadmap.html#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://anshukumar2932.github.io/Recap/roadmap.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Recap","item":"https://anshukumar2932.github.io/Recap/"},{"@type":"ListItem","position":2,"name":"Roadmap","item":"https://anshukumar2932.github.io/Recap/roadmap.html"}]}]}
+</script>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/roadmap.css">
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff27040f640f4f04bc47ea9a1eae0f90"}'></script><!-- End Cloudflare Web Analytics -->
+    <script src="assets/site-url.js"></script>
+<link rel="stylesheet" href="assets/game.css">
+
+<body class="page">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="g-header"><div class="g-bar"><a class="brand" href="index.html"><img src="assets/recap-logo.png" alt="Recap" width="80" height="28"></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="index.html#features">Features</a><a href="installation.html">Install</a><a href="troubleshooting.html">Help</a><a href="blog/index.html">Blog</a><a href="https://github.com/anshukumar2932/Recap">GitHub</a></nav></div><div class="g-xp"></div></header>
+
+    <main id="main-content">
+        <div class="container">
+            <!-- Hero Section -->
+            <section class="roadmap-hero">
+                <div class="hero-content">
+                    <span class="eyebrow">Product Direction</span>
+                    <h1>Recap Roadmap</h1>
+                    <p class="hero-subtitle">See what's coming next. Features are organized by status and difficulty. Your feedback shapes what we build.</p>
+                    <div class="hero-cta">
+                        <a class="button button-primary" href="https://github.com/anshukumar2932/Recap/issues">Request a Feature</a>
+                        <a class="button button-secondary" href="#shipped">View Released Features</a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="timeline-visual">
+                        <div class="timeline-node in-progress"></div>
+                        <div class="timeline-line"></div>
+                        <div class="timeline-node planned"></div>
+                        <div class="timeline-line"></div>
+                        <div class="timeline-node shipped"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Legend -->
+            <section class="roadmap-legend">
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <span class="legend-dot inprogress"></span>
+                        <div>
+                            <strong>In Progress</strong>
+                            <p>Actively being built for v1.1+</p>
+                        </div>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot planned"></span>
+                        <div>
+                            <strong>Planned</strong>
+                            <p>Queued for future releases</p>
+                        </div>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot shipped"></span>
+                        <div>
+                            <strong>Shipped</strong>
+                            <p>Live in v1.0.0</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- In Progress -->
+            <div class="status-section" id="in-progress" data-status="in-progress">
+                <div class="section-header">
+                    <div class="status-badge-wrapper">
+                        <span class="status-badge badge-inprogress">
+                            <span class="pulse-dot"></span>
+                            In Progress
+                        </span>
+                    </div>
+                    <h2 class="status-title">Coming in v1.1</h2>
+                    <p class="status-description">We're actively building these features. Expect releases in Q1–Q2 2027.</p>
+                </div>
+
+                <div class="roadmap-grid">
+                    <article class="feature-card" data-status="in-progress">
+                        <div class="card-header">
+                            <h3>Chrome Web Store Listing</h3>
+                            <span class="difficulty-badge easy">Priority: High</span>
+                        </div>
+                        <p>Official Chrome Web Store publication for one-click installation without developer mode.</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">Target: Q1 2027</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="https://github.com/anshukumar2932/Recap/issues" class="card-link">Track Progress →</a>
+                        </div>
+                    </article>
+
+                    <article class="feature-card" data-status="in-progress">
+                        <div class="card-header">
+                            <h3>Automatic Codeforces GitHub Sync</h3>
+                            <span class="difficulty-badge medium">Priority: High</span>
+                        </div>
+                        <p>Automatically commit accepted Codeforces solutions to GitHub, similar to LeetCode sync.</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">Target: Q1 2027</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="https://github.com/anshukumar2932/Recap/issues" class="card-link">Track Progress →</a>
+                        </div>
+                    </article>
+
+                    <article class="feature-card" data-status="in-progress">
+                        <div class="card-header">
+                            <h3>Spaced Repetition Reminders</h3>
+                            <span class="difficulty-badge hard">Priority: High</span>
+                        </div>
+                        <p>Remind you to revisit previously solved problems at optimal intervals to strengthen memory.</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">Target: Q2 2027</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="https://github.com/anshukumar2932/Recap/issues" class="card-link">Track Progress →</a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- Planned -->
+            <div class="status-section" id="planned" data-status="planned">
+                <div class="section-header">
+                    <div class="status-badge-wrapper">
+                        <span class="status-badge badge-planned">
+                            <span class="plan-dot"></span>
+                            Planned
+                        </span>
+                    </div>
+                    <h2 class="status-title">Queued for Future Releases</h2>
+                    <p class="status-description">These features are in the backlog. They'll be built based on community feedback and priorities.</p>
+                </div>
+
+                <div class="roadmap-grid">
+                    <article class="feature-card" data-status="planned">
+                        <div class="card-header">
+                            <h3>Custom Commit Message Templates</h3>
+                            <span class="difficulty-badge medium">Difficulty: Medium</span>
+                        </div>
+                        <p>Let users customize commit message format beyond default "Time: X ms (Y%) - Recap".</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">Customization</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="https://github.com/anshukumar2932/Recap/issues" class="card-link">Vote on GitHub →</a>
+                        </div>
+                    </article>
+
+                    <article class="feature-card" data-status="planned">
+                        <div class="card-header">
+                            <h3>GitHub README Statistics Dashboard</h3>
+                            <span class="difficulty-badge medium">Difficulty: Medium</span>
+                        </div>
+                        <p>Embed a live stats widget in your repo's README showing solving progress and streak.</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">GitHub Integration</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="https://github.com/anshukumar2932/Recap/issues" class="card-link">Vote on GitHub →</a>
+                        </div>
+                    </article>
+
+                    <article class="feature-card" data-status="planned">
+                        <div class="card-header">
+                            <h3>Problem Difficulty Filter</h3>
+                            <span class="difficulty-badge easy">Difficulty: Easy</span>
+                        </div>
+                        <p>Optionally sync only Easy, Medium, Hard, or specific topic tags to GitHub.</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">Filtering</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="https://github.com/anshukumar2932/Recap/issues" class="card-link">Vote on GitHub →</a>
+                        </div>
+                    </article>
+
+                    <article class="feature-card" data-status="planned">
+                        <div class="card-header">
+                            <h3>HackerRank & LeetCode Problem Sync</h3>
+                            <span class="difficulty-badge hard">Difficulty: Hard</span>
+                        </div>
+                        <p>Extend GitHub sync to support HackerRank and other competitive programming platforms.</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">Multi-Platform</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="https://github.com/anshukumar2932/Recap/issues" class="card-link">Vote on GitHub →</a>
+                        </div>
+                    </article>
+
+                    <article class="feature-card" data-status="planned">
+                        <div class="card-header">
+                            <h3>Offline Mode Improvements</h3>
+                            <span class="difficulty-badge medium">Difficulty: Medium</span>
+                        </div>
+                        <p>Cache more data and show richer offline experiences (solved problems, stats, previous reminders).</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">Offline First</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="https://github.com/anshukumar2932/Recap/issues" class="card-link">Vote on GitHub →</a>
+                        </div>
+                    </article>
+
+                    <article class="feature-card" data-status="planned">
+                        <div class="card-header">
+                            <h3>Settings Export/Import</h3>
+                            <span class="difficulty-badge easy">Difficulty: Easy</span>
+                        </div>
+                        <p>Export your settings as JSON and import them on another computer or browser profile.</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">Portability</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="https://github.com/anshukumar2932/Recap/issues" class="card-link">Vote on GitHub →</a>
+                        </div>
+                    </article>
+
+                    <article class="feature-card" data-status="planned">
+                        <div class="card-header">
+                            <h3>Solution Code Snippets in Popup</h3>
+                            <span class="difficulty-badge medium">Difficulty: Medium</span>
+                        </div>
+                        <p>Preview your submitted solution code directly in the popup without opening GitHub.</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">Code Preview</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="https://github.com/anshukumar2932/Recap/issues" class="card-link">Vote on GitHub →</a>
+                        </div>
+                    </article>
+
+                    <article class="feature-card" data-status="planned">
+                        <div class="card-header">
+                            <h3>Topic-Based Reminders</h3>
+                            <span class="difficulty-badge hard">Difficulty: Hard</span>
+                        </div>
+                        <p>Get reminders to practice specific topics (e.g., "No graphs this week" → more graph problems).</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">Smart Learning</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="https://github.com/anshukumar2932/Recap/issues" class="card-link">Vote on GitHub →</a>
+                        </div>
+                    </article>
+
+                    <article class="feature-card" data-status="planned">
+                        <div class="card-header">
+                            <h3>Firefox & Safari Support</h3>
+                            <span class="difficulty-badge hard">Difficulty: Hard</span>
+                        </div>
+                        <p>Port Recap to Firefox (Manifest V2) and Safari once they stabilize Manifest V3 support.</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">Browser Support</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="https://github.com/anshukumar2932/Recap/issues" class="card-link">Vote on GitHub →</a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- Shipped -->
+            <div class="status-section" id="shipped" data-status="shipped">
+                <div class="section-header">
+                    <div class="status-badge-wrapper">
+                        <span class="status-badge badge-shipped">
+                            <span class="checkmark-icon">✓</span>
+                            Shipped
+                        </span>
+                    </div>
+                    <h2 class="status-title">Live in v1.0.0</h2>
+                    <p class="status-description">These features are production-ready and available today. Download and start using them now.</p>
+                </div>
+
+                <div class="roadmap-grid shipped-grid">
+                    <article class="feature-card shipped-card" data-status="shipped">
+                        <div class="card-header">
+                            <h3>GitHub Solution Auto-Sync</h3>
+                            <span class="released-badge">v1.0.0</span>
+                        </div>
+                        <p>Automatically commit accepted LeetCode solutions with README and stats. Fast 2-API-call implementation.</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">December 2026</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="index.html#features" class="card-link">Learn More →</a>
+                        </div>
+                    </article>
+
+                    <article class="feature-card shipped-card" data-status="shipped">
+                        <div class="card-header">
+                            <h3>Warm Ivory & Deep Charcoal Themes</h3>
+                            <span class="released-badge">v1.0.0</span>
+                        </div>
+                        <p>Beautiful light and dark themes with system preference detection. Instant theme switching.</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">December 2026</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="index.html#features" class="card-link">Learn More →</a>
+                        </div>
+                    </article>
+
+                    <article class="feature-card shipped-card" data-status="shipped">
+                        <div class="card-header">
+                            <h3>Full Settings Dashboard</h3>
+                            <span class="released-badge">v1.0.0</span>
+                        </div>
+                        <p>Comprehensive UI for configuring reminders, GitHub, Codeforces, themes, and notifications.</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">December 2026</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="index.html#features" class="card-link">Learn More →</a>
+                        </div>
+                    </article>
+
+                    <article class="feature-card shipped-card" data-status="shipped">
+                        <div class="card-header">
+                            <h3>Codeforces Streak Tracking</h3>
+                            <span class="released-badge">v0.2.1+</span>
+                        </div>
+                        <p>Independent Codeforces streak monitoring with separate reminders from LeetCode.</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">Updated in v1.0.0</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="index.html#features" class="card-link">Learn More →</a>
+                        </div>
+                    </article>
+
+                    <article class="feature-card shipped-card" data-status="shipped">
+                        <div class="card-header">
+                            <h3>Smart Retry Reminders</h3>
+                            <span class="released-badge">v0.1.1+</span>
+                        </div>
+                        <p>Configurable retry intervals (15, 30, 60, 120 min) until daily challenge is solved.</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">Enhanced in v1.0.0</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="index.html#features" class="card-link">Learn More →</a>
+                        </div>
+                    </article>
+
+                    <article class="feature-card shipped-card" data-status="shipped">
+                        <div class="card-header">
+                            <h3>One-Click GitHub Authentication</h3>
+                            <span class="released-badge">v1.0.0</span>
+                        </div>
+                        <p>Secure device code OAuth flow. Connect GitHub in seconds without manual token creation.</p>
+                        <div class="feature-meta">
+                            <span class="meta-item">December 2026</span>
+                        </div>
+                        <div class="card-footer">
+                            <a href="index.html#features" class="card-link">Learn More →</a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- CTA Section -->
+            <section class="roadmap-cta">
+                <div class="cta-content">
+                    <h2>Have a Feature Idea?</h2>
+                    <p>Recap is open source and community-driven. We review every GitHub issue and love hearing from users like you.</p>
+                    <a class="button button-primary" href="https://github.com/anshukumar2932/Recap/issues">Share Your Idea on GitHub</a>
+                </div>
+            </section>
+
+            <!-- Support Section -->
+            <section class="support-section">
+                <div class="support-header">
+                    <h2>Need Help or Have Questions?</h2>
+                    <p>Reach out to the creator. Response time: typically 24-48 hours.</p>
+                </div>
+                <div class="support-cards">
+                    <a href="mailto:anshukumar2932@gmail.com" class="support-card">
+                        <div class="support-icon">@</div>
+                        <div class="support-text">
+                            <strong>Email</strong>
+                            <p>anshukumar2932@gmail.com</p>
+                        </div>
+                    </a>
+                    <a href="https://www.linkedin.com/in/anshu-kumar-sde/" class="support-card">
+                        <div class="support-icon">in</div>
+                        <div class="support-text">
+                            <strong>LinkedIn</strong>
+                            <p>linkedin.com/in/anshu-kumar-sde/</p>
+                        </div>
+                    </a>
+                    <a href="https://github.com/anshukumar2932" class="support-card">
+                        <div class="support-icon">&lt;&gt;</div>
+                        <div class="support-text">
+                            <strong>GitHub</strong>
+                            <p>github.com/anshukumar2932</p>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="g-footer"><div class="g-bar"><span>© 2026 Recap. Keep your streak alive.</span><nav aria-label="Footer navigation"><a href="installation.html">Install</a><a href="troubleshooting.html">Help</a><a href="blog/index.html">Blog</a><a href="https://github.com/anshukumar2932/Recap">GitHub</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://buymeacoffee.com/anshukumar2932">Support</a></nav></div><p class="g-extra">Recap is a free, open-source Chrome extension for <a href="https://leetcode.com/problemset/">LeetCode Daily Challenge</a> reminders and streak tracking.<br><a href="https://github.com/anshukumar2932">Anshu Kumar on GitHub</a> · <a href="https://www.linkedin.com/in/anshu-kumar-sde/">LinkedIn</a></p></footer>
+
+</body>
+
+</html>
