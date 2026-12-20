@@ -262,7 +262,7 @@ export default function LinkedInSection({ notify }) {
 
       {!connected && !isConfigured() && (
         <div className="db-note warn" style={{ margin: 0 }}>
-          Create a LinkedIn app and add credentials to <code>src/linkedin/config.js</code>
+          <strong>Setup required:</strong> Create a LinkedIn app at <a href="https://www.linkedin.com/developers/apps" target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>linkedin.com/developers/apps</a>, then add your Client ID and Worker URL to <code>src/linkedin/config.js</code>. See the <code>worker/README.md</code> for complete steps.
         </div>
       )}
 
