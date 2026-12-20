@@ -18,7 +18,7 @@ npm run build     # production bundle with size check (must stay under 1 MB)
 npm test          # run 32 automated tests (GitHub sync, sign-in, SEO, size limit)
 ```
 
-Build fails if extension exceeds 1 MB. Tests cover GitHub commit logic, OAuth device code flow, Web Store SEO requirements, and bundle size limits.
+Build fails if extension exceeds 1 MB. Tests cover GitHub commit logic, the OAuth sign-in flow, website SEO checks, and the bundle size limit.
 
 ## Main Source Files
 

@@ -13,7 +13,7 @@ Recap is a free, open-source Chrome extension that:
 
 ### Does Recap send my code to Recap servers?
 
-No. Solutions are committed directly from your browser to your GitHub repository. Recap has no servers, no backend, and zero analytics. Your code never leaves your computer except to go to GitHub's official API.
+No. Solutions are committed directly from your browser to your GitHub repository. Recap's release build has no servers of its own, no backend and no analytics. Your code never leaves your computer except to go to GitHub's official API.
 
 ### Can I use an existing GitHub repository?
 
@@ -104,11 +104,11 @@ Yes. When you change the theme in Settings > Appearance, it applies immediately 
 
 ### Is Recap free?
 
-Yes, completely free. Recap is open-source under the MIT license. No paid features, no ads, no in-app purchases.
+Yes, completely free. Recap is open-source under the MIT license. Currently there are no paid features, no ads and no in-app purchases.
 
 ### Is it safe to give Recap my GitHub token?
 
-Yes. Your GitHub personal access token is stored only in your browser's extension storage, encrypted by Chrome. The token is sent only to GitHub's official API endpoints (api.github.com). Recap has no servers to intercept it.
+Yes, with the usual care. You sign in on GitHub's own page, and the access token GitHub issues is stored only in your browser's extension storage on your computer. Chrome keeps it locally and does not sync it, but it is not encrypted, so keep your computer and browser profile secure. The token is sent only to GitHub's API (api.github.com). You can disconnect in Settings or revoke it at github.com/settings/applications.
 
 ### Does Recap track my activity?
 
