@@ -166,20 +166,97 @@ export default function LinkedInSection({ notify }) {
           </div>
         </div>
 
-        <div style={{ display: "grid", gap: 8 }}>
-          <label className="db-row-title" htmlFor="linkedinTemplate">Post template</label>
-          <textarea
-            id="linkedinTemplate"
-            className="rc-textarea"
-            rows={5}
-            value={template}
-            onChange={(e) => setTemplate(e.target.value)}
-            onBlur={() => template !== state.linkedinTemplate && save({ linkedinTemplate: template }, "Template saved")}
-          />
-          <div className="rc-muted" style={{ fontSize: 11 }}>
-            Fields: <code>{"{{number}} {{title}} {{difficulty}} {{topics}} {{language}} {{problemUrl}} {{repoUrl}}"}</code>
+        <div className="linkedin-composer">
+          {/* LEFT: TEMPLATE EDITOR */}
+          <div className="linkedin-editor">
+            <div className="linkedin-panel-heading">
+              <div>
+                <div className="db-row-title">Post template</div>
+                <div className="db-row-desc">
+                  Customize how your solved challenges are shared.
+                </div>
+              </div>
+              <Chip kind="plain">Editor</Chip>
+            </div>
+
+            <textarea
+              id="linkedinTemplate"
+              className="rc-textarea linkedin-template-input"
+              rows={10}
+              value={template}
+              spellCheck={false}
+              onChange={(e) => setTemplate(e.target.value)}
+              onBlur={() =>
+                template !== state.linkedinTemplate &&
+                save(
+                  { linkedinTemplate: template },
+                  "Template saved"
+                )
+              }
+            />
+
+            <div className="linkedin-fields">
+              <div className="linkedin-fields-heading">
+                Available variables
+              </div>
+
+              <div className="linkedin-field-list">
+                {[
+                  "{{number}}",
+                  "{{title}}",
+                  "{{difficulty}}",
+                  "{{topics}}",
+                  "{{language}}",
+                  "{{problemUrl}}",
+                  "{{repoUrl}}",
+                ].map((field) => (
+                  <code key={field} className="linkedin-field-chip">
+                    {field}
+                  </code>
+                ))}
+              </div>
+
+              <div className="rc-muted linkedin-hint">
+                Use these variables in your template.
+                They are replaced automatically when posting.
+              </div>
+            </div>
           </div>
-          <div className="db-note" style={{ margin: 0, whiteSpace: "pre-wrap", fontSize: 12 }} aria-label="Post preview">{preview}</div>
+
+          {/* RIGHT: LIVE OUTPUT */}
+          <div className="linkedin-preview-panel">
+            <div className="linkedin-panel-heading">
+              <div>
+                <div className="db-row-title">Output preview</div>
+                <div className="db-row-desc">
+                  Example of your LinkedIn post.
+                </div>
+              </div>
+              <Chip kind="green">Live preview</Chip>
+            </div>
+
+            <div className="linkedin-preview-content">
+              <div className="linkedin-preview-label">
+                POST CONTENT
+              </div>
+
+              <div
+                className="linkedin-preview-text"
+                aria-label="Post preview"
+                aria-live="polite"
+              >
+                {preview || "Your post preview will appear here..."}
+              </div>
+            </div>
+
+            <div className="linkedin-preview-footer">
+              <span>
+                <span className="linkedin-status-dot" />
+                Updates as you type
+              </span>
+              <span>Sample data</span>
+            </div>
+          </div>
         </div>
       </div>
 
