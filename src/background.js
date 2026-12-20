@@ -1,6 +1,7 @@
 import { fetchCodeforcesStreak } from "./codeforces";
 import { fetchLeetCodeSnapshot, getCookie, isSnapshotCurrent } from "./leetcode";
 import { syncSubmission } from "./github/sync";
+import { flushQueue, publishAccepted, RETRY_ALARM as LINKEDIN_RETRY_ALARM } from "./linkedin/publish";
 
 const LEETCODE_ALARM = "Leetcode-Reminder";
 const CODEFORCES_ALARM = "Codeforces-Reminder";
@@ -10,6 +11,8 @@ const LEETCODE_ERROR_NOTIF = "Leetcode Reminder Error";
 const CODEFORCES_NOTIF = "Codeforces Reminder";
 const GITHUB_NOTIF = "GitHub Sync";
 const GITHUB_CONNECT_NOTIF = "GitHub Connect";
+const LINKEDIN_NOTIF = "LinkedIn Post";
+const LINKEDIN_CONNECT_NOTIF = "LinkedIn Connect";
 const NUDGE_EVERY_MS = 24 * 60 * 60 * 1000;
 const AUTH_NUDGE_EVERY_MS = 6 * 60 * 60 * 1000;
 const CODEFORCES_NETWORK_RETRY_MINUTES = 15; // offline / blocked: try again soon, not in 2 hours
@@ -298,6 +301,54 @@ async function runSubmission(submissionId, manual) {
       });
     }
   }
+
+  // LinkedIn runs after the GitHub step and never affects it. Re-syncing an old submission
+  // by hand from the popup doesn't post.
+  if (!manual) await postToLinkedIn(submissionId, settings);
+  return result;
+}
+
+// ---------- LinkedIn: post accepted submissions ----------
+
+const AUTH_NUDGE_KEY = "linkedinAuthNudgeAt";
+
+async function notifyLinkedIn(result, settings) {
+  if (!settings.notificationsEnabled) return;
+  if (result.status === "ok") {
+    await createNotification(LINKEDIN_NOTIF, {
+      type: "basic",
+      iconUrl: "icon-128.png",
+      title: "Posted to LinkedIn",
+      message: result.problem,
+      priority: 0,
+    });
+  } else if (result.status === "error" && result.authError) {
+    const { [AUTH_NUDGE_KEY]: nudgedAt = 0 } = await chrome.storage.local.get(AUTH_NUDGE_KEY);
+    if (Date.now() - nudgedAt > AUTH_NUDGE_EVERY_MS) {
+      await chrome.storage.local.set({ [AUTH_NUDGE_KEY]: Date.now() });
+      await createNotification(LINKEDIN_CONNECT_NOTIF, {
+        type: "basic",
+        iconUrl: "icon-128.png",
+        title: "LinkedIn login expired",
+        message: "Recap can't post until you sign in to LinkedIn again. Click to open Settings.",
+        priority: 1,
+      });
+    }
+  } else if (result.status === "error") {
+    await createNotification(LINKEDIN_NOTIF, {
+      type: "basic",
+      iconUrl: "icon-128.png",
+      title: "LinkedIn post failed",
+      message: result.error,
+      priority: 1,
+    });
+  }
+  // "queued" stays quiet: the retry alarm reports the outcome.
+}
+
+async function postToLinkedIn(submissionId, settings) {
+  const result = await publishAccepted(submissionId);
+  await notifyLinkedIn(result, settings);
   return result;
 }
 
@@ -331,7 +382,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 // ---------- Notification click handler ----------
 
 chrome.notifications.onClicked.addListener((notifId) => {
-  if (notifId === GITHUB_CONNECT_NOTIF) {
+  if (notifId === GITHUB_CONNECT_NOTIF || notifId === LINKEDIN_CONNECT_NOTIF) {
     chrome.runtime.openOptionsPage();
     return;
   }
@@ -451,5 +502,9 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     await handleLeetCodeAlarm(settings);
   } else if (alarm.name === CODEFORCES_ALARM) {
     await handleCodeforcesAlarm(settings);
+  } else if (alarm.name === LINKEDIN_RETRY_ALARM) {
+    for (const result of await flushQueue()) {
+      if (result.status !== "dropped") await notifyLinkedIn(result, settings);
+    }
   }
 });

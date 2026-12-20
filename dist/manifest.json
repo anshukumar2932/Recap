@@ -28,6 +28,7 @@
     "https://codeforces.com/*",
     "https://github.com/*",
     "https://api.github.com/*",
+    "https://api.linkedin.com/*",
     "https://*.workers.dev/*"
   ],
   "action": {

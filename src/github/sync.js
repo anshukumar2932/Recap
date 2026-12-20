@@ -89,7 +89,7 @@ function topicsReadme(existingText, topicTags, repo, slug) {
   return sortTopicsInReadme(readme);
 }
 
-function isFresh(details) {
+export function isFresh(details) {
   const seconds = details.timestamp > 1e12 ? details.timestamp / 1000 : details.timestamp;
   return Date.now() / 1000 - seconds <= RECENT_SECONDS;
 }

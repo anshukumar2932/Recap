@@ -17,6 +17,7 @@ import "./theme.css";
 import "./dashboard.css";
 import { applyTheme, initTheme } from "./theme.js";
 import GitHubSection from "./GitHubSection.jsx";
+import LinkedInSection from "./LinkedInSection.jsx";
 import { Button, Chip, Dot, Segmented, Switch } from "./ui.jsx";
 import { getSnapshot } from "./leetcode.js";
 import { PRIVACY_URL, REPO_URL, SITE_URL, SUPPORT_URL, TERMS_URL } from "./links.js";
@@ -342,6 +343,7 @@ function Settings() {
             </section>
 
             <GitHubSection notify={notify} />
+            <LinkedInSection notify={notify} />
           </div>
         </section>
 
