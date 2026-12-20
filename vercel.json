@@ -1,0 +1,96 @@
+{
+  "redirects": [
+    {
+      "source": "/leetcode-daily-challenge-reminder",
+      "destination": "/blog/leetcode-daily-challenge-reminder.html"
+    },
+    {
+      "source": "/leetcode-streak-tracker",
+      "destination": "/blog/leetcode-streak-tracker.html"
+    },
+    {
+      "source": "/codeforces-streak-tracker",
+      "destination": "/blog/codeforces-streak-tracker.html"
+    },
+    {
+      "source": "/leetcode-chrome-extension",
+      "destination": "/blog/leetcode-chrome-extension.html"
+    },
+    {
+      "source": "/leetcode-notification-extension",
+      "destination": "/blog/leetcode-notification-extension.html"
+    },
+    {
+      "source": "/daily-coding-challenge-extension",
+      "destination": "/blog/daily-coding-challenge-extension.html"
+    },
+    {
+      "source": "/daily-coding-reminder",
+      "destination": "/blog/daily-coding-reminder.html"
+    },
+    {
+      "source": "/leetcode-daily-challenge-tracker",
+      "destination": "/blog/leetcode-daily-challenge-tracker.html"
+    },
+    {
+      "source": "/coding-streak-tracker",
+      "destination": "/blog/coding-streak-tracker.html"
+    },
+    {
+      "source": "/open-source-coding-tracker",
+      "destination": "/blog/open-source-coding-tracker.html"
+    },
+    {
+      "source": "/daily-dsa-practice",
+      "destination": "/blog/daily-dsa-practice.html"
+    },
+    {
+      "source": "/best-chrome-extension-coding-practice",
+      "destination": "/blog/best-chrome-extension-coding-practice.html"
+    },
+    {
+      "source": "/best-time-to-solve-coding-problems",
+      "destination": "/blog/best-time-to-solve-coding-problems.html"
+    },
+    {
+      "source": "/coding-motivation-habit-building",
+      "destination": "/blog/coding-motivation-habit-building.html"
+    },
+    {
+      "source": "/data-structures-algorithms-learning-guide",
+      "destination": "/blog/data-structures-algorithms-learning-guide.html"
+    },
+    {
+      "source": "/github-integration-leetcode",
+      "destination": "/blog/github-integration-leetcode.html"
+    },
+    {
+      "source": "/how-to-maintain-leetcode-streak",
+      "destination": "/blog/how-to-maintain-leetcode-streak.html"
+    },
+    {
+      "source": "/interview-preparation-dsa-coding",
+      "destination": "/blog/interview-preparation-dsa-coding.html"
+    },
+    {
+      "source": "/leetcode-problem-difficulty-guide",
+      "destination": "/blog/leetcode-problem-difficulty-guide.html"
+    },
+    {
+      "source": "/leetcode-problem-tips-solving-daily-challenge",
+      "destination": "/blog/leetcode-problem-tips-solving-daily-challenge.html"
+    },
+    {
+      "source": "/leetcode-vs-codeforces-comparison",
+      "destination": "/blog/leetcode-vs-codeforces-comparison.html"
+    },
+    {
+      "source": "/remote-job-coding-interview-tips",
+      "destination": "/blog/remote-job-coding-interview-tips.html"
+    },
+    {
+      "source": "/linkedin-auto-post-leetcode",
+      "destination": "/blog/linkedin-auto-post-leetcode.html"
+    }
+  ]
+}
