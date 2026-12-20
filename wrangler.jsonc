@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "recap-linkedin-auth",
+  "main": "worker/linkedin-oauth-worker.js",
+  "compatibility_date": "2026-12-20",
+  "account_id": "15237c3abeeaa2b54c7d480c6e340b78",
+
+  "vars": {
+    "LINKEDIN_CLIENT_ID": "77oci1g3pr5fpw"
+  },
+
+  "kv_namespaces": [
+    {
+      "binding": "HANDOFF_KV",
+      "id": "c1336df72840443eac9173749fae86c6"
+    }
+  ],
+
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "STATE_OBJECT",
+        "class_name": "LinkedInStateObject"
+      }
+    ]
+  },
+
+  "exports": {
+    "LinkedInStateObject": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  }
+}
