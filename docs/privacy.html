@@ -55,12 +55,13 @@
                 <p>From <strong>LeetCode</strong>: your session and CSRF cookies for leetcode.com, used only to make requests to leetcode.com as you; today's Daily Challenge and whether you solved it; your username and streak; and, for a submission you just made, its code, language, runtime, memory and the problem details.</p>
                 <p>From <strong>Codeforces</strong> (only if you turn it on): the public submissions of the handle you enter.</p>
                 <p>From <strong>GitHub</strong> (only if you connect it): your username, the repository you select and the files Recap needs to update in it.</p>
+                <p>From <strong>LinkedIn</strong> (only if you connect it and turn on automatic posting): your name and member id, so posts are published to your own profile.</p>
             </section>
 
             <section aria-labelledby="s2">
                 <h2 id="s2">2. What Recap stores on your device</h2>
                 <p>Everything below is saved locally in your browser with Chrome's extension storage and is removed if you uninstall Recap:</p>
-                <p>Your settings; the GitHub access token, username and chosen repository; counts of solved problems; the status of the last sync; and short-lived cached copies of today's LeetCode and Codeforces status so the popup opens quickly. Recap has no account system and no database of its own.</p>
+                <p>Your settings; the GitHub access token, username and chosen repository; the LinkedIn access token, name, post template and a short list of problems already posted; counts of solved problems; the status of the last sync; and short-lived cached copies of today's LeetCode and Codeforces status so the popup opens quickly. Recap has no account system and no database of its own.</p>
             </section>
 
             <section aria-labelledby="s3">
@@ -71,20 +72,20 @@
             <section aria-labelledby="s4">
                 <h2 id="s4">4. Where your data goes</h2>
                 <p>Recap talks only to leetcode.com, codeforces.com, github.com and api.github.com. Your LeetCode cookies are never sent anywhere except leetcode.com.</p>
-                <p>If one-click GitHub sign-in is enabled, your one-time GitHub login code is sent to a small sign-in service run by the Recap maintainer on Cloudflare Workers. It exchanges the code for a token using the app's secret and returns the token to your browser. It does not store the token, but Cloudflare may keep ordinary request logs. The code-entry sign-in option does not use this service.</p>
+                <p>If one-click GitHub sign-in is enabled, your one-time GitHub login code is sent to a small sign-in service run by the Recap maintainer on Cloudflare Workers. It exchanges the code for a token using the app's secret and returns the token to your browser. It does not store the token, but Cloudflare may keep ordinary request logs. The code-entry sign-in option does not use this service. LinkedIn sign-in works the same way with its own one-time code. After sign-in, each LinkedIn post (problem number, title, difficulty, topics and language, plus your repository link only if it is public; never your code) goes straight from your browser to LinkedIn's API, not through the sign-in service.</p>
                 <p>The Recap extension includes no analytics, no advertising and no tracking, and does not sell or share your data. The Recap website uses cookieless Cloudflare Web Analytics to count visits; it does not collect personal data or track you across sites.</p>
             </section>
 
             <section aria-labelledby="s5">
                 <h2 id="s5">5. Your choices</h2>
-                <p>Turn automatic commits off, or disconnect GitHub, in Recap's settings; disconnecting deletes the stored token from your browser.</p>
+                <p>Turn automatic commits off, or disconnect GitHub, in Recap's settings; disconnecting deletes the stored token from your browser. LinkedIn posting is off until you turn it on, and Disconnect removes its token; to revoke access fully, use LinkedIn's Permitted services page.</p>
                 <p>You can also revoke Recap's access at github.com/settings/applications.</p>
                 <p>Uninstalling Recap deletes everything stored locally. Commits already in your repository stay there until you delete them.</p>
             </section>
 
             <section aria-labelledby="s6">
                 <h2 id="s6">6. Permissions Recap asks for</h2>
-                <p><strong>cookies</strong> and the leetcode.com host permission to make requests as you; <strong>storage</strong> for settings; <strong>alarms</strong> and <strong>notifications</strong> for reminders; <strong>webNavigation</strong> and <strong>webRequest</strong> to notice when you submit a solution on LeetCode; <strong>identity</strong> for GitHub's sign-in window; <strong>clipboardWrite</strong> to copy the GitHub login code. Host access to github.com, api.github.com, codeforces.com and the sign-in service is used only for the purposes above.</p>
+                <p><strong>cookies</strong> and the leetcode.com host permission to make requests as you; <strong>storage</strong> for settings; <strong>alarms</strong> and <strong>notifications</strong> for reminders; <strong>webNavigation</strong> and <strong>webRequest</strong> to notice when you submit a solution on LeetCode; <strong>identity</strong> for GitHub's and LinkedIn's sign-in windows; <strong>clipboardWrite</strong> to copy the GitHub login code. Host access to github.com, api.github.com, api.linkedin.com, codeforces.com and the sign-in services is used only for the purposes above.</p>
             </section>
 
             <section aria-labelledby="s7">

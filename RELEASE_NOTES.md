@@ -14,6 +14,8 @@ Recap can now commit your accepted LeetCode solutions to a GitHub repository you
 - **Website**: new Terms of Use and Privacy Policy pages.
 - Optional support link (Buy Me a Coffee) in Settings and the website footer.
 
+- **LinkedIn auto-posting (optional, off by default)**: sign in with LinkedIn's official OAuth, switch it on in Settings, and each Accepted submission is posted to your profile through the Posts API (once per problem per day). Editable template with a live preview, choice of Connections or Public, and a link to your solutions only when the GitHub repository is public. Posts go straight from your browser to LinkedIn; the small sign-in worker only exchanges the login code (`worker/linkedin-oauth-worker.js`). Temporary failures are retried automatically without duplicating the post.
+
 ## Fixes
 
 - LeetCode requests now send the session cookie and CSRF token correctly, so the Daily Challenge reminder and popup work again.
