@@ -104,8 +104,48 @@
   const WORKER_URL = "https://recap-linkedin-auth.anshukumar2932.workers.dev";
   const CALLBACK_URL = "https://recap-streak.vercel.app/linkedin";
 
+  const CLIENT_ID = "77oci1g3pr5fpw";
+  const SCOPE = "openid profile w_member_social";
+
+  // Leg 1: the extension opened this page with ?start=1&state=...
+  // Register the state with the Worker, then send the user on to LinkedIn.
+  async function startLogin(state) {
+    if (!/^[A-Za-z0-9_-]{32,128}$/.test(state) || !window.opener) {
+      showError("Invalid login request. Please start again from the Recap extension.");
+      return;
+    }
+    try {
+      const response = await fetch(`${WORKER_URL}/start`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ state })
+      });
+      if (!response.ok) {
+        showError("Could not start LinkedIn login. Please try again.");
+        return;
+      }
+      window.location.replace(
+        "https://www.linkedin.com/oauth/v2/authorization?" +
+          new URLSearchParams({
+            response_type: "code",
+            client_id: CLIENT_ID,
+            redirect_uri: CALLBACK_URL,
+            state,
+            scope: SCOPE
+          })
+      );
+    } catch (err) {
+      showError(`Network error: ${err.message}`);
+    }
+  }
+
   async function handleCallback() {
     const params = new URLSearchParams(window.location.search);
+
+    if (params.get("start") === "1" && !params.get("code") && !params.get("error")) {
+      return startLogin(params.get("state") || "");
+    }
+
     const code = params.get("code");
     const state = params.get("state");
     const error = params.get("error");
@@ -147,7 +187,7 @@
         type: "RECAP_LINKEDIN_HANDOFF",
         redemptionCode: data.redemptionCode,
         state: data.state
-      }, "*");
+      }, "chrome-extension://njdiohbghoielbofajcdfcpebjhfbbbl");
 
       setTimeout(() => window.close(), 1500);
     } catch (err) {

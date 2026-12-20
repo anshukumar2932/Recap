@@ -1,105 +1,99 @@
-import { LINKEDIN_CLIENT_ID, LINKEDIN_SCOPE } from "./config.js";
+import { LINKEDIN_AUTH_WORKER_URL, LINKEDIN_CALLBACK_URL, LINKEDIN_CLIENT_ID } from "./config.js";
 import { getMember } from "./api.js";
 
 export const isClientIdConfigured = () => !LINKEDIN_CLIENT_ID.startsWith("REPLACE");
-export const isConfigured = () => isClientIdConfigured();
-
-// Your website's LinkedIn callback page
-const LINKEDIN_CALLBACK_URL = "https://recap-streak.vercel.app/linkedin";
+export const isConfigured = () => isClientIdConfigured() && !!LINKEDIN_AUTH_WORKER_URL;
 
 // Register this exact URL under "Authorized redirect URLs" in your LinkedIn app's Auth tab.
 export const redirectUri = () => LINKEDIN_CALLBACK_URL;
 
-/**
- * Opens your website's LinkedIn authorization page in a new window.
- * The user approves on LinkedIn, and your website exchanges the code for a handoff token.
- * The handoff token is passed back to the extension via postMessage.
- * Resolves to { token, expiresAt, memberId, name }.
- */
-export async function signInWithLinkedIn({ fetchImpl = fetch } = {}) {
-  // Generate cryptographically random state for CSRF protection
-  const state = crypto.randomUUID();
+const CALLBACK_ORIGIN = new URL(LINKEDIN_CALLBACK_URL).origin;
+const LOGIN_TIMEOUT_MS = 10 * 60 * 1000;
 
-  // Store state in memory (for validation on return)
-  // In production, you'd want to store this in chrome.storage temporarily
-  window._linkedinOAuthState = state;
-
-  // Build authorization URL that opens your website
-  const authUrl =
-    "https://www.linkedin.com/oauth/v2/authorization?" +
-    new URLSearchParams({
-      response_type: "code",
-      client_id: LINKEDIN_CLIENT_ID,
-      redirect_uri: LINKEDIN_CALLBACK_URL,
-      state,
-      scope: LINKEDIN_SCOPE,
+async function workerPost(path, body, fetchImpl) {
+  let res;
+  try {
+    res = await fetchImpl(`${LINKEDIN_AUTH_WORKER_URL}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
     });
-
-  // Open in a popup or new window
-  const popup = window.open(authUrl, "linkedin-auth", "width=500,height=600");
-
-  // Wait for the handoff message from your website
-  return new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => {
-      reject(new Error("LinkedIn authorization timeout. Please try again."));
-    }, 10 * 60 * 1000); // 10 minute timeout
-
-    // Listen for postMessage from the callback page
-    function handleMessage(event) {
-      // Only accept from your website
-      if (!event.data || event.data.type !== "RECAP_LINKEDIN_HANDOFF") return;
-
-      // For popup: origin should be your domain
-      // For same-window: origin might be extension
-      if (!event.origin.includes("recap") && !event.origin.startsWith("chrome-extension://")) return;
-
-      const { handoff_token, state: returnedState } = event.data;
-
-      // Verify state matches
-      if (returnedState !== state) {
-        reject(new Error("LinkedIn authorization state mismatch. Try again."));
-        return;
-      }
-
-      clearTimeout(timeout);
-      window.removeEventListener("message", handleMessage);
-
-      // Now redeem the handoff token for the actual access token
-      redeemHandoffToken(handoff_token, fetchImpl)
-        .then(resolve)
-        .catch(reject);
-    }
-
-    window.addEventListener("message", handleMessage);
-  });
+  } catch (e) {
+    throw new Error("Couldn't reach the Recap login service. Check your connection.");
+  }
+  let data = {};
+  try {
+    data = await res.json();
+  } catch (e) {
+    /* non-JSON error page */
+  }
+  if (!res.ok) throw new Error(data.error_description || data.error || `Login service error (${res.status})`);
+  return data;
 }
 
 /**
- * Redeem the one-time handoff token for the LinkedIn access token.
- * This is done by sending the handoff token to the Worker.
+ * Sign in flow: extension -> website -> LinkedIn -> website -> extension
+ *  1. open your website's /linkedin page in a popup with a random state
+ *  2. the website registers the state with the Worker (/start) and sends the user to LinkedIn
+ *  3. LinkedIn returns to the website, which calls Worker /handoff and posts a one-time code back here
+ *  4. redeem that code at the Worker (/redeem) for the access token, then look up the member
+ * Resolves to { token, expiresAt, memberId, name }.
  */
-async function redeemHandoffToken(handoffToken, fetchImpl) {
-  // The extension can store the handoff token and redeem it in the service worker
-  // or background context where it can safely handle the token
-  // For now, we'll store it and have the background process redeem it
+export async function signInWithLinkedIn({ fetchImpl = fetch } = {}) {
+  const state = crypto.randomUUID();
+  const startUrl = `${LINKEDIN_CALLBACK_URL}?${new URLSearchParams({ start: "1", state })}`;
 
-  // Store for the background script to redeem
-  await chrome.storage.local.set({ linkedin_handoff_token: handoffToken });
+  const popup = window.open(startUrl, "linkedin-auth", "width=500,height=700");
+  if (!popup) throw new Error("The LinkedIn window was blocked. Allow popups and try again.");
 
-  // The background script will redeem this and extract the access token
-  // Listen for the token to be ready
+  const redemptionCode = await waitForHandoff(popup, state);
+
+  const redeemed = await workerPost("/redeem", { state, redemptionCode }, fetchImpl);
+  if (!redeemed.accessToken) throw new Error("LinkedIn login didn't return a token. Try again.");
+
+  const member = await getMember(redeemed.accessToken, fetchImpl);
+  return {
+    token: redeemed.accessToken,
+    expiresAt: Date.now() + (Number(redeemed.expiresIn) || 60 * 24 * 60 * 60) * 1000,
+    memberId: member.id,
+    name: member.name,
+  };
+}
+
+function waitForHandoff(popup, state) {
   return new Promise((resolve, reject) => {
-    chrome.storage.onChanged.addListener(function listener(changes) {
-      if (changes.linkedin_access_token) {
-        chrome.storage.onChanged.removeListener(listener);
-        const tokenInfo = changes.linkedin_access_token.newValue;
-        resolve(tokenInfo);
+    let done = false;
+    const finish = (fn, value) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timeout);
+      clearInterval(closedPoll);
+      window.removeEventListener("message", onMessage);
+      fn(value);
+    };
+
+    const timeout = setTimeout(
+      () => finish(reject, new Error("LinkedIn authorization timed out. Please try again.")),
+      LOGIN_TIMEOUT_MS
+    );
+
+    // Popup closed without finishing (user cancelled).
+    const closedPoll = setInterval(() => {
+      if (popup.closed) {
+        // give a just-posted message a moment to arrive
+        setTimeout(() => finish(reject, new Error("LinkedIn sign-in was cancelled.")), 500);
       }
-      // Timeout after 30 seconds
-      setTimeout(() => {
-        chrome.storage.onChanged.removeListener(listener);
-        reject(new Error("Token redemption timeout"));
-      }, 30000);
-    });
+    }, 700);
+
+    function onMessage(event) {
+      if (event.origin !== CALLBACK_ORIGIN || event.source !== popup) return;
+      const data = event.data;
+      if (!data || data.type !== "RECAP_LINKEDIN_HANDOFF") return;
+      if (data.state !== state) return finish(reject, new Error("LinkedIn login state mismatch. Try again."));
+      if (typeof data.redemptionCode !== "string") return finish(reject, new Error("LinkedIn login failed."));
+      finish(resolve, data.redemptionCode);
+    }
+
+    window.addEventListener("message", onMessage);
   });
 }
