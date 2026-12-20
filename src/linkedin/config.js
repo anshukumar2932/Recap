@@ -1,6 +1,6 @@
 // Client ID of YOUR LinkedIn Developer App (https://www.linkedin.com/developers/apps).
 // A client ID is public, so it is safe to commit. Never put the client *secret* here.
-export const LINKEDIN_CLIENT_ID = "REPLACE_WITH_LINKEDIN_CLIENT_ID";
+export const LINKEDIN_CLIENT_ID = "77oci1g3pr5fpw";
 
 // URL of your token-exchange worker (worker/linkedin-oauth-worker.js, see worker/README.md),
 // e.g. "https://recap-linkedin-auth.<your-subdomain>.workers.dev". The worker only trades the
