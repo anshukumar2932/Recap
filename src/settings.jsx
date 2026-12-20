@@ -343,7 +343,9 @@ function Settings() {
             </section>
 
             <GitHubSection notify={notify} />
-            <LinkedInSection notify={notify} />
+            <div className="db-linkedin-wide">
+              <LinkedInSection notify={notify} />
+            </div>
           </div>
         </section>
 

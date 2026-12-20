@@ -37,6 +37,23 @@ body { min-width: 760px; }
 .db-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .db-grid > #github { grid-column: 1 / -1; }
 @media (max-width: 800px) { .db-grid { grid-template-columns: minmax(0, 1fr); } }
+/* LinkedIn: full-width integration card */
+.db-linkedin-wide {
+  grid-column: 1 / -1;
+  width: 100%;
+  display: flex;
+}
+
+.db-linkedin-wide #linkedin {
+  width: 100%;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+}
+
+.db-linkedin-wide #linkedin .db-card-body {
+  flex: 1;
+}
 .db-card { display: flex; flex-direction: column; gap: 10px; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); min-width: 0; }
 .db-card-featured { position: relative; }
 .db-card-featured::before { content: ''; position: absolute; top: -1px; right: -1px; width: 100px; height: 100px; background: radial-gradient(circle, color-mix(in srgb, var(--blue) 8%, transparent) 0%, transparent 70%); border-radius: var(--r-md); pointer-events: none; }
