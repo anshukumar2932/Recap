@@ -1,7 +1,7 @@
 import { fetchCodeforcesStreak } from "./codeforces";
 import { fetchLeetCodeSnapshot, getCookie, isSnapshotCurrent } from "./leetcode";
 import { syncSubmission } from "./github/sync";
-import { flushQueue, publishAccepted, RETRY_ALARM as LINKEDIN_RETRY_ALARM } from "./linkedin/publish";
+import { flushQueue, publishAccepted, publishProblemBySlug, RETRY_ALARM as LINKEDIN_RETRY_ALARM } from "./linkedin/publish";
 
 const LEETCODE_ALARM = "Leetcode-Reminder";
 const CODEFORCES_ALARM = "Codeforces-Reminder";
@@ -352,6 +352,13 @@ async function postToLinkedIn(submissionId, settings) {
   return result;
 }
 
+async function postCurrentProblem(problemSlug, settings) {
+  if (!settings) settings = await getSettings();
+  const result = await publishProblemBySlug(problemSlug);
+  await notifyLinkedIn(result, settings);
+  return result;
+}
+
 chrome.webNavigation.onHistoryStateUpdated.addListener(
   (details) => {
     const match = details.url.match(SUBMISSION_URL);
@@ -375,6 +382,10 @@ chrome.webRequest.onBeforeRequest.addListener(
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "github-sync-submission") {
     handleSubmission(message.submissionId, true).then(sendResponse);
+    return true; // keep the channel open for the async response
+  }
+  if (message?.type === "linkedin-post-current") {
+    postCurrentProblem(message.problemSlug).then(sendResponse);
     return true; // keep the channel open for the async response
   }
 });

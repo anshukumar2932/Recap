@@ -1,6 +1,7 @@
 import { fetchFrontendId, fetchSubmission, isFresh } from "../github/sync.js";
 import { getGitHubState } from "../github/store.js";
-import { createPost, LinkedInError } from "./api.js";
+import { createPost, LinkedInError, uploadImage } from "./api.js";
+import { stampImage } from "./stamp.js";
 import { postVariables, renderTemplate } from "./post.js";
 import {
   getLinkedInState,
@@ -17,11 +18,32 @@ const QUEUE_MAX_AGE_MS = 6 * 60 * 60 * 1000; // "solved today" goes stale
 const MAX_ATTEMPTS = 4;
 const BACKOFF_MINUTES = [5, 15, 60];
 
+/**
+ * Screenshot of the visible part of the active LeetCode problem tab, as a JPEG data URL.
+ * Resolves to "" when it can't be taken safely (permission not granted, or the active tab
+ * isn't a LeetCode problem page), so a post never contains some other page.
+ */
+export async function captureProblemTab() {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    if (!tab || !/^https:\/\/leetcode\.com\/problems\//.test(tab.url || "")) return "";
+    return await chrome.tabs.captureVisibleTab(tab.windowId, { format: "jpeg", quality: 80 });
+  } catch (e) {
+    return "";
+  }
+}
+
+const dataUrlToBlob = async (dataUrl) => (await fetch(dataUrl)).blob();
+
 const defaultDeps = {
   loadSubmission: fetchSubmission,
   loadFrontendId: fetchFrontendId,
   fresh: isFresh,
   post: createPost,
+  upload: uploadImage,
+  screenshot: captureProblemTab,
+  stamp: stampImage,
+  toBlob: dataUrlToBlob,
   now: () => Date.now(),
   schedule: (minutes) => chrome.alarms.create(RETRY_ALARM, { delayInMinutes: minutes }),
   repoIsPublic,
@@ -99,6 +121,16 @@ async function run(id, deps) {
     return { status: "skipped", reason: "Already posted this problem today" };
   }
 
+  // Taken now, while the result is still on screen (before the slower network calls below).
+  let image = state.linkedinAttachScreenshot ? await deps.screenshot() : "";
+  if (image && state.linkedinStampScreenshot) {
+    try {
+      image = await deps.stamp(image);
+    } catch (e) {
+      /* the plain screenshot is still fine */
+    }
+  }
+
   const frontendId = await deps.loadFrontendId(titleSlug);
 
   // The solution link goes in only when the GitHub repo is public, so a private repo's
@@ -115,6 +147,7 @@ async function run(id, deps) {
     visibility: state.linkedinVisibility,
     keys: [subKey, probKey],
     problem: `${frontendId}. ${title}`,
+    image,
     createdAt: deps.now(),
     attempts: 0,
   };
@@ -127,10 +160,22 @@ async function attempt(job, state, deps) {
   // Reserve the keys first so a second trigger for the same submission can't double-post.
   await markPosted(job.keys, deps.now());
   try {
+    // A screenshot is a bonus: if only the image fails, the text post still goes out.
+    let imageUrn;
+    if (job.image) {
+      try {
+        const blob = await deps.toBlob(job.image);
+        imageUrn = await deps.upload(state.linkedinToken, { memberId: state.linkedinMemberId, image: blob });
+      } catch (e) {
+        if (e.authError || e.retryable) throw e;
+      }
+    }
     await deps.post(state.linkedinToken, {
       memberId: state.linkedinMemberId,
       text: job.text,
       visibility: job.visibility,
+      imageUrn,
+      imageAlt: job.problem ? `LeetCode ${job.problem}, accepted` : "",
     });
     return { status: "ok", problem: job.problem };
   } catch (error) {
@@ -197,4 +242,108 @@ export async function flushQueue(overrides = {}) {
     results.push(result);
   }
   return results;
+}
+
+
+/**
+ * Publishes a LinkedIn post for a problem by slug (manual posting from popup).
+ * Resolves to { status: "ok" | "skipped" | "error", problem?, error? } and never throws.
+ */
+export async function publishProblemBySlug(problemSlug, overrides = {}) {
+  const deps = { ...defaultDeps, ...overrides };
+
+  try {
+    const state = await getLinkedInState();
+    if (!state.linkedinAutoPost) return { status: "skipped", reason: "Automatic posting is off" };
+    if (!state.linkedinToken) return { status: "skipped", reason: "LinkedIn isn't connected" };
+    if (isExpired(state, deps.now())) {
+      return { status: "error", error: "LinkedIn login expired. Sign in again.", authError: true };
+    }
+
+    // Fetch problem details from LeetCode API
+    const response = await fetch(`https://leetcode.com/graphql/`, {
+      method: "POST",
+      headers: { 
+        "Content-Type": "application/json",
+        "Referer": "https://leetcode.com/problems/" + problemSlug,
+      },
+      body: JSON.stringify({
+        query: `query getProblem($titleSlug: String!) {
+          question(titleSlug: $titleSlug) {
+            questionId
+            title
+            titleSlug
+            difficulty
+            topicTags { name }
+          }
+        }`,
+        variables: { titleSlug: problemSlug },
+      }),
+    });
+
+    const json = await response.json();
+    if (json.errors || !json.data?.question) {
+      console.error("LeetCode GraphQL error:", json.errors);
+      return { status: "error", error: "Couldn't find the problem" };
+    }
+
+    const problem = json.data.question;
+    const probKey = `prob:${problem.titleSlug}`;
+    const last = state.linkedinPosted[probKey];
+    if (last && deps.now() - last < PROBLEM_WINDOW_MS) {
+      return { status: "skipped", reason: "Already posted this problem today", problem: problem.title };
+    }
+
+    // Capture screenshot if enabled
+    let image = state.linkedinAttachScreenshot ? await deps.screenshot() : "";
+    if (image && state.linkedinStampScreenshot) {
+      try {
+        image = await deps.stamp(image);
+      } catch (e) {
+        /* the plain screenshot is still fine */
+      }
+    }
+
+    const frontendId = problem.questionId;
+
+    // The solution link goes in only when the GitHub repo is public
+    let repoUrl = "";
+    if (state.linkedinIncludeRepo) {
+      const { githubRepo } = await getGitHubState();
+      if (githubRepo && (await deps.repoIsPublic(githubRepo))) repoUrl = `https://github.com/${githubRepo}`;
+    }
+
+    const text = renderTemplate(state.linkedinTemplate, postVariables({
+      details: {
+        question: {
+          titleSlug: problem.titleSlug,
+          title: problem.title,
+          difficulty: problem.difficulty,
+          topicTags: problem.topicTags || [],
+        },
+        lang: "",
+        statusCode: 10,
+      },
+      frontendId,
+      repoUrl,
+    }));
+
+    const job = {
+      text,
+      visibility: state.linkedinVisibility,
+      keys: [probKey],
+      problem: `${frontendId}. ${problem.title}`,
+      image,
+      createdAt: deps.now(),
+      attempts: 0,
+    };
+
+    return attempt(job, state, deps);
+  } catch (error) {
+    return {
+      status: "error",
+      error: error.message || String(error),
+      authError: false,
+    };
+  }
 }

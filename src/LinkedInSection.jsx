@@ -51,6 +51,14 @@ export default function LinkedInSection({ notify }) {
     }
   };
 
+  const toggleScreenshot = async (on) => {
+    try {
+      await save({ linkedinAttachScreenshot: on }, on ? "Screenshots on" : "Screenshots off");
+    } catch (e) {
+      notify("error", `Couldn't change the screenshot setting: ${e.message}`);
+    }
+  };
+
   const disconnect = async () => {
     await chrome.storage.local.remove([
       "linkedinToken",
@@ -150,6 +158,38 @@ export default function LinkedInSection({ notify }) {
               <option value="CONNECTIONS">Connections</option>
               <option value="PUBLIC">Public</option>
             </select>
+          </div>
+
+          <div className="db-switch-row">
+            <div>
+              <div className="db-row-title">Attach a screenshot</div>
+              <div className="db-row-desc">
+                Adds a picture of your LeetCode tab. It may show your username and avatar, and is only taken
+                when LeetCode is the tab you're looking at.
+              </div>
+            </div>
+            <Switch
+              id="linkedinAttachScreenshot"
+              label="Attach a screenshot of the LeetCode tab to the post"
+              checked={state.linkedinAttachScreenshot}
+              onChange={toggleScreenshot}
+            />
+          </div>
+
+          <div className="db-switch-row">
+            <div>
+              <div className="db-row-title">Add a Recap QR mark</div>
+              <div className="db-row-desc">
+                Puts a small "Posted by Recap" badge with a QR code to the website on the screenshot.
+              </div>
+            </div>
+            <Switch
+              id="linkedinStampScreenshot"
+              label="Add a Posted by Recap badge with a QR code to the screenshot"
+              checked={state.linkedinStampScreenshot}
+              disabled={!state.linkedinAttachScreenshot}
+              onChange={(v) => save({ linkedinStampScreenshot: v })}
+            />
           </div>
 
           <div className="db-switch-row">
