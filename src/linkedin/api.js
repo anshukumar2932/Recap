@@ -65,8 +65,8 @@ export async function getMember(token, fetchImpl = fetch) {
   return { id: data.sub, name: data.name || [data.given_name, data.family_name].filter(Boolean).join(" ") };
 }
 
-export function postBody({ memberId, text, visibility }) {
-  return {
+export function postBody({ memberId, text, visibility, imageUrn, imageAlt }) {
+  const body = {
     author: `urn:li:person:${memberId}`,
     commentary: text,
     visibility: visibility === "PUBLIC" ? "PUBLIC" : "CONNECTIONS",
@@ -74,21 +74,67 @@ export function postBody({ memberId, text, visibility }) {
     lifecycleState: "PUBLISHED",
     isReshareDisabledByAuthor: false,
   };
+  if (imageUrn) body.content = { media: { id: imageUrn, altText: imageAlt || "" } };
+  return body;
+}
+
+const restHeaders = (token) => ({
+  Authorization: `Bearer ${token}`,
+  "Content-Type": "application/json",
+  "LinkedIn-Version": LINKEDIN_API_VERSION,
+  "X-Restli-Protocol-Version": "2.0.0",
+});
+
+const isLinkedInHost = (url) => {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && (u.hostname === "linkedin.com" || u.hostname.endsWith(".linkedin.com"));
+  } catch (e) {
+    return false;
+  }
+};
+
+/**
+ * Uploads an image for the member (two steps: ask LinkedIn for an upload URL, then PUT the bytes).
+ * `image` is a Blob. Resolves to the image URN to reference from a post.
+ */
+export async function uploadImage(token, { memberId, image }, fetchImpl = fetch) {
+  const init = await request(
+    `${LINKEDIN_API}/rest/images?action=initializeUpload`,
+    {
+      method: "POST",
+      headers: restHeaders(token),
+      body: JSON.stringify({ initializeUploadRequest: { owner: `urn:li:person:${memberId}` } }),
+    },
+    fetchImpl
+  );
+  if (!init.ok) throw await failure(init);
+  const { value } = await init.json();
+  if (!value?.uploadUrl || !value?.image || !isLinkedInHost(value.uploadUrl)) {
+    throw new LinkedInError("LinkedIn didn't return a valid image upload URL.");
+  }
+
+  const put = await request(
+    value.uploadUrl,
+    {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": image.type || "image/jpeg" },
+      body: image,
+    },
+    fetchImpl
+  );
+  if (!put.ok) throw await failure(put);
+  return value.image;
 }
 
 /** Creates a text post on the member's profile. Resolves to the new post's URN. */
-export async function createPost(token, { memberId, text, visibility }, fetchImpl = fetch) {
+export async function createPost(token, { memberId, text, visibility, imageUrn, imageAlt }, fetchImpl = fetch) {
   const res = await request(
     `${LINKEDIN_API}/rest/posts`,
     {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-        "LinkedIn-Version": LINKEDIN_API_VERSION,
-        "X-Restli-Protocol-Version": "2.0.0",
-      },
-      body: JSON.stringify(postBody({ memberId, text, visibility })),
+      headers: restHeaders(token),
+      body: JSON.stringify(postBody({ memberId, text, visibility, imageUrn, imageAlt })),
     },
     fetchImpl
   );

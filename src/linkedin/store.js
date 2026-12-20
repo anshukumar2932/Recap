@@ -16,6 +16,8 @@ const DEFAULTS = {
   linkedinName: "",
   linkedinAutoPost: false, // off until the user turns it on
   linkedinVisibility: "CONNECTIONS", // or "PUBLIC"
+  linkedinAttachScreenshot: false, // opt-in: attach a screenshot of the LeetCode tab
+  linkedinStampScreenshot: true, // "Posted by Recap" badge with a QR code on the screenshot
   linkedinIncludeRepo: true, // only ever added when the GitHub repo is public
   linkedinTemplate: DEFAULT_TEMPLATE,
   linkedinPosted: {}, // dedupe keys -> timestamp

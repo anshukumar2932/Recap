@@ -22,8 +22,10 @@ import { initTheme } from "./theme.js";
 
 import { fetchCodeforcesStreak } from "./codeforces";
 import GitHubCard, { timeAgo } from "./GitHubCard";
+import LinkedInCard from "./LinkedInCard";
 import { Button, Chip, Dot } from "./ui.jsx";
 import { getGitHubState, isReady } from "./github/store.js";
+import { getLinkedInState } from "./linkedin/store.js";
 import { fetchLeetCodeSnapshot, getSnapshot, isSnapshotCurrent } from "./leetcode";
 
 const CF_CACHE_MS = 6 * 60 * 60 * 1000; // show cached Codeforces data up to 6h old while refreshing
@@ -80,6 +82,7 @@ function Popup() {
   const [cfError, setCfError] = useState(false);
 
   const [gh, setGh] = useState(null);
+  const [li, setLi] = useState(null);
   const alive = useRef(true);
   const version = chrome.runtime.getManifest().version;
 
@@ -162,6 +165,7 @@ function Popup() {
     loadCodeforces(true);
     loadNextCheck();
     getGitHubState().then((s) => alive.current && setGh(s));
+    getLinkedInState().then((s) => alive.current && setLi(s));
     return () => {
       alive.current = false;
     };
@@ -173,10 +177,12 @@ function Popup() {
     await loadLeetCode(false);
     loadNextCheck();
     getGitHubState().then((s) => alive.current && setGh(s));
+    getLinkedInState().then((s) => alive.current && setLi(s));
     setRefreshing(false);
   };
 
   const reloadGh = () => getGitHubState().then((s) => alive.current && setGh(s));
+  const reloadLi = () => getLinkedInState().then((s) => alive.current && setLi(s));
 
   const state = { Finish: "done", NotStart: "todo", Error: "error" }[status] || "";
   const ready = gh && isReady(gh);
@@ -296,6 +302,9 @@ function Popup() {
 
         {/* GitHub */}
         {gh && <GitHubCard state={gh} reload={reloadGh} />}
+
+        {/* LinkedIn */}
+        {li && <LinkedInCard state={li} reload={reloadLi} />}
 
         <div className="pp-actions">
           <a
