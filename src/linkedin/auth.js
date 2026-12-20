@@ -13,7 +13,9 @@ export const redirectUri = () => chrome.identity.getRedirectURL("linkedin");
  * Resolves to { token, expiresAt, memberId, name }.
  */
 export async function signInWithLinkedIn({ workerUrl = LINKEDIN_AUTH_WORKER_URL, fetchImpl = fetch } = {}) {
+  // Generate cryptographically random state for CSRF protection
   const state = crypto.randomUUID();
+  
   const authUrl =
     "https://www.linkedin.com/oauth/v2/authorization?" +
     new URLSearchParams({
@@ -27,12 +29,19 @@ export async function signInWithLinkedIn({ workerUrl = LINKEDIN_AUTH_WORKER_URL,
   const redirected = await chrome.identity.launchWebAuthFlow({ url: authUrl, interactive: true });
   const params = new URL(redirected).searchParams;
   if (params.get("error")) throw new Error(params.get("error_description") || params.get("error"));
-  if (params.get("state") !== state) throw new Error("LinkedIn login state mismatch. Try again.");
+  
+  // Verify state matches to prevent CSRF attacks
+  const returnedState = params.get("state");
+  if (returnedState !== state) throw new Error("LinkedIn login state mismatch. Try again.");
 
   const res = await fetchImpl(workerUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code: params.get("code"), redirect_uri: redirectUri() }),
+    body: JSON.stringify({ 
+      code: params.get("code"), 
+      redirect_uri: redirectUri(),
+      state: returnedState  // Send state to worker for logging/audit
+    }),
   });
   let data = {};
   try {
