@@ -11,3 +11,10 @@ export const LINKEDIN_SCOPE = "openid profile w_member_social";
 export const LINKEDIN_API_VERSION = "202605";
 
 export const LINKEDIN_API = "https://api.linkedin.com";
+
+// Cloudflare Worker that holds the LinkedIn client secret (endpoints: /start, /handoff, /redeem).
+export const LINKEDIN_AUTH_WORKER_URL = "https://recap-linkedin-auth.anshukumar2932.workers.dev";
+
+// Page on your site that LinkedIn redirects to (must match the Worker's REDIRECT_URI and the
+// "Authorized redirect URLs" entry in the LinkedIn app).
+export const LINKEDIN_CALLBACK_URL = "https://recap-streak.vercel.app/linkedin";
