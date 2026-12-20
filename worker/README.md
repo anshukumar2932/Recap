@@ -43,4 +43,3 @@ only trades the login code for a token (that step needs the client secret).
 5. Put the client ID and worker URL into `src/linkedin/config.js`, then `npm run build` and reload the extension.
 6. LinkedIn access tokens last about 60 days and have no refresh token for this product, so Recap asks you
    to sign in again when it expires. Check `LINKEDIN_API_VERSION` in `config.js` about once a year: LinkedIn sunsets old versions.
-
