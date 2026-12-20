@@ -1,6 +1,6 @@
 # Recap Privacy Policy
 
-Recap runs entirely in your browser. No data is sent to Recap servers.
+Recap runs entirely in your browser. Recap has no servers of its own that receive your data. (The optional one-click GitHub sign-in uses a small sign-in service that only exchanges a one-time login code for a token; the release build uses code-based sign-in instead.)
 
 ## What Recap accesses
 
@@ -8,19 +8,13 @@ LeetCode session cookie to read your username, challenge status and streak. Code
 
 ## GitHub integration
 
-When you connect GitHub, Recap stores your GitHub personal access token in your browser's local storage only. The token is used only to write solution commits to your chosen repository. The token is never sent anywhere except to GitHub's official API endpoints (api.github.com).
+When you connect GitHub, Recap stores the access token GitHub issues when you sign in (not a personal access token you create) in your browser's extension storage on this computer only. The token is used only to write solution commits to your chosen repository. The token is never sent anywhere except to GitHub's official API endpoints (api.github.com).
 
 Your accepted solutions are committed with your performance metrics in the commit message. This data is sent only to GitHub.
 
-## LinkedIn integration (optional, off by default)
-
-If you connect LinkedIn and turn on automatic posting, Recap publishes a post to your LinkedIn profile after each Accepted LeetCode submission, using LinkedIn's official OAuth and Posts API. The post contains the problem number, title, difficulty, topics and language, plus a link to your GitHub repository only if that repository is public. Your code is never included. Posts are sent from your browser directly to LinkedIn (api.linkedin.com).
-
-Signing in uses a small sign-in service that trades LinkedIn's one-time login code for an access token. It never receives your posts. The access token is stored in your browser's local storage, lasts about 60 days, and is removed when you press Disconnect. To revoke Recap's access completely, remove it under LinkedIn Settings / Data privacy / Permitted services.
-
 ## Data storage
 
-All settings, tokens, authentication data and cached results are stored locally in your browser using Chrome's extension storage API. No analytics. No tracking. Nothing leaves your browser.
+All settings, tokens, authentication data and cached results are stored locally in your browser using Chrome's extension storage API. The extension has no analytics and no tracking. Data is sent only to LeetCode, Codeforces and GitHub, as described above.
 
 You can clear all stored data by uninstalling the extension or manually in Chrome Settings / Privacy / Clear browsing data.
 
