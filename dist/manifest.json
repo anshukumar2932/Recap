@@ -21,7 +21,8 @@
     "webNavigation",
     "identity",
     "webRequest",
-    "clipboardWrite"
+    "clipboardWrite",
+    "activeTab"
   ],
   "host_permissions": [
     "https://leetcode.com/*",
@@ -29,7 +30,8 @@
     "https://github.com/*",
     "https://api.github.com/*",
     "https://api.linkedin.com/*",
-    "https://*.workers.dev/*"
+    "https://*.workers.dev/*",
+    "https://www.linkedin.com/*"
   ],
   "action": {
     "default_popup": "popup.html"
