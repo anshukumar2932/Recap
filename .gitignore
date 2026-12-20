@@ -143,4 +143,5 @@ vite.config.ts.timestamp-*
 .vite/
 Algo_Understanding_using_LLM_Finetuning.md
 **/venv/
-**/.env
+**/.envworker/*.backup
+worker/*.before-storage-fix
