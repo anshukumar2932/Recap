@@ -20,7 +20,7 @@ export function badgeLayout(width, height, modules) {
   const cell = Math.max(2, Math.floor(target / (modules + 2 * QUIET)));
   const qrBox = cell * (modules + 2 * QUIET);
   const textW = Math.round(qrBox * 1.9);
-  const w = qrBox + textW;
+  const w = textW + qrBox ;
   const h = qrBox;
   return { cell, qrBox, textW, w, h, x: Math.max(0, width - margin - w), y: Math.max(0, height - margin - h) };
 }

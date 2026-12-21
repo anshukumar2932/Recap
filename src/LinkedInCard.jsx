@@ -30,10 +30,20 @@ export default function LinkedInCard({ state, reload }) {
   const postNow = async () => {
     setPosting(true);
     setMessage(null);
+    
+    // Show user that we're trying to capture screenshot
+    if (state.linkedinAttachScreenshot) {
+      setMessage({ kind: "success", text: "Capturing screenshot..." });
+    }
+    
     const result = await chrome.runtime.sendMessage({ type: "linkedin-post-current", problemSlug });
     setPosting(false);
+    
     if (result?.status === "ok") {
-      setMessage({ kind: "success", text: `Posted "${result.problem}" to LinkedIn.` });
+      const screenshotInfo = result.screenshotCaptured 
+        ? " Screenshot attached."
+        : " (Screenshot not captured - check permissions)";
+      setMessage({ kind: "success", text: `Posted "${result.problem}" to LinkedIn.${screenshotInfo}` });
     } else if (result?.status === "error") {
       setMessage({ kind: "danger", text: result.error });
     } else {
