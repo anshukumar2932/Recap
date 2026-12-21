@@ -11,7 +11,7 @@
       "title": "Recap – Auto-Sync LeetCode Solutions to GitHub | LeetCode Streak Tracker & Codeforces Reminder",
       "metaDescription": "Recap is a free, open-source Chrome extension that automatically pushes accepted LeetCode solutions to GitHub, tracks LeetCode & Codeforces streaks, sends smart daily reminders, and builds your coding portfolio.",
       "h1": "LeetCode Chrome Extension for GitHub Sync, Reminders & LinkedIn Auto-Posting",
-      "canonical": "https://anshukumar2932.github.io/Recap/",
+      "canonical": "https://recap-streak.vercel.app/",
       "secondaryKeywords": [
         "LeetCode productivity extension",
         "Best LeetCode extension",
@@ -43,7 +43,7 @@
       "title": "LeetCode Daily Reminder – Never Miss the Daily Challenge | Recap",
       "metaDescription": "Smart LeetCode daily reminders delivered to Chrome at your chosen time. Set retry intervals, customize notification settings, and never skip a day of coding practice.",
       "h1": "Never Miss the LeetCode Daily Challenge",
-      "canonical": "https://anshukumar2932.github.io/Recap/leetcode-reminder/",
+      "canonical": "https://recap-streak.vercel.app/leetcode-reminder/",
       "secondaryKeywords": [
         "LeetCode notification",
         "Daily coding reminder",
@@ -76,7 +76,7 @@
       "title": "LeetCode Streak Tracker – Track Your Daily Coding Consistency | Recap",
       "metaDescription": "See your LeetCode streak in the Chrome toolbar. Track daily coding activity, maintain consistency, and visualize your problem-solving progress with Recap's streak counter.",
       "h1": "Track Your LeetCode Streak & Stay Consistent",
-      "canonical": "https://anshukumar2932.github.io/Recap/leetcode-streak-tracker/",
+      "canonical": "https://recap-streak.vercel.app/leetcode-streak-tracker/",
       "secondaryKeywords": [
         "Coding streak tracker",
         "Track daily coding activity",
@@ -108,7 +108,7 @@
       "title": "LeetCode to GitHub Sync – Automatically Push Solutions | Recap v1.1.0",
       "metaDescription": "Automatically sync accepted LeetCode solutions to GitHub with one-time setup. Recap commits your code, generates README, and builds your coding portfolio without manual effort.",
       "h1": "Automatically Sync LeetCode Solutions to GitHub",
-      "canonical": "https://anshukumar2932.github.io/Recap/leetcode-github/",
+      "canonical": "https://recap-streak.vercel.app/leetcode-github/",
       "secondaryKeywords": [
         "LeetCode GitHub integration",
         "Automate LeetCode commits",
@@ -141,7 +141,7 @@
       "title": "LeetCode to LinkedIn Automation – Auto-Post Solutions | Recap",
       "metaDescription": "Automatically share accepted LeetCode solutions on LinkedIn with Recap. Auto-post, build your developer portfolio, and showcase problem-solving skills to recruiters.",
       "h1": "Auto-Post LeetCode Solutions to LinkedIn",
-      "canonical": "https://anshukumar2932.github.io/Recap/leetcode-linkedin/",
+      "canonical": "https://recap-streak.vercel.app/leetcode-linkedin/",
       "secondaryKeywords": [
         "Share LeetCode solutions on LinkedIn",
         "LinkedIn coding automation",
@@ -176,7 +176,7 @@
       "title": "Best Chrome Extensions for LeetCode 2026 – Reminders, Sync & GitHub | Recap",
       "metaDescription": "Discover the best Chrome extensions for LeetCode productivity: daily reminders, GitHub sync, LinkedIn sharing, streak tracking, and coding automation tools. Compare Recap vs. alternatives.",
       "h1": "Best Chrome Extensions for LeetCode Productivity",
-      "canonical": "https://anshukumar2932.github.io/Recap/blog/best-chrome-extensions-for-leetcode/",
+      "canonical": "https://recap-streak.vercel.app/blog/best-chrome-extensions-for-leetcode/",
       "secondaryKeywords": [
         "LeetCode productivity plugins",
         "Useful LeetCode Chrome tools",
@@ -209,7 +209,7 @@
       "title": "Never Miss the LeetCode Daily Challenge – Consistency Tips | Recap",
       "metaDescription": "Build a daily LeetCode habit with smart reminders, streak tracking, and productivity tools. Tips to stay consistent and never skip a day of coding practice.",
       "h1": "Never Miss Another LeetCode Daily Challenge",
-      "canonical": "https://anshukumar2932.github.io/Recap/blog/never-miss-leetcode-daily-challenge/",
+      "canonical": "https://recap-streak.vercel.app/blog/never-miss-leetcode-daily-challenge/",
       "secondaryKeywords": [
         "LeetCode daily practice routine",
         "Build LeetCode consistency",
@@ -241,7 +241,7 @@
       "title": "How to Build a Daily Coding Habit – Tips & Tools | Recap",
       "metaDescription": "Build a sustainable daily coding habit with structured routines, habit-tracking tools, and productivity strategies. Learn from developers who code every single day.",
       "h1": "Build a Daily Coding Habit That Sticks",
-      "canonical": "https://anshukumar2932.github.io/Recap/blog/build-a-daily-coding-habit/",
+      "canonical": "https://recap-streak.vercel.app/blog/build-a-daily-coding-habit/",
       "secondaryKeywords": [
         "Daily programming habit",
         "Coding consistency tips",
@@ -273,7 +273,7 @@
       "title": "How to Organize LeetCode Solutions on GitHub – Portfolio Guide | Recap",
       "metaDescription": "Best practices for organizing LeetCode solutions on GitHub. Create a portfolio repository, structure folders, write documentation, and attract recruiters.",
       "h1": "Organize Your LeetCode Solutions on GitHub",
-      "canonical": "https://anshukumar2932.github.io/Recap/blog/organize-leetcode-solutions-github/",
+      "canonical": "https://recap-streak.vercel.app/blog/organize-leetcode-solutions-github/",
       "secondaryKeywords": [
         "GitHub LeetCode portfolio",
         "LeetCode repository structure",
@@ -306,7 +306,7 @@
       "title": "How to Share LeetCode Solutions on LinkedIn – Build Your Brand | Recap",
       "metaDescription": "Share your LeetCode achievements on LinkedIn to build your developer brand. Post ideas, caption templates, screenshot tips, and automation strategies for recruiters to notice.",
       "h1": "Share Your LeetCode Solutions on LinkedIn",
-      "canonical": "https://anshukumar2932.github.io/Recap/blog/share-leetcode-solutions-linkedin/",
+      "canonical": "https://recap-streak.vercel.app/blog/share-leetcode-solutions-linkedin/",
       "secondaryKeywords": [
         "LinkedIn coding posts",
         "Share programming achievements",
@@ -338,7 +338,7 @@
       "title": "How to Connect LeetCode to GitHub – Step-by-Step Guide | Recap",
       "metaDescription": "Complete guide to syncing LeetCode solutions to GitHub automatically. Set up Recap, configure your repository, enable auto-commits, and backup your code.",
       "h1": "Connect LeetCode to GitHub: Complete Setup Guide",
-      "canonical": "https://anshukumar2932.github.io/Recap/blog/leetcode-to-github-guide/",
+      "canonical": "https://recap-streak.vercel.app/blog/leetcode-to-github-guide/",
       "secondaryKeywords": [
         "LeetCode GitHub setup",
         "Automate LeetCode commits",
@@ -373,7 +373,7 @@
       "title": "LeetCode LinkedIn Post Templates – 15 Caption Examples | Recap",
       "metaDescription": "15+ ready-to-use LinkedIn post templates for sharing LeetCode achievements. Customize captions, increase engagement, and build your developer brand.",
       "h1": "LeetCode LinkedIn Post Templates & Caption Ideas",
-      "canonical": "https://anshukumar2932.github.io/Recap/blog/leetcode-linkedin-post-templates/",
+      "canonical": "https://recap-streak.vercel.app/blog/leetcode-linkedin-post-templates/",
       "secondaryKeywords": [
         "LinkedIn post templates developers",
         "Coding achievement captions",
@@ -407,7 +407,7 @@
       "title": "How to Share Coding Screenshots on LinkedIn – Best Practices | Recap",
       "metaDescription": "Share your LeetCode and coding work visually on LinkedIn. Best practices for screenshots, design tips, and engagement strategies for developer audiences.",
       "h1": "Share Coding Screenshots on LinkedIn Effectively",
-      "canonical": "https://anshukumar2932.github.io/Recap/blog/share-coding-screenshots-linkedin/",
+      "canonical": "https://recap-streak.vercel.app/blog/share-coding-screenshots-linkedin/",
       "secondaryKeywords": [
         "Coding screenshot LinkedIn post",
         "Share code visually",
@@ -441,7 +441,7 @@
       "title": "How to Automate Accepted LeetCode Solutions – Full Workflow | Recap",
       "metaDescription": "Automate saving, backing up, and sharing accepted LeetCode solutions across GitHub and LinkedIn. Never lose code again with Recap's one-time setup.",
       "h1": "Automate Your Accepted LeetCode Solutions",
-      "canonical": "https://anshukumar2932.github.io/Recap/blog/automate-accepted-leetcode-solutions/",
+      "canonical": "https://recap-streak.vercel.app/blog/automate-accepted-leetcode-solutions/",
       "secondaryKeywords": [
         "LeetCode solution automation",
         "Automate GitHub commits",
@@ -474,7 +474,7 @@
       "title": "How to Track Coding Progress – Dashboard & Analytics | Recap",
       "metaDescription": "Track your coding progress with Recap. Monitor daily activity, problem-solving streaks, achievement milestones, and long-term growth as a developer.",
       "h1": "Track Your Coding Progress Effectively",
-      "canonical": "https://anshukumar2932.github.io/Recap/blog/track-coding-progress/",
+      "canonical": "https://recap-streak.vercel.app/blog/track-coding-progress/",
       "secondaryKeywords": [
         "Programming progress tracker",
         "Developer activity tracking",
@@ -507,7 +507,7 @@
       "title": "LeetCode Interview Preparation Routine – 30-Day Plan | Recap",
       "metaDescription": "Structured 30-day LeetCode interview preparation routine. Daily problem schedule, difficulty progression, pattern recognition, and interview readiness tips.",
       "h1": "Build Your LeetCode Interview Preparation Routine",
-      "canonical": "https://anshukumar2932.github.io/Recap/blog/leetcode-interview-preparation-routine/",
+      "canonical": "https://recap-streak.vercel.app/blog/leetcode-interview-preparation-routine/",
       "secondaryKeywords": [
         "Coding interview practice schedule",
         "DSA interview preparation",
@@ -542,7 +542,7 @@
       "title": "Optimize Your Developer Coding Workflow – Tools & Tips | Recap",
       "metaDescription": "Build an efficient developer coding workflow with LeetCode practice, GitHub organization, LinkedIn sharing, and productivity automation. Recap integrates it all.",
       "h1": "Optimize Your Developer Coding Workflow",
-      "canonical": "https://anshukumar2932.github.io/Recap/blog/developer-coding-workflow/",
+      "canonical": "https://recap-streak.vercel.app/blog/developer-coding-workflow/",
       "secondaryKeywords": [
         "Developer productivity workflow",
         "Programming workflow automation",
@@ -575,7 +575,7 @@
       "title": "LeetCode for Beginners – Daily Practice Guide & Roadmap | Recap",
       "metaDescription": "Start LeetCode as a beginner with daily practice tips, problem progression, and tools to stay consistent. 30-day roadmap from zero to 50+ problems solved.",
       "h1": "LeetCode Daily Practice Guide for Beginners",
-      "canonical": "https://anshukumar2932.github.io/Recap/blog/leetcode-for-beginners-daily-practice/",
+      "canonical": "https://recap-streak.vercel.app/blog/leetcode-for-beginners-daily-practice/",
       "secondaryKeywords": [
         "How to start LeetCode",
         "LeetCode beginner roadmap",
@@ -608,7 +608,7 @@
       "title": "Competitive Programming Practice Tracker – Codeforces & Contests | Recap",
       "metaDescription": "Track competitive programming progress on Codeforces and coding contests. Manage practice routines, monitor contest ratings, and stay consistent with Recap's tracking tools.",
       "h1": "Track Your Competitive Programming Practice",
-      "canonical": "https://anshukumar2932.github.io/Recap/blog/competitive-programming-practice-tracker/",
+      "canonical": "https://recap-streak.vercel.app/blog/competitive-programming-practice-tracker/",
       "secondaryKeywords": [
         "Competitive coding tracker",
         "Codeforces streak tracker",
@@ -642,7 +642,7 @@
       "title": "About Recap – LeetCode Chrome Extension for Developers | FAQs",
       "metaDescription": "Recap is a free, open-source Chrome extension for LeetCode reminders, GitHub sync, and LinkedIn automation. Learn about features, security, and how Recap helps developers.",
       "h1": "About Recap – LeetCode Productivity for Every Developer",
-      "canonical": "https://anshukumar2932.github.io/Recap/about/",
+      "canonical": "https://recap-streak.vercel.app/about/",
       "secondaryKeywords": [
         "Recap extension features",
         "Recap Chrome tool",
