@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Check, Copy, ExternalLink, GitCommitHorizontal, KeyRound, Link2, LogOut } from "lucide-react";
 
 import { Button, Chip, Switch } from "./ui.jsx";
+import { GITHUB_SCOPE_PRIVATE, GITHUB_SCOPE_PUBLIC } from "./github/config.js";
 import {
   isClientIdConfigured,
   isWebFlowConfigured,
@@ -14,11 +15,14 @@ import { createRepo, getRepo, getUser } from "./github/api.js";
 import { mergeStatsWithRepo } from "./github/stats.js";
 import { countStats, getGitHubState } from "./github/store.js";
 
-function friendlyError(error, name) {
+function friendlyError(error, name, scope) {
+  const publicOnly = scope === GITHUB_SCOPE_PUBLIC;
   const byStatus = {
     401: "GitHub rejected the login. Disconnect and sign in again.",
     403: "GitHub says you don't have access to that repository.",
-    404: `Couldn't find ${name}. Check the name (owner/repo).`,
+    404: `Couldn't find ${name}. Check the name (owner/repo).${
+      publicOnly ? " This login can only see public repositories; for a private one, reconnect with private access." : ""
+    }`,
     422: `Couldn't create ${name}; it may already exist. Try "Link existing" instead.`,
   };
   return byStatus[error.status] || error.message;
@@ -31,6 +35,7 @@ export default function GitHubSection({ notify }) {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [repoInput, setRepoInput] = useState("leetcode-solutions");
+  const [access, setAccess] = useState("public"); // "public" = public_repo, "private" = repo
   const abortRef = useRef(null);
 
   const reload = () => getGitHubState().then(setState);
@@ -72,11 +77,14 @@ export default function GitHubSection({ notify }) {
       desktop: { title: "GitHub code copied", message: `Paste ${code} into the box on GitHub.` },
     });
 
-  const saveLogin = async (token) => {
+  const scopeFor = (kind) => (kind === "private" ? GITHUB_SCOPE_PRIVATE : GITHUB_SCOPE_PUBLIC);
+
+  const saveLogin = async (token, scope) => {
     const user = await getUser(token);
     const { githubLastSync } = await getGitHubState();
     await chrome.storage.local.set({
       githubToken: token,
+      githubScope: scope,
       githubUser: user.login,
       // a fresh login clears an earlier "login rejected" error
       ...(githubLastSync?.authError ? { githubLastSync: null } : {}),
@@ -85,11 +93,12 @@ export default function GitHubSection({ notify }) {
   };
 
   // One click: GitHub's authorize page opens, you press Authorize, and it closes by itself.
-  const signIn = async () => {
+  const signIn = async (kind = access) => {
     setError("");
     setBusy("signin");
     try {
-      await saveLogin(await signInWithBrowser());
+      const scope = scopeFor(kind);
+      await saveLogin(await signInWithBrowser({ scope }), scope);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -99,17 +108,18 @@ export default function GitHubSection({ notify }) {
   };
 
   // Fallback: type a short code on github.com/login/device (the code is copied for you).
-  const connectWithCode = async () => {
+  const connectWithCode = async (kind = access) => {
     setError("");
     setBusy("code");
     const controller = new AbortController();
     abortRef.current = controller;
     try {
-      const flow = await startDeviceFlow();
+      const scope = scopeFor(kind);
+      const flow = await startDeviceFlow({ scope });
       setDevice(flow);
       await copyCode(flow.user_code);
       chrome.tabs.create({ url: flow.verification_uri });
-      await saveLogin(await pollForToken(flow, { signal: controller.signal }));
+      await saveLogin(await pollForToken(flow, { signal: controller.signal }), scope);
     } catch (e) {
       if (e.message !== "cancelled") setError(e.message);
     } finally {
@@ -128,7 +138,10 @@ export default function GitHubSection({ notify }) {
     try {
       let repo;
       if (create) {
-        repo = await createRepo(token, raw.replace(/^.*\//, ""), "LeetCode solutions synced by Recap");
+        repo = await createRepo(token, raw.replace(/^.*\//, ""), "LeetCode solutions synced by Recap", {
+          // Logins from before the scope was recorded have the full "repo" scope, so keep private.
+          isPrivate: state.githubScope !== GITHUB_SCOPE_PUBLIC,
+        });
       } else {
         repo = await getRepo(token, raw.includes("/") ? raw : `${user}/${raw}`);
         if (repo.permissions && !repo.permissions.push) {
@@ -139,7 +152,7 @@ export default function GitHubSection({ notify }) {
       await mergeStatsWithRepo(token, repo.full_name, { write: false }).catch(() => {});
       notify("success", `Linked ${repo.full_name}`);
     } catch (e) {
-      setError(friendlyError(e, raw));
+      setError(friendlyError(e, raw, state.githubScope));
     } finally {
       setBusy("");
       reload();
@@ -147,18 +160,21 @@ export default function GitHubSection({ notify }) {
   };
 
   const disconnect = async () => {
-    await chrome.storage.local.remove(["githubToken", "githubUser", "githubRepo"]);
+    await chrome.storage.local.remove(["githubToken", "githubUser", "githubRepo", "githubScope"]);
     setError("");
     notify("success", "GitHub disconnected");
     reload();
   };
 
   // Keeps the repository and statistics; only the login is replaced.
-  const reconnect = async () => {
-    await chrome.storage.local.remove(["githubToken", "githubUser"]);
+  // `kind` ("public" | "private") picks the new access level; by default the old one is kept.
+  const reconnect = async (kind) => {
+    const keep = state.githubScope === GITHUB_SCOPE_PUBLIC ? "public" : "private";
+    const next = typeof kind === "string" ? kind : keep;
+    await chrome.storage.local.remove(["githubToken", "githubUser", "githubScope"]);
     await reload();
-    if (isWebFlowConfigured()) await signIn();
-    else await connectWithCode();
+    if (isWebFlowConfigured()) await signIn(next);
+    else await connectWithCode(next);
   };
 
   const setAutoSync = async (checked) => {
@@ -253,12 +269,44 @@ export default function GitHubSection({ notify }) {
         <div className="db-note error" style={{ margin: 0 }} role="alert">
           GitHub rejected the saved login (it was revoked or it expired), so commits are paused.
           <div style={{ marginTop: 6 }}>
-            <Button variant="primary" icon={Link2} busy={!!busy} onClick={reconnect}>Sign in again</Button>
+            <Button variant="primary" icon={Link2} busy={!!busy} onClick={() => reconnect()}>Sign in again</Button>
           </div>
         </div>
       )}
 
       {error && <div className="db-note error" style={{ margin: 0 }} role="alert">{error}</div>}
+
+      {!connected && (
+        <div style={{ display: "grid", gap: 4 }}>
+          <label className="rc-muted" htmlFor="githubAccess" style={{ fontSize: 12 }}>Repository access</label>
+          <select
+            id="githubAccess"
+            className="rc-input"
+            value={access}
+            disabled={!!busy}
+            onChange={(e) => setAccess(e.target.value)}
+          >
+            <option value="public">Public repositories only (recommended)</option>
+            <option value="private">Public and private repositories</option>
+          </select>
+          {access === "private" && (
+            <div className="rc-muted" style={{ fontSize: 11 }}>
+              GitHub only offers all-or-nothing access to private repos: this login could read and write every
+              private repository on your account. Choose it only if your solutions repo is private.
+            </div>
+          )}
+        </div>
+      )}
+
+      {connected && state.githubScope !== GITHUB_SCOPE_PUBLIC && (
+        <div className="db-note warn" style={{ margin: 0 }}>
+          This login can access all of your private repositories. If your solutions repo is public, switch to
+          public-only access, then revoke the old login at github.com/settings/applications.
+          <div style={{ marginTop: 6 }}>
+            <Button disabled={!!busy} onClick={() => reconnect("public")}>Switch to public-only</Button>
+          </div>
+        </div>
+      )}
 
       {connected && !state.githubRepo && (
         <div style={{ display: "grid", gap: 6 }}>
@@ -271,7 +319,7 @@ export default function GitHubSection({ notify }) {
           />
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             <Button variant="primary" busy={busy === "repo"} disabled={!!busy} onClick={() => chooseRepo(true)}>
-              Create private repo
+              {state.githubScope === GITHUB_SCOPE_PUBLIC ? "Create public repo" : "Create private repo"}
             </Button>
             <Button disabled={!!busy} onClick={() => chooseRepo(false)}>Link existing</Button>
           </div>
@@ -282,10 +330,10 @@ export default function GitHubSection({ notify }) {
         {!connected &&
           (isWebFlowConfigured() ? (
             <>
-              <Button variant="primary" icon={Link2} busy={busy === "signin"} disabled={!!busy} onClick={signIn}>
+              <Button variant="primary" icon={Link2} busy={busy === "signin"} disabled={!!busy} onClick={() => signIn()}>
                 Sign in with GitHub
               </Button>
-              <Button variant="ghost" icon={KeyRound} disabled={!!busy} onClick={connectWithCode}>Use a code</Button>
+              <Button variant="ghost" icon={KeyRound} disabled={!!busy} onClick={() => connectWithCode()}>Use a code</Button>
             </>
           ) : (
             <Button
@@ -293,7 +341,7 @@ export default function GitHubSection({ notify }) {
               icon={KeyRound}
               busy={busy === "code"}
               disabled={!!busy || !isClientIdConfigured()}
-              onClick={connectWithCode}
+              onClick={() => connectWithCode()}
             >
               Connect with a code
             </Button>
