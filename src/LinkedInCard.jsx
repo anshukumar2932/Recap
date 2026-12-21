@@ -14,16 +14,45 @@ export function timeAgo(ms) {
   return hours < 48 ? `${hours}h ago` : `${Math.round(hours / 24)}d ago`;
 }
 
+async function fetchSubmissionStatus(submissionId) {
+  try {
+    const response = await fetch(
+      `https://leetcode.com/submissions/detail/${submissionId}/check/`,
+      { credentials: "include" }
+    );
+    const data = await response.json();
+    // 10 = Accepted, check submission status code
+    return data.status_code === 10;
+  } catch (e) {
+    return false;
+  }
+}
+
 export default function LinkedInCard({ state, reload }) {
   const [open, setOpen] = useState(false);
+  const [submissionId, setSubmissionId] = useState(null);
+  const [submissionStatus, setSubmissionStatus] = useState(null);
   const [problemSlug, setProblemSlug] = useState(null);
   const [posting, setPosting] = useState(false);
   const [message, setMessage] = useState(null); // { kind: "success" | "warn" | "danger", text }
 
   useEffect(() => {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      const match = (tabs[0]?.url || "").match(PROBLEM_URL);
-      if (match) setProblemSlug(match[1]);
+      const tab = tabs[0];
+      if (!tab) return;
+      
+      const problemMatch = (tab.url || "").match(PROBLEM_URL);
+      if (problemMatch) {
+        setProblemSlug(problemMatch[1]);
+      }
+      
+      // Check if this is a submission details page (Accepted)
+      const submissionMatch = (tab.url || "").match(/\/submissions\/(\d+)/);
+      if (submissionMatch) {
+        setSubmissionId(submissionMatch[1]);
+        // Fetch submission status from LeetCode
+        fetchSubmissionStatus(submissionMatch[1]).then(setSubmissionStatus);
+      }
     });
   }, []);
 
@@ -36,7 +65,12 @@ export default function LinkedInCard({ state, reload }) {
       setMessage({ kind: "success", text: "Capturing screenshot..." });
     }
     
-    const result = await chrome.runtime.sendMessage({ type: "linkedin-post-current", problemSlug });
+    // Use submissionId if on a submission page, otherwise use problemSlug
+    const params = submissionId 
+      ? { type: "linkedin-post-current", submissionId }
+      : { type: "linkedin-post-current", problemSlug };
+    
+    const result = await chrome.runtime.sendMessage(params);
     setPosting(false);
     
     if (result?.status === "ok") {
@@ -108,9 +142,9 @@ export default function LinkedInCard({ state, reload }) {
             )}
           </div>
           <div style={{ display: "flex", gap: 6 }}>
-            {problemSlug && !expired && (
+            {submissionId && submissionStatus && !expired && (
               <Button icon={RefreshCw} busy={posting} onClick={postNow}>
-                {posting ? "Posting…" : "Post this problem"}
+                {posting ? "Posting…" : "Post this submission"}
               </Button>
             )}
           </div>

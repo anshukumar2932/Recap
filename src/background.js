@@ -352,11 +352,20 @@ async function postToLinkedIn(submissionId, settings) {
   return result;
 }
 
-async function postCurrentProblem(problemSlug, settings) {
+async function postCurrentProblem(problemSlug, settings, submissionId) {
   if (!settings) settings = await getSettings();
-  const result = await publishProblemBySlug(problemSlug);
-  await notifyLinkedIn(result, settings);
-  return result;
+  if (submissionId) {
+    // Post from accepted submission (uses existing submission flow)
+    const result = await publishAccepted(submissionId);
+    await notifyLinkedIn(result, settings);
+    return result;
+  } else if (problemSlug) {
+    // Post from problem slug (manual post)
+    const result = await publishProblemBySlug(problemSlug);
+    await notifyLinkedIn(result, settings);
+    return result;
+  }
+  return { status: "error", error: "No submission or problem specified" };
 }
 
 chrome.webNavigation.onHistoryStateUpdated.addListener(
@@ -378,14 +387,20 @@ chrome.webRequest.onBeforeRequest.addListener(
   { urls: ["https://leetcode.com/submissions/detail/*/check/*"] }
 );
 
-// Message from the popup: "Sync this submission"
+// Message from the popup: "Sync this submission" or "Post this submission"
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "github-sync-submission") {
     handleSubmission(message.submissionId, true).then(sendResponse);
     return true; // keep the channel open for the async response
   }
   if (message?.type === "linkedin-post-current") {
-    postCurrentProblem(message.problemSlug).then(sendResponse);
+    if (message.submissionId) {
+      // Post specific accepted submission
+      postCurrentProblem(null, null, message.submissionId).then(sendResponse);
+    } else if (message.problemSlug) {
+      // Post by problem slug
+      postCurrentProblem(message.problemSlug).then(sendResponse);
+    }
     return true; // keep the channel open for the async response
   }
 });
