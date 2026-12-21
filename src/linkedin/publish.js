@@ -296,6 +296,7 @@ export async function publishProblemBySlug(problemSlug, overrides = {}) {
 
     // Capture screenshot if enabled
     let image = state.linkedinAttachScreenshot ? await deps.screenshot() : "";
+    const screenshotCaptured = !!image;
     if (image && state.linkedinStampScreenshot) {
       try {
         image = await deps.stamp(image);
@@ -338,7 +339,10 @@ export async function publishProblemBySlug(problemSlug, overrides = {}) {
       attempts: 0,
     };
 
-    return attempt(job, state, deps);
+    return attempt(job, state, deps).then(result => ({
+      ...result,
+      screenshotCaptured
+    }));
   } catch (error) {
     return {
       status: "error",
