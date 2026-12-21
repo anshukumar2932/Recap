@@ -61,7 +61,7 @@ test("signInWithBrowser: authorize URL, state check, token from the worker", asy
   chromeFake((p) => {
     assert.equal(p.get("client_id"), "Ov23lilbF6EJEX45q9Dp");
     assert.equal(p.get("redirect_uri"), REDIRECT);
-    assert.equal(p.get("scope"), "repo");
+    assert.equal(p.get("scope"), "public_repo"); // least privilege by default
     return `${REDIRECT}?code=thecode&state=${p.get("state")}`;
   });
   let call;
@@ -85,4 +85,47 @@ test("signInWithBrowser: rejects a wrong state, GitHub errors and worker failure
   chromeFake((p) => `${REDIRECT}?code=x&state=${p.get("state")}`);
   globalThis.fetch = async () => new Response(JSON.stringify({ error: "forbidden_origin" }), { status: 403 });
   await assert.rejects(signInWithBrowser({ workerUrl: "https://w/" }), /forbidden_origin/);
+});
+
+// ---------- scope selection (least privilege) ----------
+
+test("signInWithBrowser: requests the private-repo scope only when asked", async () => {
+  let asked;
+  chromeFake((p) => {
+    asked = p.get("scope");
+    return `${REDIRECT}?code=c&state=${p.get("state")}`;
+  });
+  globalThis.fetch = async () => new Response(JSON.stringify({ access_token: "gho_xyz" }));
+
+  await signInWithBrowser({ workerUrl: "https://w/", scope: "repo" });
+  assert.equal(asked, "repo");
+  await signInWithBrowser({ workerUrl: "https://w/" });
+  assert.equal(asked, "public_repo");
+});
+
+test("startDeviceFlow: default scope is public_repo, private access is opt-in", async () => {
+  const { startDeviceFlow } = await import("../src/github/auth.js");
+  const scopes = [];
+  globalThis.fetch = async (url, options) => {
+    scopes.push(new URLSearchParams(options.body).get("scope"));
+    return new Response(JSON.stringify({ device_code: "d", user_code: "U", verification_uri: "https://github.com/login/device", expires_in: 900, interval: 5 }));
+  };
+
+  await startDeviceFlow();
+  await startDeviceFlow({ scope: "repo" });
+  assert.deepEqual(scopes, ["public_repo", "repo"]);
+});
+
+test("createRepo: private by default, public when the login cannot see private repos", async () => {
+  const { createRepo } = await import("../src/github/api.js");
+  const bodies = [];
+  globalThis.fetch = async (url, options) => {
+    bodies.push(JSON.parse(options.body));
+    return new Response(JSON.stringify({ full_name: "me/x" }), { status: 201 });
+  };
+
+  await createRepo("t", "x", "d");
+  await createRepo("t", "x", "d", { isPrivate: false });
+  assert.equal(bodies[0].private, true);
+  assert.equal(bodies[1].private, false);
 });

@@ -40,10 +40,11 @@ export const getUser = (token) => request(token, "/user");
 
 export const getRepo = (token, fullName) => request(token, `/repos/${fullName}`);
 
-export const createRepo = (token, name, description) =>
+// A token with only "public_repo" cannot create or write private repositories.
+export const createRepo = (token, name, description, { isPrivate = true } = {}) =>
   request(token, "/user/repos", {
     method: "POST",
-    body: { name, private: true, auto_init: true, description },
+    body: { name, private: isPrivate, auto_init: true, description },
   });
 
 /** Returns { sha, text } or null if the file doesn't exist. */

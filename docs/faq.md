@@ -29,7 +29,7 @@ Recap shows a clear error message. Click "Sign in again" to re-authorize. Your e
 
 ### Why does Recap need 'repo' permission?
 
-GitHub's permission system requires the `repo` scope to write to private repositories. Recap requests this permission but only writes to the repository you explicitly select. It never accesses any other repositories.
+By default Recap asks GitHub only for the `public_repo` scope, which cannot touch private repositories. If your solutions repository is private, you can choose "Public and private repositories" when signing in. GitHub then grants its `repo` scope, which covers every private repository on the account (GitHub has no per-repository option for OAuth apps). Recap only reads and writes the repository you explicitly select. You can revoke access at any time at github.com/settings/applications.
 
 ### How does Recap sync solutions so fast?
 

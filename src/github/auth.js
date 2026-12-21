@@ -12,14 +12,14 @@ export const redirectUri = () => chrome.identity.getRedirectURL();
  * Authorize, and the window closes by itself. The code it returns is exchanged for a token
  * by your worker, which is the only place that knows the client secret.
  */
-export async function signInWithBrowser({ workerUrl = GITHUB_AUTH_WORKER_URL } = {}) {
+export async function signInWithBrowser({ workerUrl = GITHUB_AUTH_WORKER_URL, scope = GITHUB_SCOPE } = {}) {
   const state = crypto.randomUUID();
   const authUrl =
     "https://github.com/login/oauth/authorize?" +
     new URLSearchParams({
       client_id: GITHUB_CLIENT_ID,
       redirect_uri: redirectUri(),
-      scope: GITHUB_SCOPE,
+      scope,
       state,
     });
 
@@ -59,10 +59,10 @@ async function post(url, params) {
  * Step 1 of GitHub's device flow (needs only the public client ID, no secret).
  * Returns { device_code, user_code, verification_uri, expires_in, interval }.
  */
-export async function startDeviceFlow() {
+export async function startDeviceFlow({ scope = GITHUB_SCOPE } = {}) {
   const data = await post("https://github.com/login/device/code", {
     client_id: GITHUB_CLIENT_ID,
-    scope: GITHUB_SCOPE,
+    scope,
   });
   if (data.error) throw new Error(data.error_description || data.error);
   return data;
