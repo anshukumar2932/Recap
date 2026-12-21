@@ -1,3 +1,225 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/best-chrome-extension-coding-practice.html",
+      "destination": "/blog/best-chrome-extension-coding-practice",
+      "permanent": true
+    },
+    {
+      "source": "/best-chrome-extension-coding-practice",
+      "destination": "/blog/best-chrome-extension-coding-practice",
+      "permanent": true
+    },
+    {
+      "source": "/best-time-to-solve-coding-problems.html",
+      "destination": "/blog/best-time-to-solve-coding-problems",
+      "permanent": true
+    },
+    {
+      "source": "/best-time-to-solve-coding-problems",
+      "destination": "/blog/best-time-to-solve-coding-problems",
+      "permanent": true
+    },
+    {
+      "source": "/codeforces-streak-tracker.html",
+      "destination": "/blog/codeforces-streak-tracker",
+      "permanent": true
+    },
+    {
+      "source": "/codeforces-streak-tracker",
+      "destination": "/blog/codeforces-streak-tracker",
+      "permanent": true
+    },
+    {
+      "source": "/coding-motivation-habit-building.html",
+      "destination": "/blog/coding-motivation-habit-building",
+      "permanent": true
+    },
+    {
+      "source": "/coding-motivation-habit-building",
+      "destination": "/blog/coding-motivation-habit-building",
+      "permanent": true
+    },
+    {
+      "source": "/coding-streak-tracker.html",
+      "destination": "/blog/coding-streak-tracker",
+      "permanent": true
+    },
+    {
+      "source": "/coding-streak-tracker",
+      "destination": "/blog/coding-streak-tracker",
+      "permanent": true
+    },
+    {
+      "source": "/daily-coding-challenge-extension.html",
+      "destination": "/blog/daily-coding-challenge-extension",
+      "permanent": true
+    },
+    {
+      "source": "/daily-coding-challenge-extension",
+      "destination": "/blog/daily-coding-challenge-extension",
+      "permanent": true
+    },
+    {
+      "source": "/daily-coding-reminder.html",
+      "destination": "/blog/daily-coding-reminder",
+      "permanent": true
+    },
+    {
+      "source": "/daily-coding-reminder",
+      "destination": "/blog/daily-coding-reminder",
+      "permanent": true
+    },
+    {
+      "source": "/daily-dsa-practice.html",
+      "destination": "/blog/daily-dsa-practice",
+      "permanent": true
+    },
+    {
+      "source": "/daily-dsa-practice",
+      "destination": "/blog/daily-dsa-practice",
+      "permanent": true
+    },
+    {
+      "source": "/data-structures-algorithms-learning-guide.html",
+      "destination": "/blog/data-structures-algorithms-learning-guide",
+      "permanent": true
+    },
+    {
+      "source": "/data-structures-algorithms-learning-guide",
+      "destination": "/blog/data-structures-algorithms-learning-guide",
+      "permanent": true
+    },
+    {
+      "source": "/github-integration-leetcode.html",
+      "destination": "/blog/github-integration-leetcode",
+      "permanent": true
+    },
+    {
+      "source": "/github-integration-leetcode",
+      "destination": "/blog/github-integration-leetcode",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-maintain-leetcode-streak.html",
+      "destination": "/blog/how-to-maintain-leetcode-streak",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-maintain-leetcode-streak",
+      "destination": "/blog/how-to-maintain-leetcode-streak",
+      "permanent": true
+    },
+    {
+      "source": "/interview-preparation-dsa-coding.html",
+      "destination": "/blog/interview-preparation-dsa-coding",
+      "permanent": true
+    },
+    {
+      "source": "/interview-preparation-dsa-coding",
+      "destination": "/blog/interview-preparation-dsa-coding",
+      "permanent": true
+    },
+    {
+      "source": "/leetcode-chrome-extension.html",
+      "destination": "/blog/leetcode-chrome-extension",
+      "permanent": true
+    },
+    {
+      "source": "/leetcode-chrome-extension",
+      "destination": "/blog/leetcode-chrome-extension",
+      "permanent": true
+    },
+    {
+      "source": "/leetcode-daily-challenge-reminder.html",
+      "destination": "/blog/leetcode-daily-challenge-reminder",
+      "permanent": true
+    },
+    {
+      "source": "/leetcode-daily-challenge-reminder",
+      "destination": "/blog/leetcode-daily-challenge-reminder",
+      "permanent": true
+    },
+    {
+      "source": "/leetcode-daily-challenge-tracker.html",
+      "destination": "/blog/leetcode-daily-challenge-tracker",
+      "permanent": true
+    },
+    {
+      "source": "/leetcode-daily-challenge-tracker",
+      "destination": "/blog/leetcode-daily-challenge-tracker",
+      "permanent": true
+    },
+    {
+      "source": "/leetcode-notification-extension.html",
+      "destination": "/blog/leetcode-notification-extension",
+      "permanent": true
+    },
+    {
+      "source": "/leetcode-notification-extension",
+      "destination": "/blog/leetcode-notification-extension",
+      "permanent": true
+    },
+    {
+      "source": "/leetcode-problem-difficulty-guide.html",
+      "destination": "/blog/leetcode-problem-difficulty-guide",
+      "permanent": true
+    },
+    {
+      "source": "/leetcode-problem-difficulty-guide",
+      "destination": "/blog/leetcode-problem-difficulty-guide",
+      "permanent": true
+    },
+    {
+      "source": "/leetcode-problem-tips-solving-daily-challenge.html",
+      "destination": "/blog/leetcode-problem-tips-solving-daily-challenge",
+      "permanent": true
+    },
+    {
+      "source": "/leetcode-problem-tips-solving-daily-challenge",
+      "destination": "/blog/leetcode-problem-tips-solving-daily-challenge",
+      "permanent": true
+    },
+    {
+      "source": "/leetcode-streak-tracker.html",
+      "destination": "/blog/leetcode-streak-tracker",
+      "permanent": true
+    },
+    {
+      "source": "/leetcode-streak-tracker",
+      "destination": "/blog/leetcode-streak-tracker",
+      "permanent": true
+    },
+    {
+      "source": "/leetcode-vs-codeforces-comparison.html",
+      "destination": "/blog/leetcode-vs-codeforces-comparison",
+      "permanent": true
+    },
+    {
+      "source": "/leetcode-vs-codeforces-comparison",
+      "destination": "/blog/leetcode-vs-codeforces-comparison",
+      "permanent": true
+    },
+    {
+      "source": "/open-source-coding-tracker.html",
+      "destination": "/blog/open-source-coding-tracker",
+      "permanent": true
+    },
+    {
+      "source": "/open-source-coding-tracker",
+      "destination": "/blog/open-source-coding-tracker",
+      "permanent": true
+    },
+    {
+      "source": "/remote-job-coding-interview-tips.html",
+      "destination": "/blog/remote-job-coding-interview-tips",
+      "permanent": true
+    },
+    {
+      "source": "/remote-job-coding-interview-tips",
+      "destination": "/blog/remote-job-coding-interview-tips",
+      "permanent": true
+    }
+  ]
 }
