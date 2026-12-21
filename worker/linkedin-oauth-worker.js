@@ -1,9 +1,17 @@
-
 // Secure LinkedIn OAuth Worker
 // Persistent state and token storage using Cloudflare Durable Objects.
+//
+// Token handling (hardened):
+//  - The access token is encrypted (AES-GCM) before it is stored. The key is derived from the
+//    one-time redemption code, which the worker never stores (only its SHA-256 hash is kept),
+//    so a copy of the stored data cannot be decrypted without the code.
+//  - Every Durable Object schedules an alarm that wipes all of its storage when the TTL ends,
+//    so nothing outlives HANDOFF_TTL even if the extension never redeems.
+//  - Redemption is single use, and 5 wrong codes wipe the record.
 
 const REDIRECT_URI = "https://recap-streak.vercel.app/linkedin";
 const HANDOFF_TTL = 5 * 60 * 1000;
+const MAX_REDEEM_ATTEMPTS = 5;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -29,19 +37,58 @@ function validState(state) {
     /^[A-Za-z0-9_-]{32,128}$/.test(state);
 }
 
-function randomCode() {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
+function toBase64(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+  return btoa(binary);
+}
+
+function fromBase64(text) {
+  return Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+}
+
+function randomCode() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return toBase64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+}
+
+async function sha256(text) {
+  const bytes = new TextEncoder().encode(text);
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
 }
 
 async function hashCode(code) {
-  const bytes = new TextEncoder().encode(code);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest))
+  return Array.from(await sha256(code))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
+}
+
+// The encryption key uses a different domain prefix from hashCode(), so knowing the stored
+// hash does not reveal the key.
+async function encryptionKey(code, usage) {
+  const raw = await sha256(`recap-token-encryption:v1:${code}`);
+  return crypto.subtle.importKey("raw", raw, "AES-GCM", false, [usage]);
+}
+
+async function encryptToken(token, code) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await encryptionKey(code, "encrypt");
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    new TextEncoder().encode(token)
+  );
+  return { iv: toBase64(iv), ciphertext: toBase64(new Uint8Array(ciphertext)) };
+}
+
+async function decryptToken({ iv, ciphertext }, code) {
+  const key = await encryptionKey(code, "decrypt");
+  const plain = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: fromBase64(iv) },
+    key,
+    fromBase64(ciphertext)
+  );
+  return new TextDecoder().decode(plain);
 }
 
 // ============================================================
@@ -52,6 +99,16 @@ export class LinkedInStateObject {
   constructor(ctx, env) {
     this.ctx = ctx;
     this.env = env;
+  }
+
+  // Runs when the TTL ends: nothing is kept past it, redeemed or not.
+  async alarm() {
+    await this.ctx.storage.deleteAll();
+  }
+
+  async wipe() {
+    await this.ctx.storage.deleteAll();
+    await this.ctx.storage.deleteAlarm();
   }
 
   async fetch(request) {
@@ -66,6 +123,7 @@ export class LinkedInStateObject {
         state: body.state,
         expiresAt: Date.now() + HANDOFF_TTL,
       });
+      await this.ctx.storage.setAlarm(Date.now() + HANDOFF_TTL);
       return json({ stored: true });
     }
 
@@ -92,25 +150,29 @@ export class LinkedInStateObject {
       return json(result, result.valid ? 200 : 400);
     }
 
-    // Store token and its one-time redemption code.
+    // Store the ENCRYPTED token and its one-time redemption code hash.
     if (request.method === "POST" && url.pathname === "/store-handoff") {
       await this.ctx.storage.transaction(async (txn) => {
         await txn.put("linkedin_token", {
-          accessToken: body.accessToken,
+          iv: body.iv,
+          ciphertext: body.ciphertext,
           expiresIn: body.expiresIn,
           expiresAt: Date.now() + HANDOFF_TTL,
         });
 
         await txn.put("redemption", {
           codeHash: body.codeHash,
+          attempts: 0,
           expiresAt: Date.now() + HANDOFF_TTL,
         });
       });
 
+      // Fresh TTL for the stored token; the alarm wipes everything when it fires.
+      await this.ctx.storage.setAlarm(Date.now() + HANDOFF_TTL);
       return json({ stored: true });
     }
 
-    // Redeem code once, atomically.
+    // Redeem code once, atomically. Returns the still-encrypted token to the worker.
     if (request.method === "POST" && url.pathname === "/redeem") {
       const result = await this.ctx.storage.transaction(async (txn) => {
         const redemption = await txn.get("redemption");
@@ -122,10 +184,17 @@ export class LinkedInStateObject {
         if (Date.now() > redemption.expiresAt) {
           await txn.delete("redemption");
           await txn.delete("linkedin_token");
-          return { valid: false, error: "code_expired" };
+          return { valid: false, error: "code_expired", wipe: true };
         }
 
         if (redemption.codeHash !== body.codeHash) {
+          const attempts = (redemption.attempts || 0) + 1;
+          if (attempts >= MAX_REDEEM_ATTEMPTS) {
+            await txn.delete("redemption");
+            await txn.delete("linkedin_token");
+            return { valid: false, error: "too_many_attempts", wipe: true };
+          }
+          await txn.put("redemption", { ...redemption, attempts });
           return { valid: false, error: "invalid_code" };
         }
 
@@ -135,17 +204,23 @@ export class LinkedInStateObject {
         await txn.delete("linkedin_token");
 
         if (!token || Date.now() > token.expiresAt) {
-          return { valid: false, error: "token_expired" };
+          return { valid: false, error: "token_expired", wipe: true };
         }
 
         return {
           valid: true,
-          accessToken: token.accessToken,
+          iv: token.iv,
+          ciphertext: token.ciphertext,
           expiresIn: token.expiresIn,
+          wipe: true,
         };
       });
 
-      return json(result, result.valid ? 200 : 400);
+      // Nothing is left to keep: clear the rest of the storage and the pending alarm.
+      if (result.wipe) await this.wipe();
+
+      const { wipe, ...response } = result;
+      return json(response, response.valid ? 200 : 400);
     }
 
     return json({ error: "not_found" }, 404);
@@ -156,7 +231,7 @@ export class LinkedInStateObject {
 // WORKER ROUTES
 // ============================================================
 
-async function handleRequest(request, env) {
+export async function handleRequest(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
 
@@ -268,12 +343,17 @@ async function handleRequest(request, env) {
       const redemptionCode = randomCode();
       const codeHash = await hashCode(redemptionCode);
 
+      // Encrypt before the token ever touches storage. The key comes from the redemption
+      // code, which is only handed to the browser and never stored here.
+      const encrypted = await encryptToken(tokenData.access_token, redemptionCode);
+
       const storeResponse = await stub.fetch(
         "https://internal/store-handoff",
         {
           method: "POST",
           body: JSON.stringify({
-            accessToken: tokenData.access_token,
+            iv: encrypted.iv,
+            ciphertext: encrypted.ciphertext,
             expiresIn: tokenData.expires_in,
             codeHash,
           }),
@@ -328,8 +408,11 @@ async function handleRequest(request, env) {
         return json({ error: result.error || "redemption_failed" }, 400);
       }
 
+      // The code matched, so it can unlock the token that was encrypted with it.
+      const accessToken = await decryptToken(result, redemptionCode);
+
       return json({
-        accessToken: result.accessToken,
+        accessToken,
         expiresIn: result.expiresIn,
       });
     } catch {
