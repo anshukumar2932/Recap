@@ -13,6 +13,12 @@ export const redirectUri = () => chrome.identity.getRedirectURL();
  * by your worker, which is the only place that knows the client secret.
  */
 export async function signInWithBrowser({ workerUrl = GITHUB_AUTH_WORKER_URL, scope = GITHUB_SCOPE } = {}) {
+  if (!chrome.identity) {
+    throw new Error(
+      'One-click GitHub sign-in needs the "identity" permission and your worker URL in manifest.json. ' +
+        "Use the code sign-in instead, or see worker/README.md."
+    );
+  }
   const state = crypto.randomUUID();
   const authUrl =
     "https://github.com/login/oauth/authorize?" +

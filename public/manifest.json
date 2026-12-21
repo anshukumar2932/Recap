@@ -19,19 +19,18 @@
     "notifications",
     "storage",
     "webNavigation",
-    "identity",
     "webRequest",
     "clipboardWrite",
     "activeTab"
   ],
   "host_permissions": [
     "https://leetcode.com/*",
-    "https://codeforces.com/*",
-    "https://github.com/*",
+    "https://codeforces.com/api/*",
+    "https://github.com/login/*",
     "https://api.github.com/*",
     "https://api.linkedin.com/*",
-    "https://*.workers.dev/*",
-    "https://www.linkedin.com/*"
+    "https://www.linkedin.com/dms-uploads/*",
+    "https://recap-linkedin-auth.anshukumar2932.workers.dev/*"
   ],
   "action": {
     "default_popup": "popup.html"

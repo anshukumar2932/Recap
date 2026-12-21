@@ -12,4 +12,6 @@ export const GITHUB_SCOPE = GITHUB_SCOPE_PUBLIC;
 // One-click "Sign in with GitHub": URL of your token-exchange worker (see worker/README.md),
 // e.g. "https://recap-github-auth.<your-subdomain>.workers.dev". The worker holds the client
 // secret so the extension never does. Leave empty to use the code-entry (device flow) login.
+// To enable it, also add "identity" to `permissions` and your worker's origin to
+// `host_permissions` in public/manifest.json (Recap ships without either on purpose).
 export const GITHUB_AUTH_WORKER_URL = "";
