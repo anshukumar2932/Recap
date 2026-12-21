@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LeetCode to LinkedIn Automation – Auto-Post Solutions | Recap</title>
+    <meta name="description"
+        content="Automatically share accepted LeetCode solutions on LinkedIn with Recap. Auto-post LeetCode to LinkedIn, build your coding portfolio, showcase problem-solving skills to recruiters.">
+    <meta name="author" content="Anshu Kumar">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="theme-color" content="#0b57d0">
+    <link rel="canonical" href="https://anshukumar2932.github.io/Recap/leetcode-linkedin/">
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+    <!-- Open Graph Tags -->
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Recap">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="LeetCode to LinkedIn Automation – Auto-Post Solutions | Recap">
+    <meta property="og:description"
+        content="Automatically share accepted LeetCode solutions on LinkedIn with Recap. Build your coding portfolio and impress recruiters.">
+    <meta property="og:url" content="https://anshukumar2932.github.io/Recap/leetcode-linkedin/">
+    <meta property="og:image" content="https://anshukumar2932.github.io/Recap/assets/recap-og.webp">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Recap LeetCode to LinkedIn auto-posting automation">
+
+    <!-- Twitter Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LeetCode to LinkedIn Automation – Auto-Post Solutions">
+    <meta name="twitter:description"
+        content="Automatically share your accepted LeetCode solutions on LinkedIn. Build your developer portfolio with Recap.">
+    <meta name="twitter:image" content="https://anshukumar2932.github.io/Recap/assets/recap-og.webp">
+    <meta name="twitter:image:alt" content="Recap LeetCode LinkedIn automation">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebPage",
+                "name": "LeetCode to LinkedIn Automation – Auto-Post Solutions | Recap",
+                "description": "Automatically share accepted LeetCode solutions on LinkedIn with Recap Chrome extension. Auto-post, build portfolio, showcase skills.",
+                "url": "https://anshukumar2932.github.io/Recap/leetcode-linkedin/",
+                "keywords": "LeetCode to LinkedIn, auto-post LeetCode, LinkedIn automation, developer portfolio, LeetCode automation",
+                "isPartOf": {
+                    "@type": "WebSite",
+                    "name": "Recap",
+                    "url": "https://anshukumar2932.github.io/Recap/"
+                },
+                "author": {
+                    "@type": "Person",
+                    "name": "Anshu Kumar",
+                    "url": "https://github.com/anshukumar2932",
+                    "sameAs": [
+                        "https://github.com/anshukumar2932",
+                        "https://www.linkedin.com/in/anshu-kumar-sde/"
+                    ]
+                },
+                "breadcrumb": {
+                    "@id": "https://anshukumar2932.github.io/Recap/leetcode-linkedin/#breadcrumb"
+                }
+            },
+            {
+                "@type": "BreadcrumbList",
+                "@id": "https://anshukumar2932.github.io/Recap/leetcode-linkedin/#breadcrumb",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "Recap",
+                        "item": "https://anshukumar2932.github.io/Recap/"
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": "Features",
+                        "item": "https://anshukumar2932.github.io/Recap/#features"
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 3,
+                        "name": "LinkedIn Auto-Posting",
+                        "item": "https://anshukumar2932.github.io/Recap/leetcode-linkedin/"
+                    }
+                ]
+            },
+            {
+                "@type": "SoftwareApplication",
+                "name": "Recap",
+                "applicationCategory": "DeveloperApplication",
+                "operatingSystem": "Chrome",
+                "description": "Free Chrome extension for LeetCode reminders, automatic GitHub syncing and automatic LinkedIn posting of accepted LeetCode solutions.",
+                "url": "https://anshukumar2932.github.io/Recap/",
+                "offers": {
+                    "@type": "Offer",
+                    "price": "0",
+                    "priceCurrency": "USD"
+                },
+                "softwareVersion": "1.1.0",
+                "featureList": [
+                    "Automatically post accepted LeetCode solutions to LinkedIn",
+                    "Manual LinkedIn posting for any LeetCode problem",
+                    "Customizable LinkedIn post templates",
+                    "Screenshot attachments of solutions",
+                    "Automatic LeetCode to GitHub syncing",
+                    "LeetCode daily challenge reminders",
+                    "Coding streak tracking",
+                    "Light and dark modes"
+                ]
+            },
+            {
+                "@type": "FAQPage",
+                "url": "https://anshukumar2932.github.io/Recap/leetcode-linkedin/",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "How do I auto-post LeetCode solutions to LinkedIn with Recap?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Install Recap, sign in with your LinkedIn account via the OAuth flow, and enable auto-posting. When you submit an accepted LeetCode solution, it automatically posts to your LinkedIn feed."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Can I customize the LinkedIn post template?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Yes. Recap allows you to customize the template for LinkedIn posts. You can choose what information to include like difficulty, tags, and add custom messages."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Is automatic LinkedIn posting optional?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Yes. You can disable automatic posting and manually post individual solutions to LinkedIn whenever you want."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Does Recap attach solution screenshots to LinkedIn posts?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Yes. Recap can automatically capture and attach screenshots of your accepted solutions to LinkedIn posts for better visibility."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "What information is included in the LinkedIn post?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "The post includes the problem title, difficulty level, topic tags, your solution details, and optionally a screenshot. You can customize these in settings."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Can I post to LinkedIn without auto-posting?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Yes. After solving a LeetCode problem, you can manually click 'Post to LinkedIn' to share any solution you want without auto-posting enabled."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Is my LinkedIn password stored?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "No. Recap uses OAuth 2.0 for secure LinkedIn authentication. Your password is never stored or transmitted."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "How does LeetCode to LinkedIn automation help my career?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Sharing your LeetCode solutions on LinkedIn builds your coding portfolio, demonstrates consistency in problem-solving, and helps recruiters discover your technical skills."
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+    </script>
+
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/style.css">
+    <!-- Cloudflare Web Analytics -->
+    <script type='module'
+        src='https://static.cloudflareinsights.com/beacon.min.js'
+        data-cf-beacon='{"token": "ff27040f640f4f04bc47ea9a1eae0f90"}'></script>
+    <!-- End Cloudflare Web Analytics -->
+    <script src="../assets/site-url.js"></script>
+</head>
+
+<body class="page">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="g-header">
+        <div class="g-bar">
+            <a class="brand" href="../index.html"><img src="../assets/recap-logo.png" alt="Recap" width="80"
+                    height="28"></a>
+            <nav aria-label="Main navigation">
+                <a href="../index.html">Home</a>
+                <a href="../index.html#features">Features</a>
+                <a href="../installation.html">Install</a>
+                <a href="../troubleshooting.html">Help</a>
+                <a href="../blog/index.html">Blog</a>
+                <a href="https://github.com/anshukumar2932/Recap">GitHub</a>
+            </nav>
+        </div>
+        <div class="g-xp"></div>
+    </header>
+
+    <main id="main-content">
+        <div class="container narrow">
+            <div class="breadcrumb">
+                <a href="../index.html">Recap</a>
+                <span aria-hidden="true">/</span>
+                <a href="../index.html#features">Features</a>
+                <span aria-hidden="true">/</span>
+                LinkedIn Auto-Posting
+            </div>
+
+            <!-- Hero Section -->
+            <section aria-labelledby="hero-heading">
+                <span class="eyebrow">LinkedIn Integration</span>
+                <h1 id="hero-heading">Auto-Post LeetCode Solutions to LinkedIn</h1>
+                <p class="intro">Build your coding portfolio automatically. Share every accepted LeetCode solution on
+                    LinkedIn with one click setup. Showcase your problem-solving skills to recruiters and your
+                    network.</p>
+                <div class="actions">
+                    <a href="../installation.html" class="button button-primary">Install Recap</a>
+                    <a href="../blog/linkedin-auto-post-leetcode.html" class="button button-secondary">Learn More</a>
+                </div>
+            </section>
+
+            <!-- How It Works -->
+            <section aria-labelledby="workflow-heading">
+                <h2 id="workflow-heading">How LinkedIn Auto-Posting Works</h2>
+                <p>Recap handles the LinkedIn integration end-to-end so you stay focused on solving problems.</p>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div>
+                            <h3>Solve on LeetCode</h3>
+                            <p>Write your solution to a LeetCode problem and submit it.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div>
+                            <h3>Solution Accepted</h3>
+                            <p>When your solution is accepted, Recap detects it automatically.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div>
+                            <h3>Post to LinkedIn</h3>
+                            <p>Your solution is automatically posted to your LinkedIn feed with details.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Key Features -->
+            <section aria-labelledby="features-heading">
+                <h2 id="features-heading">LinkedIn Auto-Posting Features</h2>
+                <div class="feature-grid">
+                    <div class="feature">
+                        <h3>Automatic Posting</h3>
+                        <p>Solutions post automatically when accepted. No manual steps required. Set it and forget
+                            it.</p>
+                    </div>
+                    <div class="feature">
+                        <h3>Manual Override</h3>
+                        <p>Post specific solutions manually. Perfect for solutions you want to highlight or share
+                            selectively.</p>
+                    </div>
+                    <div class="feature">
+                        <h3>Custom Templates</h3>
+                        <p>Personalize your LinkedIn posts with custom templates. Choose what details to highlight.</p>
+                    </div>
+                    <div class="feature">
+                        <h3>Screenshot Support</h3>
+                        <p>Automatically attach screenshots of your accepted solutions to LinkedIn posts for better
+                            engagement.</p>
+                    </div>
+                    <div class="feature">
+                        <h3>Problem Details</h3>
+                        <p>Posts include problem title, difficulty level, topic tags, and your solution approach.</p>
+                    </div>
+                    <div class="feature">
+                        <h3>OAuth 2.0 Security</h3>
+                        <p>Secure authentication using OAuth 2.0. Your password is never stored or shared.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LinkedIn Setup Guide -->
+            <section aria-labelledby="setup-heading">
+                <h2 id="setup-heading">Setup LinkedIn Integration in 3 Steps</h2>
+                <ol class="install-steps">
+                    <li>
+                        <strong>Install Recap.</strong>
+                        Download and install Recap from <a href="../installation.html">the installation page</a>.
+                    </li>
+                    <li>
+                        <strong>Connect LinkedIn.</strong>
+                        Open Recap's settings, navigate to the LinkedIn section, and click "Connect LinkedIn Account".
+                    </li>
+                    <li>
+                        <strong>Authorize Access.</strong>
+                        You'll be redirected to LinkedIn. Authorize Recap to post on your behalf using OAuth 2.0.
+                    </li>
+                </ol>
+                <div class="note">
+                    <strong>Note:</strong> Recap never stores your LinkedIn password. All authentication happens securely
+                    via OAuth 2.0, and you can revoke access anytime from your LinkedIn settings.
+                </div>
+            </section>
+
+            <!-- Problem Posting Template -->
+            <section aria-labelledby="template-heading">
+                <h2 id="template-heading">LinkedIn Post Template</h2>
+                <p>Here's what a typical LinkedIn post looks like from Recap:</p>
+                <div class="download-card">
+                    <h3>Example Post</h3>
+                    <p><strong>🎯 Solved: Two Sum (Easy)</strong></p>
+                    <p>Just completed a LeetCode problem using Recap, an open-source Chrome extension that automatically
+                        syncs my solutions to GitHub and posts them to LinkedIn.</p>
+                    <p><strong>Problem:</strong> Two Sum<br>
+                        <strong>Difficulty:</strong> Easy<br>
+                        <strong>Topics:</strong> Array, Hash Table<br>
+                        <strong>Approach:</strong> Hash map with single pass</p>
+                    <p>Building my coding portfolio one problem at a time with <a href="../index.html">Recap</a>.</p>
+                </div>
+            </section>
+
+            <!-- LinkedIn Portfolio Building -->
+            <section aria-labelledby="portfolio-heading">
+                <h2 id="portfolio-heading">Build Your Developer Portfolio on LinkedIn</h2>
+                <p>Your LinkedIn profile is your professional brand. Recap helps you showcase your coding skills:</p>
+                <div class="feature-grid">
+                    <div class="feature">
+                        <h3>Demonstrate Consistency</h3>
+                        <p>Regular posts show potential employers and recruiters that you're serious about coding and
+                            continuous learning.</p>
+                    </div>
+                    <div class="feature">
+                        <h3>Problem-Solving Skills</h3>
+                        <p>Each post documents your approach to real-world coding challenges, showing employers your
+                            thought process.</p>
+                    </div>
+                    <div class="feature">
+                        <h3>Network Engagement</h3>
+                        <p>Your connections see your progress. This often leads to job opportunities, collaborations, and
+                            mentorship.</p>
+                    </div>
+                    <div class="feature">
+                        <h3>Personal Branding</h3>
+                        <p>Build a strong developer brand on LinkedIn. Recruiters search for candidates with active coding
+                            profiles.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LinkedIn + GitHub Integration -->
+            <section aria-labelledby="integration-heading">
+                <h2 id="integration-heading">LinkedIn + GitHub Integration</h2>
+                <p>Recap connects your LeetCode journey across platforms:</p>
+                <div class="feature-grid">
+                    <div class="feature">
+                        <h3>Automatic GitHub Sync</h3>
+                        <p>Solutions sync to GitHub automatically. Your repositories show your coding journey with
+                            detailed commit history.</p>
+                    </div>
+                    <div class="feature">
+                        <h3>LinkedIn Posts</h3>
+                        <p>Share your progress on LinkedIn. Build your professional network with proof of consistent
+                            practice.</p>
+                    </div>
+                    <div class="feature">
+                        <h3>Complete Profile</h3>
+                        <p>Link your GitHub to LinkedIn. When you post LeetCode solutions, include links to your
+                            repositories.</p>
+                    </div>
+                    <div class="feature">
+                        <h3>Recruiter Discovery</h3>
+                        <p>Recruiters find developers through LinkedIn activity and GitHub profiles. Recap helps you
+                            shine on both platforms.</p>
+                    </div>
+                </div>
+                <p style="margin-top: 24px; color: var(--mut);">
+                    Learn more about <a href="../blog/github-integration-leetcode.html">GitHub integration with Recap</a>.
+                </p>
+            </section>
+
+            <!-- LinkedIn Automation FAQs -->
+            <section aria-labelledby="faq-heading">
+                <h2 id="faq-heading">Frequently Asked Questions</h2>
+                <div class="faq-list">
+                    <details>
+                        <summary>How does Recap authenticate with LinkedIn?</summary>
+                        <p>Recap uses industry-standard OAuth 2.0 authentication. When you click "Connect LinkedIn", you're
+                            redirected to LinkedIn's secure authorization page. Recap never sees or stores your LinkedIn
+                            password.</p>
+                    </details>
+
+                    <details>
+                        <summary>Can I turn off auto-posting for specific problems?</summary>
+                        <p>Yes. You can toggle auto-posting on or off in Recap's settings. You can also manually post
+                            individual solutions without enabling auto-posting for all solutions.</p>
+                    </details>
+
+                    <details>
+                        <summary>What if I don't want certain solutions posted?</summary>
+                        <p>You have full control. Keep auto-posting enabled but manually select which solutions to post, or
+                            disable auto-posting entirely and post manually when you want.</p>
+                    </details>
+
+                    <details>
+                        <summary>Can I edit a post after it's shared?</summary>
+                        <p>Recap posts directly to LinkedIn, so you can edit posts from your LinkedIn account after they're
+                            published, just like any other post.</p>
+                    </details>
+
+                    <details>
+                        <summary>Does posting to LinkedIn affect my GitHub sync?</summary>
+                        <p>No. LinkedIn posting and GitHub syncing are independent features. You can have one, both, or
+                            neither enabled. They don't interfere with each other.</p>
+                    </details>
+
+                    <details>
+                        <summary>How do I disconnect my LinkedIn account?</summary>
+                        <p>Go to Recap's settings, find the LinkedIn section, and click "Disconnect". You can also revoke
+                            Recap's access from your LinkedIn privacy settings.</p>
+                    </details>
+
+                    <details>
+                        <summary>Is there a limit to how many posts I can make?</summary>
+                        <p>No technical limit from Recap. LinkedIn may have rate limits, but for typical usage (one post per
+                            accepted solution), you won't hit any limits.</p>
+                    </details>
+
+                    <details>
+                        <summary>Can I customize what gets posted to LinkedIn?</summary>
+                        <p>Yes. Recap offers customizable post templates where you can choose which details to include like
+                            difficulty, tags, your approach, and add custom messages.</p>
+                    </details>
+                </div>
+            </section>
+
+            <!-- Get Started -->
+            <section aria-labelledby="cta-heading">
+                <div class="cta-section">
+                    <h2 id="cta-heading">Start Building Your Developer Portfolio Today</h2>
+                    <p>Auto-post your LeetCode solutions to LinkedIn and showcase your coding journey to the world.</p>
+                    <a href="../installation.html" class="button button-primary">Install Recap Now</a>
+                </div>
+            </section>
+
+            <!-- Related Links -->
+            <section aria-labelledby="related-heading">
+                <h2 id="related-heading">Related Topics</h2>
+                <div class="feature-grid">
+                    <div class="feature">
+                        <h3>LeetCode Daily Reminders</h3>
+                        <p>Get smart notifications for the LeetCode daily challenge with customizable retry intervals.</p>
+                        <p><a href="../index.html#features">Learn about reminders →</a></p>
+                    </div>
+                    <div class="feature">
+                        <h3>GitHub Integration</h3>
+                        <p>Automatically sync your accepted LeetCode solutions to GitHub repositories.</p>
+                        <p><a href="../blog/github-integration-leetcode.html">Read the GitHub guide →</a></p>
+                    </div>
+                    <div class="feature">
+                        <h3>Streak Tracking</h3>
+                        <p>Track your LeetCode and Codeforces problem-solving streaks directly in Chrome.</p>
+                        <p><a href="../index.html#features">View streak features →</a></p>
+                    </div>
+                    <div class="feature">
+                        <h3>Installation Guide</h3>
+                        <p>Step-by-step guide to download, install, and set up Recap on Chrome.</p>
+                        <p><a href="../installation.html">Read installation guide →</a></p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container narrow">
+            <div class="footer-nav">
+                <a href="../index.html">Home</a>
+                <a href="../installation.html">Install</a>
+                <a href="../troubleshooting.html">Help</a>
+                <a href="../blog/index.html">Blog</a>
+                <a href="../privacy.html">Privacy</a>
+                <a href="https://github.com/anshukumar2932/Recap">GitHub</a>
+            </div>
+            <p>Recap © 2026 by <a href="https://github.com/anshukumar2932">Anshu Kumar</a>. Open source under MIT
+                license.</p>
+        </div>
+    </footer>
+</body>
+
+</html>
