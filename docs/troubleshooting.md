@@ -1,4 +1,4 @@
-# Troubleshooting Recap v1.0.0
+# Troubleshooting Recap v1.1.0
 
 ## General Issues
 
@@ -45,7 +45,7 @@ Recap counts HTTP errors and invalid responses as failed checks. The reminder wi
 ## GitHub Integration Issues
 
 ### GitHub authentication failed: "Invalid request"
-1. Ensure you are using the latest version of Recap (v1.0.0 or later).
+1. Ensure you are using the latest version of Recap (v1.1.0 or later).
 2. Clear your browser cache: Chrome Settings > Privacy > Clear browsing data.
 3. Try the GitHub sign-in process again: Settings > Integrations > GitHub > Connect with a code.
 4. If error persists, your GitHub session may have expired. Sign out of GitHub, sign back in, and retry.
@@ -91,7 +91,7 @@ Solution performance metrics (Time, Space percentiles) come directly from LeetCo
 ## Permission & Security Issues
 
 ### "Recap is asking for permission to..." prompt
-1. Chrome is asking permission for new features (usually after updating to v1.0.0).
+1. Chrome is asking permission for new features (usually after updating to v1.1.0).
 2. Click "Allow" to enable GitHub sync and other new features.
 3. If you deny, some features (GitHub sync, notifications) may not work. You can change this in Chrome Settings > Privacy > Site Settings.
 

@@ -1,4 +1,4 @@
-# Recap v1.0.0 Development Guide
+# Recap v1.1.0 Development Guide
 
 ## Quick Start
 
@@ -33,7 +33,7 @@ src/api/codeforces.js      Codeforces API calls
 public/manifest.json       Chrome extension manifest (permissions, icons)
 ```
 
-## Key Features for v1.0.0
+## Key Features for v1.1.0
 
 **GitHub Integration:** OAuth device code flow. Reads repo state via GraphQL. Writes commits with blob/tree/commit pattern. 2 API calls per commit. Automatic retry on conflict.
 
@@ -106,8 +106,8 @@ Before releasing a new version:
 2. Run `npm run build` and verify size is under 1 MB
 3. Run `npm test` and ensure all tests pass
 4. Update `RELEASE_NOTES.md` with changes
-5. Create a Git tag: `git tag v1.0.0`
-6. Build release ZIP: `zip -r Recap-v1.0.0.zip dist/`
+5. Create a Git tag: `git tag v1.1.0`
+6. Build release ZIP: `zip -r Recap-v1.1.0.zip dist/`
 7. Upload to GitHub Releases
 8. Update Chrome Web Store listing (if published)
 
