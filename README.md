@@ -4,7 +4,7 @@
 
 Recap is a free, open-source Chrome extension that reminds you to solve the LeetCode Daily Challenge, tracks your LeetCode and Codeforces streaks, and **commits every accepted solution to your own GitHub repository**. It lives in your toolbar, runs entirely in your browser, and weighs about half a megabyte.
 
-[Website](https://anshukumar2932.github.io/Recap/) | [Download latest release](https://github.com/anshukumar2932/Recap/releases/latest) | [Documentation](docs/installation.md) | [FAQ](docs/faq.md)
+[Website](https://recap-streak.vercel.app/) | [Download latest release](https://github.com/anshukumar2932/Recap/releases/latest) | [Documentation](docs/installation.md) | [FAQ](docs/faq.md)
 
 ![Recap Chrome extension popup in light and dark themes showing today's LeetCode Daily Challenge solved, a 162 day streak, and GitHub sync status](assets/readme-hero.png)
 

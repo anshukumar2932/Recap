@@ -22,6 +22,6 @@ You can clear all stored data by uninstalling the extension or manually in Chrom
 
 See [permissions](permissions.md) for details on why each Chrome permission is needed.
 
-The current policy is at https://anshukumar2932.github.io/Recap/privacy.html (last updated 2026-12-08).
+The current policy is at https://recap-streak.vercel.app/privacy.html (last updated 2026-12-08).
 
-See also the [terms of use](https://anshukumar2932.github.io/Recap/terms.html).
+See also the [terms of use](https://recap-streak.vercel.app/terms.html).

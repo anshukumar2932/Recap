@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const fallback = "https://anshukumar2932.github.io/Recap/";
+const fallback = "https://recap-streak.vercel.app/";
 const author = { "@type": "Person", "name": "Anshu Kumar", "url": "https://github.com/anshukumar2932" };
 const posts = [
     {

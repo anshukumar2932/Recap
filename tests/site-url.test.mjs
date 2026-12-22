@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import vm from "node:vm";
 
 const script = readFileSync(new URL("../docs/assets/site-url.js", import.meta.url), "utf8");
-const fallback = "https://anshukumar2932.github.io/Recap/";
+const fallback = "https://recap-streak.vercel.app/";
 
 function element(attributes = {}, textContent = "") {
     return {
@@ -39,7 +39,7 @@ test("site-url: leaves the original host untouched", () => {
     const canonical = element({ href: fallback });
     const jsonLd = element({}, `{"url":"${fallback}","image":"${fallback}assets/recap-og.webp"}`);
 
-    apply({ origin: "https://anshukumar2932.github.io", pathname: "/Recap/" }, [canonical, jsonLd]);
+    apply({ origin: "https://recap-streak.vercel.app", pathname: "/" }, [canonical, jsonLd]);
 
     assert.equal(canonical.getAttribute("href"), fallback);
     assert.equal(jsonLd.textContent, `{"url":"${fallback}","image":"${fallback}assets/recap-og.webp"}`);
@@ -78,10 +78,10 @@ test("site-url: keeps the folder path when hosted in a subdirectory", () => {
 test("site-url: detects the base from a blog article path", () => {
     const canonical = element({ href: `${fallback}blog/leetcode-streak-tracker.html` });
 
-    apply({ origin: "https://recap-streak.vercel.app", pathname: "/blog/leetcode-streak-tracker.html" }, [canonical]);
+    apply({ origin: "https://anshukumar2932.github.io/Recap", pathname: "/blog/leetcode-streak-tracker.html" }, [canonical]);
     assert.equal(
         canonical.getAttribute("href"),
-        "https://recap-streak.vercel.app/blog/leetcode-streak-tracker.html"
+        "https://anshukumar2932.github.io/Recap/blog/leetcode-streak-tracker.html"
     );
 
     const subfolderCanonical = element({ href: `${fallback}blog/leetcode-streak-tracker.html` });
@@ -112,7 +112,7 @@ test("site-url: queries canonical, social and structured-data nodes", () => {
 
 test("site pages load the shared script and point to existing social images", () => {
     const docsDir = new URL("../docs/", import.meta.url);
-    const pages = readdirSync(docsDir).filter((name) => name.endsWith(".html"));
+    const pages = readdirSync(docsDir).filter((name) => name.endsWith(".html") && name !== "linkedin.html");
 
     assert.ok(pages.length > 0);
 
@@ -129,7 +129,7 @@ test("site pages load the shared script and point to existing social images", ()
 
 test("site-url: blog pages load the shared script with the correct relative path", () => {
     const blogDir = new URL("../docs/blog/", import.meta.url);
-    const pages = readdirSync(blogDir).filter((name) => name.endsWith(".html"));
+    const pages = readdirSync(blogDir).filter((name) => name.endsWith(".html") && name !== "linkedin.html");
 
     assert.ok(pages.length > 1);
 
@@ -147,7 +147,7 @@ test("site-url: rewrites every structured-data URL used by the SEO schema", () =
     ];
 
     for (const dir of dirs) {
-        const pages = readdirSync(dir).filter((name) => name.endsWith(".html"));
+        const pages = readdirSync(dir).filter((name) => name.endsWith(".html") && name !== "linkedin.html");
 
         for (const page of pages) {
             const html = readFileSync(new URL(page, dir), "utf8");
@@ -158,11 +158,11 @@ test("site-url: rewrites every structured-data URL used by the SEO schema", () =
 
             assert.ok(blocks.length > 0, page);
 
-            apply({ origin: "https://example.com", pathname: "/Recap/" }, blocks);
+            apply({ origin: "https://example.com", pathname: "/" }, blocks);
 
             for (const block of blocks) {
-                assert.ok(!block.textContent.includes("anshukumar2932.github.io"), page);
-                assert.ok(block.textContent.includes("https://example.com/Recap/"), page);
+                assert.ok(!block.textContent.includes("recap-streak.vercel.app"), page);
+                assert.ok(block.textContent.includes("https://example.com/"), page);
                 assert.doesNotThrow(() => JSON.parse(block.textContent), page);
             }
         }

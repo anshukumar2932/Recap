@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://anshukumar2932.github.io/Recap/sitemap.xml
-Sitemap: https://recap-streak.vercel.app/sitemap-vercel.xml
+Sitemap: https://recap-streak.vercel.app/sitemap.xml

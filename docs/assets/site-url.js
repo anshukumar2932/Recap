@@ -1,5 +1,5 @@
 (function () {
-    var fallbackBase = 'https://anshukumar2932.github.io/Recap/';
+    var fallbackBase = 'https://recap-streak.vercel.app/';
     var knownPages = ['index.html', 'installation.html', 'troubleshooting.html', 'privacy.html', 'terms.html'];
     var path = window.location.pathname;
     var blogIndex = path.indexOf('/blog/');

@@ -101,7 +101,7 @@ test("ask first: nothing is posted until confirmed", async () => {
 const { qrMatrix, badgeLayout } = await import("../src/linkedin/stamp.js");
 
 test("qrMatrix builds a square code with finder patterns", () => {
-  const m = qrMatrix("https://anshukumar2932.github.io/Recap/");
+  const m = qrMatrix("https://recap-streak.vercel.app/");
   assert.ok(m.length >= 21);
   assert.ok(m.every((row) => row.length === m.length));
   assert.equal(m[0][0], true); // top-left finder

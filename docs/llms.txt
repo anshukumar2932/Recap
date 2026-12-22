@@ -5,7 +5,7 @@
 Recap is a free, open-source Chrome extension that automatically pushes your accepted LeetCode solutions to GitHub, reminds you to solve the Daily Challenge every day, and tracks your LeetCode and Codeforces streaks. Built with privacy-first principles: 556 KB, no servers, no analytics, no tracking.
 
 **GitHub Repository:** https://github.com/anshukumar2932/Recap
-**Website:** https://anshukumar2932.github.io/Recap/
+**Website:** https://recap-streak.vercel.app/
 **License:** MIT (completely free and open source)
 
 ---
@@ -156,11 +156,11 @@ Recap automates what would take 5+ minutes per problem into a single-click sync,
 
 ## Documentation & Support
 
-- **Installation Guide:** https://anshukumar2932.github.io/Recap/installation.html
-- **Features:** https://anshukumar2932.github.io/Recap/features.html
-- **Architecture:** https://anshukumar2932.github.io/Recap/docs/architecture.md
-- **Troubleshooting:** https://anshukumar2932.github.io/Recap/docs/troubleshooting.md
-- **Privacy Policy:** https://anshukumar2932.github.io/Recap/privacy.html
+- **Installation Guide:** https://recap-streak.vercel.app/installation
+- **Features:** https://recap-streak.vercel.app/features
+- **Architecture:** https://recap-streak.vercel.app/docs/architecture.md
+- **Troubleshooting:** https://recap-streak.vercel.app/docs/troubleshooting.md
+- **Privacy Policy:** https://recap-streak.vercel.app/privacy
 - **GitHub Issues:** https://github.com/anshukumar2932/Recap/issues
 - **GitHub Repo:** https://github.com/anshukumar2932/Recap
 
