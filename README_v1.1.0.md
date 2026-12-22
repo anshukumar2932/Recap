@@ -45,7 +45,7 @@
 6. Pin Recap for easy access
 
 ### Full Installation Guide
-See [Installation Documentation](https://anshukumar2932.github.io/Recap/installation.html)
+See [Installation Documentation](https://recap-streak.vercel.app/installation.html)
 
 ## Configuration
 
@@ -215,7 +215,7 @@ Recap/
   - LeetCode (to fetch your problem status)
   - GitHub (if connected)
   - LinkedIn (if connected)
-- Full privacy policy: [Privacy](https://anshukumar2932.github.io/Recap/privacy.html)
+- Full privacy policy: [Privacy](https://recap-streak.vercel.app/privacy.html)
 
 ## Contributing
 
@@ -229,7 +229,7 @@ MIT License - See [LICENSE](https://github.com/anshukumar2932/Recap/blob/main/LI
 
 - Report bugs: [GitHub Issues](https://github.com/anshukumar2932/Recap/issues)
 - Request features: [GitHub Discussions](https://github.com/anshukumar2932/Recap/discussions)
-- Get help: [Troubleshooting Guide](https://anshukumar2932.github.io/Recap/troubleshooting.html)
+- Get help: [Troubleshooting Guide](https://recap-streak.vercel.app/troubleshooting.html)
 - Donate: [Buy Me a Coffee](https://buymeacoffee.com/anshukumar2932)
 
 ## Credits

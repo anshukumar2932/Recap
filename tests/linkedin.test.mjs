@@ -172,30 +172,27 @@ test("permanent failure releases the reservation so it can be retried by hand", 
 
 // ---------- worker ----------
 
-const EXT = "njdiohbghoielbofajcdfcpebjhfbbbl";
-const env = { LINKEDIN_CLIENT_ID: "cid", LINKEDIN_CLIENT_SECRET: "shh", EXTENSION_ID: EXT };
-const REDIRECT = `https://${EXT}.chromiumapp.org/linkedin`;
-const req = (body, headers = { Origin: `chrome-extension://${EXT}` }) =>
-  new Request("https://w.example/", { method: "POST", headers, body: JSON.stringify(body) });
+const call = (path, method = "POST", body, env = {}) =>
+  handleRequest(new Request("https://w.example" + path, { method, body: body && JSON.stringify(body) }), env);
+const stored = [];
+const stateEnv = {
+  LINKEDIN_CLIENT_ID: "id",
+  STATE_OBJECT: {
+    idFromName: (name) => name,
+    get: () => ({ fetch: async (url, opts) => { stored.push(JSON.parse(opts.body).state); return new Response("{}"); } }),
+  },
+};
 
-test("worker: exchanges the code with the secret and returns only token fields", async () => {
-  let sent;
-  const fakeLinkedIn = async (url, options) => {
-    sent = { url, body: new URLSearchParams(options.body) };
-    return new Response(JSON.stringify({ access_token: "AQ", expires_in: 5184000, scope: "w_member_social", id_token: "secret.jwt" }));
-  };
-  const res = await handleRequest(req({ code: "c1", redirect_uri: REDIRECT }), env, fakeLinkedIn);
-  assert.deepEqual(await res.json(), { access_token: "AQ", expires_in: 5184000, scope: "w_member_social" });
-  assert.equal(sent.url, "https://www.linkedin.com/oauth/v2/accessToken");
-  assert.equal(sent.body.get("client_secret"), "shh");
-  assert.equal(sent.body.get("grant_type"), "authorization_code");
+test("worker: /start registers a valid state", async () => {
+  const state = "a".repeat(32);
+  const res = await call("/start", "POST", { state }, stateEnv);
+  assert.deepEqual(await res.json(), { state });
+  assert.deepEqual(stored, [state]);
 });
 
-test("worker: refuses other origins, redirects, bad bodies and non-POST", async () => {
-  const never = async () => assert.fail("must not reach LinkedIn");
-  assert.equal((await handleRequest(req({ code: "c", redirect_uri: REDIRECT }, { Origin: "https://evil.example" }), env, never)).status, 403);
-  assert.equal((await handleRequest(req({ code: "c", redirect_uri: "https://evil.example/" }), env, never)).status, 400);
-  assert.equal((await handleRequest(req({ redirect_uri: REDIRECT }), env, never)).status, 400);
-  assert.equal((await handleRequest(new Request("https://w/", { method: "GET" }), env, never)).status, 405);
-  assert.equal((await handleRequest(req({ code: "c", redirect_uri: REDIRECT }), { ...env, LINKEDIN_CLIENT_SECRET: "" }, never)).status, 500);
+test("worker: rejects a bad state, missing config and unknown routes", async () => {
+  assert.equal((await call("/start", "POST", { state: "short" }, stateEnv)).status, 400);
+  assert.equal((await call("/start", "POST", { state: "a".repeat(32) })).status, 500);
+  assert.equal((await call("/", "POST", {}, stateEnv)).status, 404);
+  assert.equal((await call("/health", "GET")).status, 200);
 });

@@ -11,9 +11,10 @@ const paths = [
     ...blogFiles.map((file) => `blog/${file}`), "privacy.html", "terms.html"
 ];
 const pages = paths.map((path) => path || "index.html");
-const fallback = "https://anshukumar2932.github.io/Recap/";
+const fallback = "https://recap-streak.vercel.app/";
 const vercel = "https://recap-streak.vercel.app/";
 
+const clean = (path) => path.replace(/index\.html$/, "").replace(/\.html$/, "");
 const read = (name) => readFileSync(new URL(name, docsDir), "utf8");
 
 function metas(html) {
@@ -53,7 +54,7 @@ test("SEO: every page has a unique title, description and self canonical", () =>
         titles.add(title);
         assert.ok(description.length >= 90 && description.length <= 220, page);
         assert.match(meta(html, "name", "robots")?.content ?? "", /index, follow/, page);
-        assert.equal(canonical(html), fallback + (page === "index.html" ? "" : page), page);
+        assert.equal(canonical(html), fallback + clean(page), page);
     }
 });
 
@@ -118,7 +119,6 @@ test("SEO: structured data is valid, host-agnostic and page-specific", () => {
         );
 
         assert.ok(blocks.length > 0, page);
-        assert.ok(!html.includes(vercel), `${page}: Vercel URL would not be rewritten`);
 
         const urls = JSON.stringify(blocks).match(/https:\/\/[^"\s]+/g) ?? [];
         const siteUrls = urls.filter((url) => url.includes("anshukumar2932.github.io") || url.includes("recap-streak"));
@@ -152,14 +152,14 @@ test("SEO: structured data is valid, host-agnostic and page-specific", () => {
 test("SEO: both hosts have matching sitemaps listed in robots.txt", () => {
     const locs = (name) => Array.from(read(name).matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]);
 
-    assert.deepEqual(locs("sitemap.xml").sort(), paths.map((path) => fallback + path).sort());
-    assert.deepEqual(locs("sitemap-vercel.xml").sort(), paths.map((path) => vercel + path).sort());
+    for (const name of ["sitemap.xml", "sitemap-vercel.xml"]) {
+        assert.deepEqual(locs(name).sort(), paths.map((path) => vercel + clean(path)).concat(vercel + "leetcode-linkedin/", vercel + "roadmap").sort());
+    }
 
     const robots = read("robots.txt");
     assert.match(robots, /User-agent: \*/);
     assert.match(robots, /Allow: \//);
     assert.ok(robots.includes(`Sitemap: ${fallback}sitemap.xml`));
-    assert.ok(robots.includes(`Sitemap: ${vercel}sitemap-vercel.xml`));
 });
 
 test("SEO: blog articles are linked from the index and site navigation", () => {
@@ -178,7 +178,7 @@ test("SEO: blog articles are linked from the index and site navigation", () => {
 
     for (const page of paths.filter((path) => path.startsWith("blog/"))) {
         assert.match(read(page), /href="\.\.\/index\.html"/, page);
-        assert.match(read(page), /href="index\.html"/, page);
+        assert.match(read(page), /href="(\.\.\/blog\/)?index\.html"/, page);
     }
 });
 
