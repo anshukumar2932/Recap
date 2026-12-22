@@ -1,7 +1,7 @@
 import { fetchCodeforcesStreak } from "./codeforces";
 import { fetchLeetCodeSnapshot, getCookie, isSnapshotCurrent } from "./leetcode";
 import { syncSubmission } from "./github/sync";
-import { flushQueue, publishAccepted, publishProblemBySlug, RETRY_ALARM as LINKEDIN_RETRY_ALARM } from "./linkedin/publish";
+import { flushQueue, publishAccepted, publishProblemBySlug, resolvePending, RETRY_ALARM as LINKEDIN_RETRY_ALARM } from "./linkedin/publish";
 
 const LEETCODE_ALARM = "Leetcode-Reminder";
 const CODEFORCES_ALARM = "Codeforces-Reminder";
@@ -313,6 +313,18 @@ async function runSubmission(submissionId, manual) {
 const AUTH_NUDGE_KEY = "linkedinAuthNudgeAt";
 
 async function notifyLinkedIn(result, settings) {
+  if (result.pending) {
+    await createNotification("linkedin-confirm", {
+      type: "basic",
+      iconUrl: "icon-128.png",
+      title: "Post to LinkedIn?",
+      message: result.problem,
+      buttons: [{ title: "Post" }, { title: "Skip" }],
+      requireInteraction: true,
+      priority: 2,
+    });
+    return;
+  }
   if (!settings.notificationsEnabled) return;
   if (result.status === "ok") {
     await createNotification(LINKEDIN_NOTIF, {
@@ -356,7 +368,7 @@ async function postCurrentProblem(problemSlug, settings, submissionId) {
   if (!settings) settings = await getSettings();
   if (submissionId) {
     // Post from accepted submission (uses existing submission flow)
-    const result = await publishAccepted(submissionId);
+    const result = await publishAccepted(submissionId, { confirmed: true });
     await notifyLinkedIn(result, settings);
     return result;
   } else if (problemSlug) {
@@ -403,6 +415,13 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     }
     return true; // keep the channel open for the async response
   }
+});
+
+chrome.notifications.onButtonClicked.addListener(async (id, index) => {
+  if (id !== "linkedin-confirm") return;
+  chrome.notifications.clear(id);
+  const result = await resolvePending(index === 0);
+  if (result) await notifyLinkedIn(result, await getSettings());
 });
 
 // ---------- Notification click handler ----------

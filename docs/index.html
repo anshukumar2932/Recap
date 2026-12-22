@@ -7,10 +7,10 @@
     <!-- Google Search Console Verification -->
     <meta name="google-site-verification" content="u2S5C4INIvfRzTKC6qn7yi-tS3Tw_Ef3Cc7ccB3D0lU" />
 
-    <title>Recap – Auto-Sync LeetCode Solutions to GitHub | LeetCode Streak Tracker & Codeforces Reminder</title>
+    <title>Recap v1.1.0 – LeetCode & LinkedIn Chrome Extension | Auto-Sync to GitHub & LinkedIn</title>
     
     <meta name="description"
-        content="Recap is a free, open-source Chrome extension that automatically pushes accepted LeetCode solutions to GitHub, tracks LeetCode & Codeforces streaks, sends smart daily reminders, and builds your coding portfolio.">
+        content="Recap v1.1.0: Free Chrome extension for LeetCode daily reminders, automatic GitHub syncing, LinkedIn auto-posting of accepted solutions, and streak tracking for LeetCode & Codeforces.">
     <meta name="author" content="Anshu Kumar">
     <meta name="keywords" content="LeetCode GitHub sync Chrome extension, LeetCode streak tracker, Codeforces streak tracker, LeetHub alternative, auto commit LeetCode to GitHub, LeetCode daily challenge reminder, GitHub green squares, competitive programming tracker, DSA practice tool, free LeetCode automation">
     <meta name="application-name" content="Recap">
@@ -40,9 +40,9 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Recap">
     <meta property="og:locale" content="en_US">
-    <meta property="og:title" content="Recap v1.0.0 – LeetCode GitHub Sync Extension | Auto-Commit Solutions & Track Streaks">
+    <meta property="og:title" content="Recap v1.1.0 – LeetCode & LinkedIn Chrome Extension | Auto-Sync to GitHub & LinkedIn">
     <meta property="og:description"
-        content="Automatically push accepted LeetCode solutions to GitHub. Track LeetCode & Codeforces streaks. Get smart daily reminders. 100% open-source, no tracking, 556 KB. LeetHub alternative.">
+        content="Free Chrome extension that automatically pushes LeetCode solutions to GitHub, auto-posts to LinkedIn, tracks LeetCode & Codeforces streaks, sends smart daily reminders. Modern LeetHub alternative.">
     <meta property="og:url" content="https://recap-streak.vercel.app/">
     <meta property="og:image" content="https://recap-streak.vercel.app/assets/recap-og.webp">
     <meta property="og:image:width" content="1200">
@@ -51,9 +51,9 @@
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Recap – Auto-Sync LeetCode to GitHub Chrome Extension">
+    <meta name="twitter:title" content="Recap v1.1.0 – Auto-Sync LeetCode to GitHub & LinkedIn Chrome Extension">
     <meta name="twitter:description"
-        content="Free open-source Chrome extension: auto-commit LeetCode solutions to GitHub, track LeetCode & Codeforces streaks, smart daily reminders, dark mode. LeetHub alternative 2026.">
+        content="Free open-source Chrome extension: auto-commit LeetCode solutions to GitHub, auto-post to LinkedIn, track LeetCode & Codeforces streaks, smart daily reminders, dark mode. LeetHub alternative 2026.">
     <meta name="twitter:image" content="https://recap-streak.vercel.app/assets/recap-og.webp">
     <meta name="twitter:image:alt" content="Recap Chrome extension for LeetCode Daily Challenge reminders">
 
@@ -63,15 +63,17 @@
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "Recap",
-        "description": "A free, open-source Chrome extension that reminds you to solve the LeetCode Daily Challenge, shows completion status, difficulty and topics, and tracks LeetCode and Codeforces streaks.",
+        "description": "A free, open-source Chrome extension that automatically syncs accepted LeetCode solutions to GitHub, auto-posts to LinkedIn, reminds you to solve the Daily Challenge, and tracks LeetCode and Codeforces streaks.",
         "applicationCategory": "BrowserApplication",
         "operatingSystem": "Chrome",
-        "softwareVersion": "1.0.0",
+        "softwareVersion": "1.1.0",
         "url": "https://recap-streak.vercel.app/",
         "image": "https://recap-streak.vercel.app/assets/recap-og.webp",
-        "keywords": "LeetCode GitHub sync, Codeforces tracker, LeetHub alternative, auto-commit solutions, streak tracker, Chrome extension",
+        "keywords": "LeetCode GitHub sync, LinkedIn auto-posting, Codeforces tracker, LeetHub alternative, auto-commit solutions, streak tracker, Chrome extension",
         "featureList": [
             "Automatically sync accepted LeetCode solutions to GitHub",
+            "Automatically post accepted solutions to LinkedIn",
+            "Manual posting from popup with customizable templates",
             "Track LeetCode and Codeforces daily streaks",
             "Smart daily challenge reminders with retry intervals",
             "GitHub README and topic index generation",
@@ -851,8 +853,8 @@
 
                     <div class="actions">
                         <a class="button button-primary"
-                            href="https://github.com/anshukumar2932/Recap/releases/download/v1.0.0/Recap-v1.0.0.zip">
-                            Download Recap v1.0.0
+                            href="https://github.com/anshukumar2932/Recap/releases/download/v1.1.0/Recap-v1.1.0.zip">
+                            Download Recap v1.1.0
                         </a>
 
                         <a class="button button-secondary" href="installation.html">
@@ -879,7 +881,7 @@
                 <div class="section-heading">
                     <h2>What is Recap v1.0.0?</h2>
                     <p>
-                        Recap commits your accepted LeetCode solutions directly to your GitHub repository, reminds you about the Daily Challenge at your chosen time, and tracks your streaks across LeetCode and Codeforces. New Warm Ivory and Deep Charcoal themes, full settings dashboard, and reliable GitHub integration with one-click authentication.
+                        Recap commits your accepted LeetCode solutions directly to your GitHub repository, auto-posts them to LinkedIn, reminds you about the Daily Challenge at your chosen time, and tracks your streaks across LeetCode and Codeforces. New Warm Ivory and Deep Charcoal themes, full settings dashboard, and reliable GitHub & LinkedIn integration with one-click authentication.
                     </p>
                 </div>
 
@@ -908,6 +910,13 @@
                     </article>
 
                     <article class="feature">
+                        <h3>Auto-Post to LinkedIn</h3>
+                        <p>
+                            Automatically share accepted LeetCode solutions to LinkedIn with customizable templates and optional problem screenshots.
+                        </p>
+                    </article>
+
+                    <article class="feature">
                         <h3>Daily Challenge</h3>
                         <p>
                             See today's LeetCode problem with difficulty, topics, and direct link to solve.
@@ -929,16 +938,9 @@
                     </article>
 
                     <article class="feature">
-                        <h3>New Themes</h3>
+                        <h3>Themes & Settings</h3>
                         <p>
-                            Warm Ivory (light) and Deep Charcoal (dark) themes. Choose one or follow your system settings.
-                        </p>
-                    </article>
-
-                    <article class="feature">
-                        <h3>Settings Dashboard</h3>
-                        <p>
-                            Full control in one place: General, Integrations, Appearance and About. All changes save automatically.
+                            Warm Ivory (light) and Deep Charcoal (dark) themes with system detection. Full control over reminders, integrations, and appearance.
                         </p>
                     </article>
 
@@ -1026,9 +1028,9 @@
                 <div class="faq-list">
 
                     <details>
-                        <summary>What does Recap v1.0.0 do?</summary>
+                        <summary>What does Recap v1.1.0 do?</summary>
                         <p>
-                            Recap commits your accepted LeetCode solutions to GitHub, reminds you about the Daily Challenge at your chosen time, tracks your LeetCode and Codeforces streaks, and provides a full settings dashboard with Warm Ivory and Deep Charcoal themes. 556 KB, no analytics, runs entirely in your browser.
+                            Recap commits your accepted LeetCode solutions to GitHub, auto-posts them to LinkedIn, reminds you about the Daily Challenge at your chosen time, tracks your LeetCode and Codeforces streaks, and provides a full settings dashboard with Warm Ivory and Deep Charcoal themes. 100% free, open source, no analytics, runs entirely in your browser.
                         </p>
                     </details>
 
@@ -1065,9 +1067,9 @@
                     </details>
 
                     <details>
-                        <summary>How do I install Recap v1.0.0?</summary>
+                        <summary>How do I install Recap v1.1.0?</summary>
                         <p>
-                            Download <span class="code">Recap-v1.0.0.zip</span> from the button above, unzip it, open chrome://extensions, enable Developer mode, click Load unpacked and select the folder. See the <a href="installation.html">installation guide</a> for detailed steps.
+                            Download <span class="code">Recap-v1.1.0.zip</span> from the button above, unzip it, open chrome://extensions, enable Developer mode, click Load unpacked and select the folder. See the <a href="installation.html">installation guide</a> for detailed steps.
                         </p>
                     </details>
 
@@ -1086,9 +1088,16 @@
                     </details>
 
                     <details>
+                        <summary>Can I auto-post my LeetCode solutions to LinkedIn?</summary>
+                        <p>
+                            Yes! New in Recap v1.1.0: Automatically share accepted LeetCode solutions on LinkedIn with customizable post templates. You can also manually post from the Recap popup. Posts support variable templates (<code>{{number}}</code>, <code>{{title}}</code>, <code>{{difficulty}}</code>, etc.) and optional LeetCode screenshots. Set post visibility to Connections or Public.
+                        </p>
+                    </details>
+
+                    <details>
                         <summary>What data does Recap collect and where does it go?</summary>
                         <p>
-                            None. Recap has zero servers, zero analytics, and zero data collection. All data stays in your browser. Solutions are sent directly from your browser to GitHub's official API only. Your privacy is protected by design.
+                            None. Recap has zero servers, zero analytics, and zero data collection. All data stays in your browser. Solutions are sent directly from your browser to GitHub's official API, and LinkedIn posts go directly to LinkedIn's API. Your privacy is protected by design.
                         </p>
                     </details>
 
@@ -1119,8 +1128,8 @@
                     </p>
 
                     <a class="button button-primary"
-                        href="https://github.com/anshukumar2932/Recap/releases/download/v1.0.0/Recap-v1.0.0.zip">
-                        Download Recap
+                        href="https://github.com/anshukumar2932/Recap/releases/download/v1.1.0/Recap-v1.1.0.zip">
+                        Download Recap v1.1.0
                     </a>
                 </article>
 
@@ -1128,7 +1137,7 @@
         </section>
 
     </main>
-    <footer class="g-footer"><div class="g-bar"><span>© 2026 Recap. Keep your streak alive.</span><nav aria-label="Footer navigation"><a href="installation.html">Install</a><a href="troubleshooting.html">Help</a><a href="blog/index.html">Blog</a><a href="https://github.com/anshukumar2932/Recap">GitHub</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://buymeacoffee.com/anshukumar2932">Support</a></nav></div><p class="g-extra">Recap is a free, open-source Chrome extension for <a href="https://leetcode.com/problemset/">LeetCode Daily Challenge</a> reminders, automatic GitHub syncing and LinkedIn auto-posting.<br><a href="https://github.com/anshukumar2932">Anshu Kumar on GitHub</a> · <a href="https://www.linkedin.com/in/anshu-kumar-sde/">LinkedIn</a> · <a href="https://www.linkedin.com/company/recap-streak">Recap on LinkedIn</a></p></footer>
+    <footer class="g-footer"><div class="g-bar"><span>© 2026 Recap. Keep your streak alive.</span><nav aria-label="Footer navigation"><a href="installation.html">Install</a><a href="troubleshooting.html">Help</a><a href="blog/index.html">Blog</a><a href="https://github.com/anshukumar2932/Recap">GitHub</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://buymeacoffee.com/anshukumar2932">Support</a></nav></div><p class="g-extra">Recap is a free, open-source Chrome extension for <a href="https://leetcode.com/problemset/">LeetCode Daily Challenge</a> reminders, automatic GitHub syncing, and LinkedIn auto-posting.<br><a href="https://github.com/anshukumar2932">Anshu Kumar on GitHub</a> · <a href="https://www.linkedin.com/in/anshu-kumar-sde/">LinkedIn</a> · <a href="https://www.linkedin.com/company/recap-streak">Recap on LinkedIn</a></p></footer>
 <script src="assets/game.js"></script>
 <script src="assets/lap.js"></script>
 </body>

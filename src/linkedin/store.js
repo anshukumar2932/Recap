@@ -14,6 +14,7 @@ const DEFAULTS = {
   linkedinExpiresAt: 0, // ms since epoch; LinkedIn tokens last about 60 days
   linkedinMemberId: "",
   linkedinName: "",
+  linkedinAskFirst: true, // ask before an automatic post
   linkedinAutoPost: false, // off until the user turns it on
   linkedinVisibility: "CONNECTIONS", // or "PUBLIC"
   linkedinAttachScreenshot: false, // opt-in: attach a screenshot of the LeetCode tab

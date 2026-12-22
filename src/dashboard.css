@@ -230,3 +230,7 @@ body { min-width: 760px; }
     grid-template-columns: 1fr;
   }
 }
+
+.linkedin-drop { border-top: 1px solid rgba(128,128,128,.25); padding-top: 10px; }
+.linkedin-drop > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.linkedin-drop > :not(summary) { margin-top: 12px; }

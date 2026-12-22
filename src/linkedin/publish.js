@@ -17,6 +17,7 @@ const PROBLEM_WINDOW_MS = 24 * 60 * 60 * 1000; // one post per problem per day
 const QUEUE_MAX_AGE_MS = 6 * 60 * 60 * 1000; // "solved today" goes stale
 const MAX_ATTEMPTS = 4;
 const BACKOFF_MINUTES = [5, 15, 60];
+const NO_SCREENSHOT = "Not posted: the screenshot couldn't be taken. Keep the LeetCode problem tab open and try Post from the popup.";
 
 /**
  * Screenshot of the visible part of the active LeetCode problem tab, as a JPEG data URL.
@@ -110,6 +111,11 @@ async function run(id, deps) {
   const subKey = `sub:${id}`;
   if (state.linkedinPosted[subKey]) return { status: "skipped", reason: "Already posted" };
 
+  const { linkedinPending } = await chrome.storage.local.get({ linkedinPending: null });
+  if (!deps.confirmed && linkedinPending?.keys[0] === subKey) {
+    return { status: "skipped", reason: "Waiting for your confirmation" };
+  }
+
   const details = await deps.loadSubmission(id);
   if (details.statusCode !== ACCEPTED) return { status: "skipped", reason: "Not an accepted submission" };
   if (!deps.fresh(details)) return { status: "skipped", reason: "Not a fresh submission" };
@@ -123,6 +129,9 @@ async function run(id, deps) {
 
   // Taken now, while the result is still on screen (before the slower network calls below).
   let image = state.linkedinAttachScreenshot ? await deps.screenshot() : "";
+  if (state.linkedinAttachScreenshot && !image) {
+    return { status: "error", problem: title, error: NO_SCREENSHOT };
+  }
   if (image && state.linkedinStampScreenshot) {
     try {
       image = await deps.stamp(image);
@@ -152,7 +161,27 @@ async function run(id, deps) {
     attempts: 0,
   };
 
+  if (state.linkedinAskFirst && !deps.confirmed) {
+    await chrome.storage.local.set({ linkedinPending: job });
+    return { status: "skipped", pending: true, problem: job.problem };
+  }
   return attempt(job, state, deps);
+}
+
+/** Posts or discards the post that is waiting for the user's answer. */
+export async function resolvePending(post, overrides = {}) {
+  const deps = { ...defaultDeps, ...overrides };
+  const { linkedinPending: job } = await chrome.storage.local.get({ linkedinPending: null });
+  await chrome.storage.local.remove("linkedinPending");
+  if (!job || !post) return null;
+  if (deps.now() - job.createdAt > QUEUE_MAX_AGE_MS) {
+    return { status: "error", error: "Not posted: the request expired." };
+  }
+  const state = await getLinkedInState();
+  if (!state.linkedinAutoPost || !isConnected(state)) return null;
+  const result = await attempt(job, state, deps);
+  await saveLastPost({ at: deps.now(), status: result.status, problem: job.problem, error: result.error ?? null, authError: !!result.authError });
+  return result;
 }
 
 // One try at publishing a job. Failures that are worth retrying go to the queue.
@@ -160,15 +189,11 @@ async function attempt(job, state, deps) {
   // Reserve the keys first so a second trigger for the same submission can't double-post.
   await markPosted(job.keys, deps.now());
   try {
-    // A screenshot is a bonus: if only the image fails, the text post still goes out.
+    // If the image upload fails, stop here: no post without its screenshot.
     let imageUrn;
     if (job.image) {
-      try {
-        const blob = await deps.toBlob(job.image);
-        imageUrn = await deps.upload(state.linkedinToken, { memberId: state.linkedinMemberId, image: blob });
-      } catch (e) {
-        if (e.authError || e.retryable) throw e;
-      }
+      const blob = await deps.toBlob(job.image);
+      imageUrn = await deps.upload(state.linkedinToken, { memberId: state.linkedinMemberId, image: blob });
     }
     await deps.post(state.linkedinToken, {
       memberId: state.linkedinMemberId,
@@ -177,7 +202,7 @@ async function attempt(job, state, deps) {
       imageUrn,
       imageAlt: job.problem ? `LeetCode ${job.problem}, accepted` : "",
     });
-    return { status: "ok", problem: job.problem };
+    return { status: "ok", problem: job.problem, screenshotCaptured: !!imageUrn };
   } catch (error) {
     if (error.duplicate) return { status: "ok", problem: job.problem }; // it's already there
     if (error instanceof LinkedInError && error.retryable) {
@@ -271,6 +296,7 @@ export async function publishProblemBySlug(problemSlug, overrides = {}) {
         query: `query getProblem($titleSlug: String!) {
           question(titleSlug: $titleSlug) {
             questionId
+            questionFrontendId
             title
             titleSlug
             difficulty
@@ -297,6 +323,9 @@ export async function publishProblemBySlug(problemSlug, overrides = {}) {
     // Capture screenshot if enabled
     let image = state.linkedinAttachScreenshot ? await deps.screenshot() : "";
     const screenshotCaptured = !!image;
+    if (state.linkedinAttachScreenshot && !image) {
+      return { status: "error", problem: problem.title, error: NO_SCREENSHOT };
+    }
     if (image && state.linkedinStampScreenshot) {
       try {
         image = await deps.stamp(image);
@@ -305,7 +334,7 @@ export async function publishProblemBySlug(problemSlug, overrides = {}) {
       }
     }
 
-    const frontendId = problem.questionId;
+    const frontendId = problem.questionFrontendId || problem.questionId;
 
     // The solution link goes in only when the GitHub repo is public
     let repoUrl = "";
