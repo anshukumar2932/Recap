@@ -1,4 +1,4 @@
-# Recap v1.0.0 FAQ
+# Recap v1.1.0 FAQ
 
 ## What is Recap?
 

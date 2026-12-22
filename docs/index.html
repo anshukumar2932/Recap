@@ -7,12 +7,12 @@
     <!-- Google Search Console Verification -->
     <meta name="google-site-verification" content="u2S5C4INIvfRzTKC6qn7yi-tS3Tw_Ef3Cc7ccB3D0lU" />
 
-    <title>Recap v1.1.0 – LeetCode & LinkedIn Chrome Extension | Auto-Sync to GitHub & LinkedIn</title>
+    <title>LeetCode Reminder with GitHub &amp; LinkedIn Sync | Recap v1.1.0</title>
     
     <meta name="description"
-        content="Recap v1.1.0: Free Chrome extension for LeetCode daily reminders, automatic GitHub syncing, LinkedIn auto-posting of accepted solutions, and streak tracking for LeetCode & Codeforces.">
+        content="Free LeetCode reminder Chrome extension with daily challenge alerts, streak tracking, GitHub sync and optional LinkedIn auto-posting.">
     <meta name="author" content="Anshu Kumar">
-    <meta name="keywords" content="LeetCode GitHub sync Chrome extension, LeetCode streak tracker, Codeforces streak tracker, LeetHub alternative, auto commit LeetCode to GitHub, LeetCode daily challenge reminder, GitHub green squares, competitive programming tracker, DSA practice tool, free LeetCode automation">
+    <meta name="keywords" content="leetcode reminder, leetcode daily challenge reminder, leetcode streak tracker, leetcode to linkedin, leetcode github sync, leetcode chrome extension, codeforces streak">
     <meta name="application-name" content="Recap">
 
     <link rel="canonical" href="https://recap-streak.vercel.app/">
@@ -40,9 +40,9 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Recap">
     <meta property="og:locale" content="en_US">
-    <meta property="og:title" content="Recap v1.1.0 – LeetCode & LinkedIn Chrome Extension | Auto-Sync to GitHub & LinkedIn">
+    <meta property="og:title" content="LeetCode Reminder with GitHub &amp; LinkedIn Sync | Recap v1.1.0">
     <meta property="og:description"
-        content="Free Chrome extension that automatically pushes LeetCode solutions to GitHub, auto-posts to LinkedIn, tracks LeetCode & Codeforces streaks, sends smart daily reminders. Modern LeetHub alternative.">
+        content="Free LeetCode reminder Chrome extension with daily challenge alerts, streak tracking, GitHub sync and optional LinkedIn auto-posting.">
     <meta property="og:url" content="https://recap-streak.vercel.app/">
     <meta property="og:image" content="https://recap-streak.vercel.app/assets/recap-og.webp">
     <meta property="og:image:width" content="1200">
@@ -51,9 +51,9 @@
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Recap v1.1.0 – Auto-Sync LeetCode to GitHub & LinkedIn Chrome Extension">
+    <meta name="twitter:title" content="LeetCode Reminder with GitHub &amp; LinkedIn Sync | Recap v1.1.0">
     <meta name="twitter:description"
-        content="Free open-source Chrome extension: auto-commit LeetCode solutions to GitHub, auto-post to LinkedIn, track LeetCode & Codeforces streaks, smart daily reminders, dark mode. LeetHub alternative 2026.">
+        content="Free LeetCode reminder Chrome extension with daily challenge alerts, streak tracking, GitHub sync and optional LinkedIn auto-posting.">
     <meta name="twitter:image" content="https://recap-streak.vercel.app/assets/recap-og.webp">
     <meta name="twitter:image:alt" content="Recap Chrome extension for LeetCode Daily Challenge reminders">
 
@@ -839,7 +839,13 @@
     <main id="main-content">
 
         <!-- Hero -->
-        <section class="hero">
+        <section id="whats-new" class="section"><div class="container">
+<h2>New in Recap v1.1.0: LeetCode reminders, GitHub and LinkedIn</h2>
+<p><img src="assets/github.svg" alt="GitHub" width="28" height="28" style="background:#fff;border-radius:6px;padding:3px"> <img src="assets/linkedin.svg" alt="LinkedIn" width="28" height="28" style="background:#fff;border-radius:6px;padding:3px"></p>
+<ul><li>Daily Challenge reminders and streak tracking.</li><li>Accepted solutions committed to GitHub.</li><li>Optional LinkedIn auto-posting with your own post template.</li><li>Ask before posting, with Post and Skip buttons.</li><li>Optional screenshot with a QR mark.</li><li>Clear post history to post a deleted problem again.</li></ul>
+<p><a href="blog/linkedin-auto-post-leetcode.html">How to auto-post LeetCode solutions to LinkedIn</a></p>
+</div></section>
+<section class="hero">
             <div class="container hero-grid">
 
                 <div>
@@ -848,7 +854,7 @@
                     <h1>Push solutions to GitHub. Never miss a LeetCode Streak.</h1>
 
                     <p class="hero-text">
-                        Recap v1.0.0 is a free, open-source Chrome extension that automatically commits your accepted LeetCode solutions to GitHub, tracks your LeetCode and Codeforces daily streaks, sends smart reminders, and generates organized solution repositories. No tracking. No servers. 100% privacy-first.
+                        Recap v1.1.0 is a free, open-source Chrome extension that automatically commits your accepted LeetCode solutions to GitHub, tracks your LeetCode and Codeforces daily streaks, sends smart reminders, and generates organized solution repositories. No tracking. No servers. 100% privacy-first.
                     </p>
 
                     <div class="actions">
@@ -868,8 +874,8 @@
                 </div>
 
                 <figure class="screenshot-card">
-<div class="popup-swap"><img src="assets/popup-day-161.webp" alt="Recap popup v1.0.0 showing 161 day streak, LeetCode card, Codeforces card, GitHub integration card" width="417" height="473" ><img src="assets/popup-day-162.webp" alt="Recap popup v1.0.0 next day showing 162 day streak, today solved with GitHub sync confirmation" width="417" height="473" ></div>
-<figcaption>Recap v1.0.0: GitHub integration, new compact popup with Warm Ivory theme.</figcaption>
+<div class="popup-swap"><img src="assets/popup-day-161.webp" alt="Recap popup v1.1.0 showing 161 day streak, LeetCode card, Codeforces card, GitHub integration card" width="417" height="473" ><img src="assets/popup-day-162.webp" alt="Recap popup v1.1.0 next day showing 162 day streak, today solved with GitHub sync confirmation" width="417" height="473" ></div>
+<figcaption>Recap v1.1.0: GitHub integration, new compact popup with Warm Ivory theme.</figcaption>
 </figure>
 
             </div>
@@ -879,7 +885,7 @@
         <section>
             <div class="container streak-layout">
                 <div class="section-heading">
-                    <h2>What is Recap v1.0.0?</h2>
+                    <h2>What is Recap v1.1.0?</h2>
                     <p>
                         Recap commits your accepted LeetCode solutions directly to your GitHub repository, auto-posts them to LinkedIn, reminds you about the Daily Challenge at your chosen time, and tracks your streaks across LeetCode and Codeforces. New Warm Ivory and Deep Charcoal themes, full settings dashboard, and reliable GitHub & LinkedIn integration with one-click authentication.
                     </p>
@@ -955,7 +961,7 @@
                     <h2>Settings Dashboard & GitHub Integration</h2>
                     <p>Configure reminders, connect GitHub with one-click sign-in, choose your theme and manage integrations. All settings persist in your browser. No data sent to servers.</p>
                 </div>
-                <figure class="screenshot-card"><img src="assets/settings.webp" alt="Recap v1.0.0 settings dashboard showing General, Integrations with GitHub, Appearance themes (Warm Ivory and Deep Charcoal), and About sections" width="1276" height="916" loading="lazy"></figure>
+                <figure class="screenshot-card"><img src="assets/settings.webp" alt="Recap v1.1.0 settings dashboard showing General, Integrations with GitHub, Appearance themes (Warm Ivory and Deep Charcoal), and About sections" width="1276" height="916" loading="lazy"></figure>
             </div>
         </section>
 
@@ -977,7 +983,7 @@
                         <div>
                             <h3>Install Recap Chrome Extension</h3>
                             <p>
-                                Download Recap v1.0.0 from GitHub Releases and load it as an unpacked extension via chrome://extensions in under 2 minutes.
+                                Download Recap v1.1.0 from GitHub Releases and load it as an unpacked extension via chrome://extensions in under 2 minutes.
                             </p>
                         </div>
                     </article>
