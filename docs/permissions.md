@@ -16,6 +16,7 @@ Recap requests only what its features need. Keep this table in sync with `public
 | `notifications` | Show reminder notifications |
 | `webNavigation`, `webRequest` | Detect when you submit a solution on LeetCode so it can be committed right away |
 | `clipboardWrite` | Copy the GitHub sign-in code for you |
+| `<all_urls>` (optional) | Requested only when you turn on screenshots, so automatic posts can capture the LeetCode tab |
 | `activeTab` | Take the optional screenshot of the LeetCode tab for a LinkedIn post |
 
 Recap does **not** request `identity`, access to all of `github.com` or `linkedin.com`, or access to every `workers.dev` site. `tests/manifest.test.mjs` fails if a broader permission is added by accident.

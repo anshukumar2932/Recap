@@ -7,6 +7,7 @@ globalThis.chrome = {
     local: {
       async get(d) { const o = { ...d }; for (const k of Object.keys(d)) if (k in store) o[k] = store[k]; return o; },
       async set(v) { Object.assign(store, JSON.parse(JSON.stringify(v))); },
+      async remove(k) { delete store[k]; },
     },
   },
   alarms: { create() {} },
@@ -18,7 +19,7 @@ const { DEFAULT_TEMPLATE } = await import("../src/linkedin/store.js");
 
 const reset = (v = {}) => {
   for (const k of Object.keys(store)) delete store[k];
-  Object.assign(store, { linkedinToken: "tok", linkedinMemberId: "abc", linkedinAutoPost: true, linkedinTemplate: DEFAULT_TEMPLATE, ...v });
+  Object.assign(store, { linkedinToken: "tok", linkedinMemberId: "abc", linkedinAutoPost: true, linkedinAskFirst: false, linkedinTemplate: DEFAULT_TEMPLATE, ...v });
 };
 const details = {
   statusCode: 10, timestamp: Math.floor(Date.now() / 1000), lang: { name: "python3", verboseName: "Python3" },
@@ -67,22 +68,34 @@ test("screenshot is attached only when the setting is on", async () => {
   assert.equal(seen.imageUrn, "urn:li:image:1");
 });
 
-test("no screenshot available -> plain text post", async () => {
+test("no screenshot available -> nothing is posted", async () => {
   let seen;
   reset({ linkedinAttachScreenshot: true });
   await publishAccepted(3, deps({ screenshot: async () => "", post: async (t, p) => { seen = p; return ""; } }));
-  assert.equal(seen.imageUrn, undefined);
+  assert.equal(seen, undefined);
 });
 
-test("a failed image upload still publishes the text", async () => {
+test("a failed image upload posts nothing", async () => {
   let seen;
   reset({ linkedinAttachScreenshot: true });
   const r = await publishAccepted(4, deps({
     upload: async () => { throw new LinkedInError("bad image", { status: 400 }); },
     post: async (t, p) => { seen = p; return ""; },
   }));
-  assert.equal(r.status, "ok");
-  assert.equal(seen.imageUrn, undefined);
+  assert.equal(r.status, "error");
+  assert.equal(seen, undefined);
+});
+
+test("ask first: nothing is posted until confirmed", async () => {
+  let posts = 0;
+  reset({ linkedinAskFirst: true });
+  const d = deps({ post: async () => { posts++; return ""; } });
+  const r = await publishAccepted(9, d);
+  assert.equal(r.pending, true);
+  assert.equal(posts, 0);
+  const { resolvePending } = await import("../src/linkedin/publish.js");
+  assert.equal((await resolvePending(true, d)).status, "ok");
+  assert.equal(posts, 1);
 });
 
 const { qrMatrix, badgeLayout } = await import("../src/linkedin/stamp.js");

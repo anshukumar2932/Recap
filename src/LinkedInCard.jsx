@@ -34,6 +34,7 @@ export default function LinkedInCard({ state, reload }) {
   const [submissionStatus, setSubmissionStatus] = useState(null);
   const [problemSlug, setProblemSlug] = useState(null);
   const [posting, setPosting] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState(null); // { kind: "success" | "warn" | "danger", text }
 
   useEffect(() => {
@@ -66,7 +67,7 @@ export default function LinkedInCard({ state, reload }) {
     }
     
     // Use submissionId if on a submission page, otherwise use problemSlug
-    const params = submissionId 
+    const params = submissionId && submissionStatus
       ? { type: "linkedin-post-current", submissionId }
       : { type: "linkedin-post-current", problemSlug };
     
@@ -142,9 +143,13 @@ export default function LinkedInCard({ state, reload }) {
             )}
           </div>
           <div style={{ display: "flex", gap: 6 }}>
-            {submissionId && submissionStatus && !expired && (
-              <Button icon={RefreshCw} busy={posting} onClick={postNow}>
-                {posting ? "Posting…" : "Post this submission"}
+            {(problemSlug || (submissionId && submissionStatus)) && !expired && (
+              <Button icon={RefreshCw} busy={posting} onClick={() => {
+                if (!confirming) return setConfirming(true);
+                setConfirming(false);
+                postNow();
+              }}>
+                {posting ? "Posting…" : confirming ? "Confirm: post to LinkedIn" : "Post to LinkedIn"}
               </Button>
             )}
           </div>

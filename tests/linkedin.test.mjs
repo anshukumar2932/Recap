@@ -30,7 +30,7 @@ const reset = (values = {}) => {
   Object.assign(store, {
     linkedinToken: "tok",
     linkedinMemberId: "abc123",
-    linkedinAutoPost: true,
+    linkedinAutoPost: true, linkedinAskFirst: false,
     linkedinTemplate: DEFAULT_TEMPLATE,
     ...values,
   });

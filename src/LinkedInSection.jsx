@@ -53,6 +53,10 @@ export default function LinkedInSection({ notify }) {
 
   const toggleScreenshot = async (on) => {
     try {
+      if (on && !(await chrome.permissions.request({ origins: ["<all_urls>"] }))) {
+        notify("error", "Screenshots need that permission, so they stay off.");
+        return;
+      }
       await save({ linkedinAttachScreenshot: on }, on ? "Screenshots on" : "Screenshots off");
     } catch (e) {
       notify("error", `Couldn't change the screenshot setting: ${e.message}`);
@@ -66,6 +70,7 @@ export default function LinkedInSection({ notify }) {
       "linkedinMemberId",
       "linkedinName",
       "linkedinQueue",
+      "linkedinPending",
     ]);
     await chrome.storage.local.set({ linkedinAutoPost: false });
     notify("success", "LinkedIn disconnected");
@@ -146,6 +151,19 @@ export default function LinkedInSection({ notify }) {
 
           <div className="db-switch-row">
             <div>
+              <div className="db-row-title">Ask before posting</div>
+              <div className="db-row-desc">Shows a Post or Skip notification first.</div>
+            </div>
+            <Switch
+              id="linkedinAskFirst"
+              label="Ask for confirmation before posting to LinkedIn"
+              checked={state.linkedinAskFirst}
+              onChange={(v) => save({ linkedinAskFirst: v })}
+            />
+          </div>
+
+          <div className="db-switch-row">
+            <div>
               <div className="db-row-title">Post visibility</div>
               <div className="db-row-desc">Who sees your posts on LinkedIn.</div>
             </div>
@@ -176,36 +194,11 @@ export default function LinkedInSection({ notify }) {
             />
           </div>
 
-          <div className="db-switch-row">
-            <div>
-              <div className="db-row-title">Add a Recap QR mark</div>
-              <div className="db-row-desc">
-                Puts a small "Posted by Recap" badge with a QR code to the website on the screenshot.
-              </div>
-            </div>
-            <Switch
-              id="linkedinStampScreenshot"
-              label="Add a Posted by Recap badge with a QR code to the screenshot"
-              checked={state.linkedinStampScreenshot}
-              disabled={!state.linkedinAttachScreenshot}
-              onChange={(v) => save({ linkedinStampScreenshot: v })}
-            />
-          </div>
 
-          <div className="db-switch-row">
-            <div>
-              <div className="db-row-title">Include GitHub link</div>
-              <div className="db-row-desc">Link to your public repository in posts.</div>
-            </div>
-            <Switch
-              id="linkedinIncludeRepo"
-              label="Include a link to the public GitHub repository"
-              checked={state.linkedinIncludeRepo}
-              onChange={(v) => save({ linkedinIncludeRepo: v })}
-            />
-          </div>
         </div>
 
+        <details className="linkedin-drop">
+          <summary>Edit post</summary>
         <div className="linkedin-composer">
           {/* LEFT: TEMPLATE EDITOR */}
           <div className="linkedin-editor">
@@ -298,6 +291,55 @@ export default function LinkedInSection({ notify }) {
             </div>
           </div>
         </div>
+        </details>
+
+        <details className="linkedin-drop">
+          <summary>Advanced</summary>
+          <div className="db-switch-row">
+            <div>
+              <div className="db-row-title">Add a Recap QR mark</div>
+              <div className="db-row-desc">
+                Puts a small "Posted by Recap" badge with a QR code to the website on the screenshot.
+              </div>
+            </div>
+            <Switch
+              id="linkedinStampScreenshot"
+              label="Add a Posted by Recap badge with a QR code to the screenshot"
+              checked={state.linkedinStampScreenshot}
+              disabled={!state.linkedinAttachScreenshot}
+              onChange={(v) => save({ linkedinStampScreenshot: v })}
+            />
+          </div>
+          <div className="db-switch-row">
+            <div>
+              <div className="db-row-title">Include GitHub link</div>
+              <div className="db-row-desc">Link to your public repository in posts.</div>
+            </div>
+            <Switch
+              id="linkedinIncludeRepo"
+              label="Include a link to the public GitHub repository"
+              checked={state.linkedinIncludeRepo}
+              onChange={(v) => save({ linkedinIncludeRepo: v })}
+            />
+          </div>
+          <div className="db-switch-row">
+            <div>
+              <div className="db-row-title">Post history</div>
+              <div className="db-row-desc">Clear it to post a deleted problem again.</div>
+            </div>
+            <Button variant="ghost" className="danger" onClick={async () => {
+              await chrome.storage.local.remove(["linkedinPosted", "linkedinQueue", "linkedinPending", "linkedinLastPost"]);
+              notify("success", "Post history cleared");
+              reload();
+            }}>Clear history</Button>
+          </div>
+      {isClientIdConfigured() && (
+        <div className="rc-muted" style={{ fontSize: 11 }}>
+          Redirect: <code>{redirectUri()}</code>{" "}
+          <Button variant="ghost" icon={Copy} onClick={copyRedirect}>Copy</Button>
+        </div>
+      )}
+        </details>
       </div>
 
       {!connected && !isConfigured() && (
@@ -329,12 +371,6 @@ export default function LinkedInSection({ notify }) {
         )}
       </div>
 
-      {isClientIdConfigured() && (
-        <div className="rc-muted" style={{ fontSize: 11 }}>
-          Redirect: <code>{redirectUri()}</code>{" "}
-          <Button variant="ghost" icon={Copy} onClick={copyRedirect}>Copy</Button>
-        </div>
-      )}
     </section>
   );
 }
