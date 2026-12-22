@@ -756,3 +756,29 @@ footer {
 
 :root{--ac:#137a3a;--ac-hover:#0e602d;--on-ac:#fff}
 @media(prefers-color-scheme:dark){:root{--ac:#4cd97b;--ac-hover:#7ae6a0;--on-ac:#06210f}}
+
+/* Brand Logo Links */
+.brand-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.brand-logo:hover {
+    background: var(--surface-hover);
+    border-color: var(--ac);
+    transform: translateY(-2px);
+}
+
+.brand-logo img {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
