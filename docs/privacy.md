@@ -16,6 +16,8 @@ Your accepted solutions are committed with your performance metrics in the commi
 
 All settings, tokens, authentication data and cached results are stored locally in your browser using Chrome's extension storage API. The extension has no analytics and no tracking. Data is sent only to LeetCode, Codeforces and GitHub, as described above.
 
+A short activity log (LinkedIn and GitHub results, at most 5 KB) is also stored locally. You can read or clear it in Settings.
+
 You can clear all stored data by uninstalling the extension or manually in Chrome Settings / Privacy / Clear browsing data.
 
 ## Permissions

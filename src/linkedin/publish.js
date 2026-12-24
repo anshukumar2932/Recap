@@ -17,19 +17,50 @@ const PROBLEM_WINDOW_MS = 24 * 60 * 60 * 1000; // one post per problem per day
 const QUEUE_MAX_AGE_MS = 6 * 60 * 60 * 1000; // "solved today" goes stale
 const MAX_ATTEMPTS = 4;
 const BACKOFF_MINUTES = [5, 15, 60];
-const NO_SCREENSHOT = "Not posted: the screenshot couldn't be taken. Keep the LeetCode problem tab open and try Post from the popup.";
+const noScreenshot = (reason) =>
+  `Not posted: the screenshot couldn't be taken${reason ? ` because ${reason}` : ""}. Keep the LeetCode problem tab in front and try Post from the popup.`;
+
+const hostOf = (url) => {
+  try {
+    return new URL(url).hostname || "a browser page";
+  } catch (e) {
+    return "another page";
+  }
+};
 
 /**
  * Screenshot of the visible part of the active LeetCode problem tab, as a JPEG data URL.
  * Resolves to "" when it can't be taken safely (permission not granted, or the active tab
  * isn't a LeetCode problem page), so a post never contains some other page.
+ * onFail receives the reason in words.
  */
-export async function captureProblemTab() {
+export async function captureProblemTab(onFail = () => {}) {
   try {
-    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-    if (!tab || !/^https:\/\/leetcode\.com\/problems\//.test(tab.url || "")) return "";
-    return await chrome.tabs.captureVisibleTab(tab.windowId, { format: "jpeg", quality: 80 });
+    for (let tries = 1; ; tries++) {
+      // looked up on every try, so a retry never captures a tab the user has since switched to
+      const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+      if (!tab) {
+        onFail("no active tab was found in the last used window");
+        return "";
+      }
+      if (!/^https:\/\/leetcode\.com\/problems\//.test(tab.url || "")) {
+        const where = tab.url ? `on ${hostOf(tab.url)}` : "not a LeetCode page";
+        onFail(`the tab in front was ${where}${tab.url ? ", not a LeetCode problem page" : ""}`);
+        return "";
+      }
+      try {
+        return await chrome.tabs.captureVisibleTab(tab.windowId, { format: "jpeg", quality: 80 });
+      } catch (e) {
+        if (tries >= 2) throw e;
+        await new Promise((resolve) => setTimeout(resolve, 700)); // e.g. a tab was being dragged
+      }
+    }
   } catch (e) {
+    const message = e?.message || String(e);
+    const hint = /all_urls|activeTab|permission/i.test(message)
+      ? " (turn \"Attach a screenshot\" off and on again in Settings to grant access)"
+      : "";
+    onFail(`Chrome refused: ${message.replace(/\.$/, "")}${hint}`);
     return "";
   }
 }
@@ -128,9 +159,10 @@ async function run(id, deps) {
   }
 
   // Taken now, while the result is still on screen (before the slower network calls below).
-  let image = state.linkedinAttachScreenshot ? await deps.screenshot() : "";
+  let why = "";
+  let image = state.linkedinAttachScreenshot ? await deps.screenshot((reason) => (why = reason)) : "";
   if (state.linkedinAttachScreenshot && !image) {
-    return { status: "error", problem: title, error: NO_SCREENSHOT };
+    return { status: "error", problem: title, error: noScreenshot(why) };
   }
   if (image && state.linkedinStampScreenshot) {
     try {
@@ -321,10 +353,11 @@ export async function publishProblemBySlug(problemSlug, overrides = {}) {
     }
 
     // Capture screenshot if enabled
-    let image = state.linkedinAttachScreenshot ? await deps.screenshot() : "";
+    let why = "";
+    let image = state.linkedinAttachScreenshot ? await deps.screenshot((reason) => (why = reason)) : "";
     const screenshotCaptured = !!image;
     if (state.linkedinAttachScreenshot && !image) {
-      return { status: "error", problem: problem.title, error: NO_SCREENSHOT };
+      return { status: "error", problem: problem.title, error: noScreenshot(why) };
     }
     if (image && state.linkedinStampScreenshot) {
       try {

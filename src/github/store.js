@@ -1,5 +1,6 @@
 // Everything GitHub-related lives in chrome.storage.local under githubXxx keys.
 const DEFAULTS = {
+  githubScopeNoticeDismissed: false,
   githubToken: "",
   githubScope: "", // scope requested at sign-in; empty = signed in before this was recorded
   githubUser: "",

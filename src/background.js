@@ -1,6 +1,7 @@
 import { fetchCodeforcesStreak } from "./codeforces";
 import { fetchLeetCodeSnapshot, getCookie, isSnapshotCurrent } from "./leetcode";
 import { syncSubmission } from "./github/sync";
+import { addLog } from "./log";
 import { flushQueue, publishAccepted, publishProblemBySlug, resolvePending, RETRY_ALARM as LINKEDIN_RETRY_ALARM } from "./linkedin/publish";
 
 const LEETCODE_ALARM = "Leetcode-Reminder";
@@ -255,6 +256,9 @@ async function runSubmission(submissionId, manual) {
   const result = await syncSubmission(submissionId, { manual });
   const settings = await getSettings();
 
+  if (result.status === "error") await addLog(`GitHub error: ${result.error}`);
+  else if (result.status === "ok" && result.changed.length > 0) await addLog(`GitHub ok: ${result.problem}`);
+
   if (result.accepted && settings.notificationsEnabled) {
     const { githubNudgeAt = 0 } = await chrome.storage.local.get("githubNudgeAt");
     if (Date.now() - githubNudgeAt > NUDGE_EVERY_MS) {
@@ -313,6 +317,8 @@ async function runSubmission(submissionId, manual) {
 const AUTH_NUDGE_KEY = "linkedinAuthNudgeAt";
 
 async function notifyLinkedIn(result, settings) {
+  const outcome = result.pending ? "waiting for your confirmation" : result.status;
+  await addLog(`LinkedIn ${outcome}: ${[result.problem, result.error || result.reason].filter(Boolean).join(" - ")}`);
   if (result.pending) {
     await createNotification("linkedin-confirm", {
       type: "basic",

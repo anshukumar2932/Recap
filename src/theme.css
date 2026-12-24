@@ -78,13 +78,11 @@ code { font-family: var(--font-mono); font-size: 11px; background: var(--elev); 
 @media (prefers-reduced-motion: reduce) { .rc-spin { animation: none; } * { scroll-behavior: auto !important; } }
 
 /* buttons */
-.rc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--panel); color: var(--text); font-size: 12px; cursor: pointer; white-space: nowrap; }
-.rc-btn:hover:not(:disabled) { background: var(--elev); text-decoration: none; }
+.rc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--panel); color: var(--text); font-size: 12px; cursor: pointer; white-space: nowrap; }.rc-btn:hover:not(:disabled) { background: var(--elev); text-decoration: none; }
 .rc-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .rc-btn.primary { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
 .rc-btn.primary:hover:not(:disabled) { filter: brightness(1.1); background: var(--blue); }
-.rc-btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
-.rc-btn.ghost:hover:not(:disabled) { background: var(--elev); color: var(--text); }
+.rc-btn.ghost { background: transparent; border-color: var(--line-strong); color: var(--muted); }.rc-btn.ghost:hover:not(:disabled) { background: var(--elev); color: var(--text); }
 .rc-btn.danger { color: var(--red); }
 .rc-btn.icon { width: 28px; padding: 0; }
 

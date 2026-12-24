@@ -37,6 +37,7 @@ export default function GitHubSection({ notify }) {
   const [repoInput, setRepoInput] = useState("leetcode-solutions");
   const [access, setAccess] = useState("public"); // "public" = public_repo, "private" = repo
   const abortRef = useRef(null);
+  const [noticeClosed, setNoticeClosed] = useState(false); // closed until Settings is reopened
 
   const reload = () => getGitHubState().then(setState);
 
@@ -160,7 +161,7 @@ export default function GitHubSection({ notify }) {
   };
 
   const disconnect = async () => {
-    await chrome.storage.local.remove(["githubToken", "githubUser", "githubRepo", "githubScope"]);
+    await chrome.storage.local.remove(["githubToken", "githubUser", "githubRepo", "githubScope", "githubScopeNoticeDismissed"]);
     setError("");
     notify("success", "GitHub disconnected");
     reload();
@@ -183,9 +184,17 @@ export default function GitHubSection({ notify }) {
     reload();
   };
 
+  const setNoticeDismissed = async (dismissed) => {
+    await chrome.storage.local.set({ githubScopeNoticeDismissed: dismissed });
+    setNoticeClosed(false);
+    reload();
+  };
+
   if (!state) return null;
 
   const connected = !!state.githubToken;
+  const broadAccess = connected && state.githubScope !== GITHUB_SCOPE_PUBLIC;
+  const noticeHidden = noticeClosed || state.githubScopeNoticeDismissed;
   const counts = countStats(state.githubStats?.problems);
   const linked = connected && !!state.githubRepo;
   const loginRejected = connected && !!state.githubLastSync?.authError;
@@ -225,6 +234,20 @@ export default function GitHubSection({ notify }) {
             )}
           </span>
         </div>
+        {connected && (
+          <div>
+            <span>Access</span>
+            <span>
+              {broadAccess ? "Public and private repos" : "Public repos only"}
+              {broadAccess && noticeHidden && (
+                <>
+                  {" "}
+                  <Button variant="ghost" onClick={() => setNoticeDismissed(false)}>Details</Button>
+                </>
+              )}
+            </span>
+          </div>
+        )}
         {linked && (
           <div>
             <span>Solved</span>
@@ -298,12 +321,18 @@ export default function GitHubSection({ notify }) {
         </div>
       )}
 
-      {connected && state.githubScope !== GITHUB_SCOPE_PUBLIC && (
+      {broadAccess && !noticeHidden && (
         <div className="db-note warn" style={{ margin: 0 }}>
-          This login can access all of your private repositories. If your solutions repo is public, switch to
-          public-only access, then revoke the old login at github.com/settings/applications.
-          <div style={{ marginTop: 6 }}>
+          Kindly note: this login can access all of your private repositories. If your solutions repo is public,
+          switch to public-only access, then revoke the old login at{" "}
+          <a href="https://github.com/settings/applications" target="_blank" rel="noreferrer">
+            github.com/settings/applications
+          </a>
+          .
+          <div style={{ marginTop: 6, display: "flex", gap: 6, flexWrap: "wrap" }}>
             <Button disabled={!!busy} onClick={() => reconnect("public")}>Switch to public-only</Button>
+            <Button variant="ghost" onClick={() => setNoticeClosed(true)}>Close</Button>
+            <Button variant="ghost" onClick={() => setNoticeDismissed(true)}>Don't remind me again</Button>
           </div>
         </div>
       )}
