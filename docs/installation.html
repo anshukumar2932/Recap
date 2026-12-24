@@ -146,11 +146,9 @@ npm run build</code></pre>
                 <h2 id="linkedin-heading">Setting Up LinkedIn Auto-Posting</h2>
                 <p>New in Recap v1.1.0: Automatically share your accepted LeetCode solutions on LinkedIn. To set up LinkedIn integration:</p>
                 <ol class="install-steps">
-                    <li><strong>Create a LinkedIn App.</strong> Go to <a href="https://www.linkedin.com/developers/apps">LinkedIn Developers</a> and create a new application.</li>
-                    <li><strong>Get your Client ID.</strong> From your LinkedIn app, copy the Client ID.</li>
-                    <li><strong>Configure Recap.</strong> Open the Recap Settings, go to the LinkedIn section, and paste your Client ID.</li>
-                    <li><strong>Set up Cloudflare Worker (optional).</strong> For enhanced security with server-side OAuth handling, see the <a href="https://github.com/anshukumar2932/Recap/blob/main/worker/DEPLOYMENT.md">Worker deployment guide</a>.</li>
-                    <li><strong>Connect Your LinkedIn Account.</strong> Click "Connect with LinkedIn" in Recap Settings. Authorize access to your profile.</li>
+                    <li><strong>Connect to LinkedIn.</strong> Open the Recap Settings and go to the LinkedIn section.</li>
+                    <li><strong>Click "Connect with LinkedIn".</strong> You'll be redirected to LinkedIn to authorize Recap to post on your behalf.</li>
+                    <li><strong>Authorize Access.</strong> Sign in and grant Recap permission to access your profile and posting capabilities.</li>
                     <li><strong>Customize Post Settings.</strong> Choose post visibility (Connections or Public), customize your post template, and select whether to attach LeetCode problem screenshots.</li>
                     <li><strong>Enable Auto-Posting.</strong> Turn on "Auto-post to LinkedIn" to share your solved problems automatically.</li>
                 </ol>
@@ -163,11 +161,12 @@ npm run build</code></pre>
                     <li>Post visibility: Choose whether connections only or everyone can see your posts</li>
                     <li>One-time tokens: LinkedIn credentials are never stored in your browser; Recap uses secure one-time redemption codes</li>
                 </ul>
-                <p><strong>LinkedIn App Configuration:</strong></p>
+                <p><strong>How LinkedIn Integration Works:</strong></p>
                 <ul>
-                    <li>Redirect URL: <code>https://recap-streak.vercel.app/linkedin</code></li>
-                    <li>Required permissions: <code>openid profile w_member_social</code></li>
-                    <li>Client Secret: Stored securely in Cloudflare, never exposed</li>
+                    <li>Recap uses secure OAuth 2.0 authentication with LinkedIn</li>
+                    <li>Your LinkedIn password is never stored or shared</li>
+                    <li>Sessions are managed securely through Cloudflare Workers</li>
+                    <li>You can revoke Recap's access anytime from your LinkedIn settings</li>
                 </ul>
             </section>
 
