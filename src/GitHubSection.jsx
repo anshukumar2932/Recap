@@ -161,7 +161,11 @@ export default function GitHubSection({ notify }) {
   };
 
   const disconnect = async () => {
+<<<<<<< HEAD
     await chrome.storage.local.remove(["githubToken", "githubUser", "githubRepo", "githubScope", "githubScopeNoticeDismissed"]);
+=======
+    await chrome.storage.local.remove(["githubToken", "githubUser", "githubRepo", "githubScope"]);
+>>>>>>> origin/main
     setError("");
     notify("success", "GitHub disconnected");
     reload();
@@ -181,12 +185,15 @@ export default function GitHubSection({ notify }) {
   const setAutoSync = async (checked) => {
     await chrome.storage.local.set({ githubAutoSync: checked });
     notify("success", checked ? "Automatic commits on" : "Automatic commits off");
+<<<<<<< HEAD
     reload();
   };
 
   const setNoticeDismissed = async (dismissed) => {
     await chrome.storage.local.set({ githubScopeNoticeDismissed: dismissed });
     setNoticeClosed(false);
+=======
+>>>>>>> origin/main
     reload();
   };
 
@@ -234,6 +241,7 @@ export default function GitHubSection({ notify }) {
             )}
           </span>
         </div>
+<<<<<<< HEAD
         {connected && (
           <div>
             <span>Access</span>
@@ -248,6 +256,8 @@ export default function GitHubSection({ notify }) {
             </span>
           </div>
         )}
+=======
+>>>>>>> origin/main
         {linked && (
           <div>
             <span>Solved</span>
@@ -321,6 +331,7 @@ export default function GitHubSection({ notify }) {
         </div>
       )}
 
+<<<<<<< HEAD
       {broadAccess && !noticeHidden && (
         <div className="db-note warn" style={{ margin: 0 }}>
           Kindly note: this login can access all of your private repositories. If your solutions repo is public,
@@ -333,6 +344,14 @@ export default function GitHubSection({ notify }) {
             <Button disabled={!!busy} onClick={() => reconnect("public")}>Switch to public-only</Button>
             <Button variant="ghost" onClick={() => setNoticeClosed(true)}>Close</Button>
             <Button variant="ghost" onClick={() => setNoticeDismissed(true)}>Don't remind me again</Button>
+=======
+      {connected && state.githubScope !== GITHUB_SCOPE_PUBLIC && (
+        <div className="db-note warn" style={{ margin: 0 }}>
+          This login can access all of your private repositories. If your solutions repo is public, switch to
+          public-only access, then revoke the old login at github.com/settings/applications.
+          <div style={{ marginTop: 6 }}>
+            <Button disabled={!!busy} onClick={() => reconnect("public")}>Switch to public-only</Button>
+>>>>>>> origin/main
           </div>
         </div>
       )}

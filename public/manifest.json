@@ -1,7 +1,11 @@
 {
   "name": "Daily-Challenge Reminder",
   "description": "Reminds you to complete the LeetCode Daily Challenge, tracks your streaks and commits accepted solutions to GitHub",
+<<<<<<< HEAD
   "version": "1.2.0",
+=======
+  "version": "1.1.0",
+>>>>>>> origin/main
   "manifest_version": 3,
   "options_page": "settings.html",
   "background": {

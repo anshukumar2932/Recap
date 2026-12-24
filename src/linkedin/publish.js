@@ -17,6 +17,7 @@ const PROBLEM_WINDOW_MS = 24 * 60 * 60 * 1000; // one post per problem per day
 const QUEUE_MAX_AGE_MS = 6 * 60 * 60 * 1000; // "solved today" goes stale
 const MAX_ATTEMPTS = 4;
 const BACKOFF_MINUTES = [5, 15, 60];
+<<<<<<< HEAD
 const noScreenshot = (reason) =>
   `Not posted: the screenshot couldn't be taken${reason ? ` because ${reason}` : ""}. Keep the LeetCode problem tab in front and try Post from the popup.`;
 
@@ -27,11 +28,15 @@ const hostOf = (url) => {
     return "another page";
   }
 };
+=======
+const NO_SCREENSHOT = "Not posted: the screenshot couldn't be taken. Keep the LeetCode problem tab open and try Post from the popup.";
+>>>>>>> origin/main
 
 /**
  * Screenshot of the visible part of the active LeetCode problem tab, as a JPEG data URL.
  * Resolves to "" when it can't be taken safely (permission not granted, or the active tab
  * isn't a LeetCode problem page), so a post never contains some other page.
+<<<<<<< HEAD
  * onFail receives the reason in words.
  */
 export async function captureProblemTab(onFail = () => {}) {
@@ -61,6 +66,15 @@ export async function captureProblemTab(onFail = () => {}) {
       ? " (turn \"Attach a screenshot\" off and on again in Settings to grant access)"
       : "";
     onFail(`Chrome refused: ${message.replace(/\.$/, "")}${hint}`);
+=======
+ */
+export async function captureProblemTab() {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    if (!tab || !/^https:\/\/leetcode\.com\/problems\//.test(tab.url || "")) return "";
+    return await chrome.tabs.captureVisibleTab(tab.windowId, { format: "jpeg", quality: 80 });
+  } catch (e) {
+>>>>>>> origin/main
     return "";
   }
 }
@@ -159,10 +173,16 @@ async function run(id, deps) {
   }
 
   // Taken now, while the result is still on screen (before the slower network calls below).
+<<<<<<< HEAD
   let why = "";
   let image = state.linkedinAttachScreenshot ? await deps.screenshot((reason) => (why = reason)) : "";
   if (state.linkedinAttachScreenshot && !image) {
     return { status: "error", problem: title, error: noScreenshot(why) };
+=======
+  let image = state.linkedinAttachScreenshot ? await deps.screenshot() : "";
+  if (state.linkedinAttachScreenshot && !image) {
+    return { status: "error", problem: title, error: NO_SCREENSHOT };
+>>>>>>> origin/main
   }
   if (image && state.linkedinStampScreenshot) {
     try {
@@ -353,11 +373,18 @@ export async function publishProblemBySlug(problemSlug, overrides = {}) {
     }
 
     // Capture screenshot if enabled
+<<<<<<< HEAD
     let why = "";
     let image = state.linkedinAttachScreenshot ? await deps.screenshot((reason) => (why = reason)) : "";
     const screenshotCaptured = !!image;
     if (state.linkedinAttachScreenshot && !image) {
       return { status: "error", problem: problem.title, error: noScreenshot(why) };
+=======
+    let image = state.linkedinAttachScreenshot ? await deps.screenshot() : "";
+    const screenshotCaptured = !!image;
+    if (state.linkedinAttachScreenshot && !image) {
+      return { status: "error", problem: problem.title, error: NO_SCREENSHOT };
+>>>>>>> origin/main
     }
     if (image && state.linkedinStampScreenshot) {
       try {
