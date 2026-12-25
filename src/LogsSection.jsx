@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Copy, Trash2 } from "lucide-react";
+import { ChevronDown, Copy, ScrollText, Trash2 } from "lucide-react";
 
-import { Button } from "./ui.jsx";
+import { Button, Chip } from "./ui.jsx";
 import { LOG_KEY, MAX_LOG_BYTES } from "./log.js";
 
 const SAVE_DELAY_MS = 500;
@@ -83,9 +83,14 @@ export default function LogsSection({ notify }) {
   };
 
   return (
-    <details className="db-panel" style={{ padding: 14 }}>
-      <summary style={{ cursor: "pointer" }}>Activity log</summary>
-      <div style={{ display: "grid", gap: 10, marginTop: 10 }}>
+    <details className="db-panel db-logs">
+      <summary>
+        <ScrollText size={14} aria-hidden="true" />
+        <span className="db-row-title">Activity log</span>
+        <Chip kind="plain">{log.split("\n").filter(Boolean).length} entries</Chip>
+        <ChevronDown size={14} className="db-chevron" aria-hidden="true" />
+      </summary>
+      <div style={{ display: "grid", gap: 10, padding: "0 12px 12px" }}>
         <div className="db-row-desc">
           LinkedIn and GitHub results, newest first. Edits save automatically. Kept in this browser only, up to{" "}
           {MAX_LOG_BYTES / 1024} KB.

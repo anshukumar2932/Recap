@@ -103,7 +103,7 @@ export default function LinkedInSection({ notify }) {
     : ["", "Not connected"];
 
   return (
-    <section className="db-card db-card-featured" id="linkedin" aria-label="LinkedIn">
+    <section className="db-card" id="linkedin" aria-label="LinkedIn">
       <div className="db-card-head">
         <Megaphone size={16} aria-hidden="true" />
         <h3>LinkedIn</h3>
@@ -196,6 +196,37 @@ export default function LinkedInSection({ notify }) {
 
 
         </div>
+
+      </div>
+
+      {!connected && !isConfigured() && (
+        <div className="db-note warn" style={{ margin: 0 }}>
+          <strong>Setup required:</strong> Create a LinkedIn app at <a href="https://www.linkedin.com/developers/apps" target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>linkedin.com/developers/apps</a>, then add your Client ID and Worker URL to <code>src/linkedin/config.js</code>. See the <code>worker/README.md</code> for complete steps.
+        </div>
+      )}
+
+      {(expired || last?.authError) && (
+        <div className="db-note error" style={{ margin: 0 }} role="alert">
+          LinkedIn session expired. Sign in again to resume.
+        </div>
+      )}
+
+      {last?.status === "error" && !last.authError && (
+        <div className="db-note error" style={{ margin: 0 }} role="alert">{last.error}</div>
+      )}
+
+      {error && <div className="db-note error" style={{ margin: 0 }} role="alert">{error}</div>}
+
+      <div className="db-card-actions">
+        {(!connected || expired || last?.authError) && (
+          <Button variant="primary" icon={Link2} busy={busy} disabled={busy || !isConfigured()} onClick={signIn}>
+            {connected ? "Re-authenticate" : "Connect with LinkedIn"}
+          </Button>
+        )}
+        {connected && (
+          <Button variant="ghost" className="danger" icon={LogOut} onClick={disconnect}>Disconnect</Button>
+        )}
+      </div>
 
         <details className="linkedin-drop">
           <summary>Edit post</summary>
@@ -340,37 +371,6 @@ export default function LinkedInSection({ notify }) {
         </div>
       )}
         </details>
-      </div>
-
-      {!connected && !isConfigured() && (
-        <div className="db-note warn" style={{ margin: 0 }}>
-          <strong>Setup required:</strong> Create a LinkedIn app at <a href="https://www.linkedin.com/developers/apps" target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>linkedin.com/developers/apps</a>, then add your Client ID and Worker URL to <code>src/linkedin/config.js</code>. See the <code>worker/README.md</code> for complete steps.
-        </div>
-      )}
-
-      {(expired || last?.authError) && (
-        <div className="db-note error" style={{ margin: 0 }} role="alert">
-          LinkedIn session expired. Sign in again to resume.
-        </div>
-      )}
-
-      {last?.status === "error" && !last.authError && (
-        <div className="db-note error" style={{ margin: 0 }} role="alert">{last.error}</div>
-      )}
-
-      {error && <div className="db-note error" style={{ margin: 0 }} role="alert">{error}</div>}
-
-      <div className="db-card-actions">
-        {(!connected || expired || last?.authError) && (
-          <Button variant="primary" icon={Link2} busy={busy} disabled={busy || !isConfigured()} onClick={signIn}>
-            {connected ? "Re-authenticate" : "Connect with LinkedIn"}
-          </Button>
-        )}
-        {connected && (
-          <Button variant="ghost" className="danger" icon={LogOut} onClick={disconnect}>Disconnect</Button>
-        )}
-      </div>
-
     </section>
   );
 }

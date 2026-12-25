@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, GitCommitHorizontal, RefreshCw } from "lucide-react";
+import { ChevronDown, ChevronUp, Code, RefreshCw } from "lucide-react";
 
 import { Button, Chip, Dot } from "./ui.jsx";
 import { countStats, isReady } from "./github/store.js";
@@ -48,13 +48,13 @@ export default function GitHubCard({ state, reload }) {
   const authError = !!last?.authError;
   const health = !ready ? "" : last?.status === "error" ? "err" : state.githubAutoSync ? "ok" : "warn";
   const word = !ready ? "" : authError ? "sign in again" : last?.status === "error" ? "error" : state.githubAutoSync ? "synced" : "paused";
-  const Chevron = open ? ChevronDown : ChevronRight;
+  const Chevron = open ? ChevronUp : ChevronDown;
 
   if (!ready) {
     return (
       <section className="pp-card" aria-label="GitHub">
         <div className="pp-row">
-          <span className="pp-tile"><GitCommitHorizontal size={14} aria-hidden="true" /></span>
+          <Code size={14} className="pp-icon" aria-hidden="true" />
           <span className="pp-name">GitHub</span>
         </div>
         <div className="pp-hint">
@@ -69,7 +69,7 @@ export default function GitHubCard({ state, reload }) {
   return (
     <section className="pp-card" aria-label="GitHub">
       <button type="button" className="pp-gh-head" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="pp-tile"><GitCommitHorizontal size={14} aria-hidden="true" /></span>
+        <Code size={14} className="pp-icon" aria-hidden="true" />
         <span className="pp-name" title={state.githubRepo}>{state.githubRepo}</span>
         <span className="pp-right">
           <span className="rc-muted" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>

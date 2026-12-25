@@ -1,17 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { render } from "react-dom";
 import {
-  BarChart3,
-  Check,
+  CheckCircle2,
   ChevronDown,
-  ChevronRight,
-  Clock,
-  Code2,
-  ExternalLink,
-  Flame,
-  GitBranch,
+  ChevronUp,
   Loader2,
-  Play,
   RefreshCw,
   Settings as SettingsIcon,
 } from "lucide-react";
@@ -24,6 +17,7 @@ import { fetchCodeforcesStreak } from "./codeforces";
 import GitHubCard, { timeAgo } from "./GitHubCard";
 import LinkedInCard from "./LinkedInCard";
 import { Button, Chip, Dot } from "./ui.jsx";
+import { SITE_URL } from "./links.js";
 import { getGitHubState, isReady } from "./github/store.js";
 import { getLinkedInState } from "./linkedin/store.js";
 import { fetchLeetCodeSnapshot, getSnapshot, isSnapshotCurrent } from "./leetcode";
@@ -51,11 +45,11 @@ function Checking({ text }) {
 
 function TopicTags({ topicTags }) {
   const [open, setOpen] = useState(false);
-  const Chevron = open ? ChevronDown : ChevronRight;
+  const Chevron = open ? ChevronUp : ChevronDown;
   return (
-    <div>
+    <div className="pp-tags">
       <button type="button" className="pp-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Chevron size={13} aria-hidden="true" /> Topic tags
+        Topic tags <Chevron size={13} aria-hidden="true" />
       </button>
       {open && (
         <div className="pp-chips">
@@ -189,9 +183,10 @@ function Popup() {
 
   return (
     <div className="pp" data-state={state}>
-      <div className="pp-bar" />
       <header className="pp-head">
-        <img className="pp-wordmark" src="/Recap-wordmark.png" alt="Recap" />
+        <a className="pp-logo" href={SITE_URL} target="_blank" rel="noreferrer" title="Open the Recap website">
+          <img src="/Recap-wordmark.png" alt="Recap" />
+        </a>
         <div className="pp-spacer">
           <Button variant="ghost" icon={RefreshCw} onClick={refresh} busy={refreshing} aria-label="Refresh" title="Refresh" />
           <Button icon={SettingsIcon} onClick={openSettings}>Settings</Button>
@@ -200,9 +195,9 @@ function Popup() {
 
       <main className="pp-body">
         {/* LeetCode */}
-        <section className={`pp-card ${status === "Finish" ? "is-done" : status === "NotStart" ? "is-todo" : ""}`} aria-label="LeetCode">
+        <section className="pp-card" aria-label="LeetCode">
           <div className="pp-row">
-            <span className="pp-tile"><Code2 size={14} aria-hidden="true" /></span>
+            <Dot kind={status === "Finish" ? "ok" : status === "NotStart" ? "err" : ""} />
             <span className="pp-name">
               {userName ? (
                 <a href={`https://leetcode.com/${userName}`} target="_blank" rel="noreferrer">{userName}</a>
@@ -210,12 +205,9 @@ function Popup() {
                 "LeetCode"
               )}
             </span>
-            {userName && <Dot kind="ok" />}
             <span className="pp-right">
               {streak !== null && (
-                <Chip kind={status === "Finish" ? "green" : status === "NotStart" ? "red" : "amber"}>
-                  <Flame size={11} aria-hidden="true" /> {streak}d streak
-                </Chip>
+                <Chip kind={status === "Finish" ? "green" : status === "NotStart" ? "red" : "amber"}>{streak}d streak</Chip>
               )}
             </span>
           </div>
@@ -227,51 +219,46 @@ function Popup() {
             </div>
           )}
 
-          <div className="pp-inset">
-            {challenge && status !== "Error" && (
-              <div className="pp-problem">
-                {challenge.frontendId && <span className="num">#{challenge.frontendId}</span>}
-                <a className="title" href={challenge.link} target="_blank" rel="noreferrer" title={challenge.title}>
-                  {challenge.title}
-                </a>
-                <Chip kind={challenge.difficulty.toLowerCase()}>{challenge.difficulty}</Chip>
-              </div>
-            )}
-            <div className="pp-state">
-              {status === "Loading" && <Checking text="Checking today's challenge…" />}
-              {status === "Finish" && <span className="rc-ok"><Check size={13} aria-hidden="true" /> Daily solved</span>}
-              {status === "NotStart" && <span className="rc-err"><Dot kind="err" /> Not solved yet</span>}
-              {status === "Error" && <span className="rc-err"><Dot kind="err" /> Couldn't load today's challenge</span>}
-              {nextCheck !== null && status !== "Loading" && (
-                <span className="rc-muted">
-                  <Clock size={12} aria-hidden="true" />
-                  {nextCheck === "off" ? "Reminders off" : `Next check in ${formatIn(nextCheck)}`}
-                </span>
-              )}
+          {challenge && status !== "Error" && (
+            <div className="pp-inset pp-problem">
+              <a className="title" href={challenge.link} target="_blank" rel="noreferrer" title={challenge.title}>
+                {challenge.frontendId && `#${challenge.frontendId} `}
+                {challenge.title}
+              </a>
+              <Chip kind={challenge.difficulty.toLowerCase()}>{challenge.difficulty}</Chip>
             </div>
+          )}
+          <div className="pp-state">
+            {status === "Loading" && <Checking text="Checking today's challenge…" />}
+            {status === "Finish" && <span className="rc-ok"><CheckCircle2 size={13} aria-hidden="true" /> Daily solved</span>}
+            {status === "NotStart" && <span className="rc-err">Not solved yet</span>}
+            {status === "Error" && <span className="rc-err">Couldn't load today's challenge</span>}
+            {nextCheck !== null && status !== "Loading" && (
+              <span className="rc-muted">{nextCheck === "off" ? "Reminders off" : `Next check in ${formatIn(nextCheck)}`}</span>
+            )}
           </div>
-          {status === "NotStart" && challenge && <TopicTags topicTags={challenge.topicTags} />}
+          {challenge && status !== "Error" && <TopicTags topicTags={challenge.topicTags} />}
         </section>
 
         {/* Codeforces */}
-        <section className={`pp-card ${cfStreak ? (cfStreak.solvedToday ? "is-done" : "is-todo") : ""}`} aria-label="Codeforces">
+        <section className="pp-card" aria-label="Codeforces">
           <div className="pp-row">
-            <span className="pp-tile"><BarChart3 size={14} aria-hidden="true" /></span>
+            <Dot kind={cfStreak ? (cfStreak.solvedToday ? "ok" : "err") : ""} />
             <span className="pp-name">
               {cfHandle ? (
-                <a href={`https://codeforces.com/profile/${cfHandle}`} target="_blank" rel="noreferrer">
-                  {cfHandle} <ExternalLink size={11} aria-hidden="true" />
-                </a>
+                <a href={`https://codeforces.com/profile/${cfHandle}`} target="_blank" rel="noreferrer">{cfHandle}</a>
               ) : (
                 "Codeforces"
               )}
             </span>
+            {cfStreak && <Chip kind={cfStreak.solvedToday ? "green" : "red"}>{cfStreak.streak}d streak</Chip>}
             <span className="pp-right">
               {cfStreak && (
-                <Chip kind={cfStreak.solvedToday ? "green" : "red"}>
-                  <Flame size={11} aria-hidden="true" /> {cfStreak.streak}d streak
-                </Chip>
+                <span className={cfStreak.solvedToday ? "rc-muted" : "rc-err"}>
+                  {cfStreak.solvedToday ? "Solved today" : "Not solved today"}
+                </span>
               )}
+              {cfHandle && !cfStreak && !cfError && <Checking text="Checking…" />}
             </span>
           </div>
           {cfHandle === "" && (
@@ -281,23 +268,7 @@ function Popup() {
               to track your streak.
             </div>
           )}
-          {cfHandle && !cfStreak && !cfError && <div className="pp-inset"><Checking text="Checking submissions…" /></div>}
-          {cfStreak && (
-            <div className="pp-inset">
-              <div className="pp-state">
-                {cfStreak.solvedToday ? (
-                  <span className="rc-ok"><Check size={13} aria-hidden="true" /> Solved today</span>
-                ) : (
-                  <span className="rc-err"><Dot kind="err" /> No accepted submission today</span>
-                )}
-              </div>
-            </div>
-          )}
-          {cfError && (
-            <div className="pp-inset">
-              <span className="rc-err"><Dot kind="err" /> Codeforces unavailable. Check the handle in Settings.</span>
-            </div>
-          )}
+          {cfError && <div className="pp-hint rc-err">Codeforces unavailable. Check the handle in Settings.</div>}
         </section>
 
         {/* GitHub */}
@@ -308,16 +279,16 @@ function Popup() {
 
         <div className="pp-actions">
           <a
-            className="rc-btn"
+            className="rc-btn primary"
             href={challenge ? challenge.link : "https://leetcode.com/problemset/"}
             target="_blank"
             rel="noreferrer"
           >
-            <Play size={13} aria-hidden="true" /> {status === "Finish" ? "Open today's problem" : "Solve today's problem"}
+            {status === "Finish" ? "Open today's problem" : "Solve today's problem"}
           </a>
           {ready ? (
             <a className="rc-btn" href={`https://github.com/${gh.githubRepo}`} target="_blank" rel="noreferrer">
-              <GitBranch size={13} aria-hidden="true" /> Open repository
+              Open repository
             </a>
           ) : (
             <Button icon={SettingsIcon} onClick={openSettings}>Connect GitHub</Button>

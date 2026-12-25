@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, Megaphone, RefreshCw } from "lucide-react";
+import { ChevronDown, ChevronUp, Share2, RefreshCw } from "lucide-react";
 
 import { Button, Chip, Dot } from "./ui.jsx";
 import { getLinkedInState, isConnected, isExpired } from "./linkedin/store.js";
@@ -93,13 +93,13 @@ export default function LinkedInCard({ state, reload }) {
   const authError = !!last?.authError;
   const health = !connected ? "" : expired ? "err" : state.linkedinAutoPost ? "ok" : "warn";
   const word = !connected ? "" : expired ? "sign in again" : state.linkedinAutoPost ? "auto-posting" : "paused";
-  const Chevron = open ? ChevronDown : ChevronRight;
+  const Chevron = open ? ChevronUp : ChevronDown;
 
   if (!connected) {
     return (
       <section className="pp-card" aria-label="LinkedIn">
         <div className="pp-row">
-          <span className="pp-tile"><Megaphone size={14} aria-hidden="true" /></span>
+          <Share2 size={14} className="pp-icon" aria-hidden="true" />
           <span className="pp-name">LinkedIn</span>
         </div>
         <div className="pp-hint">
@@ -114,8 +114,8 @@ export default function LinkedInCard({ state, reload }) {
   return (
     <section className="pp-card" aria-label="LinkedIn">
       <button type="button" className="pp-gh-head" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="pp-tile"><Megaphone size={14} aria-hidden="true" /></span>
-        <span className="pp-name">{state.linkedinName || "LinkedIn"}</span>
+        <Share2 size={14} className="pp-icon" aria-hidden="true" />
+        <span className="pp-name" title={state.linkedinName}>LinkedIn</span>
         <span className="pp-right">
           <span className="rc-muted" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
             <Dot kind={health} /> {word}

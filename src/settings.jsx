@@ -5,6 +5,7 @@ import {
   BarChart3,
   Check,
   Code2,
+  Coffee,
   ExternalLink,
   Heart,
   Info,
@@ -201,9 +202,10 @@ function Settings() {
     <div className="db">
       <aside className="db-side">
         <div className="db-brand">
-          <img src="/Recap-wordmark.png" alt="Recap" />
+          <a href={SITE_URL} target="_blank" rel="noreferrer" title="Open the Recap website">
+            <img src="/Recap-wordmark.png" alt="Recap" />
+          </a>
         </div>
-        <div className="rc-label db-nav-label">Settings</div>
         <nav className="db-nav" aria-label="Settings sections">
           {NAV.map(({ id, label, icon: Icon }) => (
             <a key={id} href={`#${id}`} aria-current={active === id} onClick={() => setActive(id)}>
@@ -212,32 +214,28 @@ function Settings() {
           ))}
         </nav>
         <div className="db-side-foot">
-          <span><Dot kind="ok" /> Saved automatically</span>
-          <span>v{version}</span>
+          <span>Saved automatically, v{version}</span>
         </div>
       </aside>
 
       <main className="db-main">
-        <div className="db-crumbs">
-          <span>Recap / Settings</span>
-          <span className="db-saved"><Dot kind="ok" /> Changes apply immediately</span>
-        </div>
-        <h1 className="db-title">Settings</h1>
-        <p className="db-sub">Reminders, connected accounts and appearance. Everything is stored in this browser only.</p>
+        <header className="db-header">
+          <div className="db-crumbs">Recap / <b>Settings</b></div>
+          <h1 className="db-title">Settings</h1>
+        </header>
 
         <section className="db-section" id="general" aria-labelledby="general-t">
           <div className="db-section-head">
             <h2 id="general-t"><span>01</span> General</h2>
-            <span className="rc-label">Reminders</span>
           </div>
-          <div className="db-panel">
+          <div className="db-split">
             <Row title="Daily reminders" description="Master switch for every reminder.">
               <Switch id="remindersEnabled" label="Daily reminders" checked={settings.remindersEnabled} onChange={(v) => update({ remindersEnabled: v })} />
             </Row>
-            <Row title="Desktop notifications" description="Show a Chrome notification. Turn off to keep tracking without pop-ups.">
+            <Row title="Desktop notifications" description="Show a Chrome notification.">
               <Switch id="notificationsEnabled" label="Desktop notifications" checked={settings.notificationsEnabled} onChange={(v) => update({ notificationsEnabled: v })} />
             </Row>
-            <Row title="First check of the day" description={`Your time zone: ${USER_TZ}. Stored as UTC.`}>
+            <Row title="First check of the day" description={`Your time zone: ${USER_TZ}`}>
               <input
                 id="dailyTime"
                 className="rc-input"
@@ -249,7 +247,7 @@ function Settings() {
               />
               <Chip kind="plain">= {pad(settings.dailyCheckHourUTC)}:{pad(settings.dailyCheckMinuteUTC)} UTC</Chip>
             </Row>
-            <Row title="Retry interval" description="While today's challenge is unsolved, check again this often. Checks stop once it's done.">
+            <Row title="Retry interval" description="How often to check until today's is solved.">
               <Segmented
                 label="Retry interval"
                 value={settings.retryInterval}
@@ -269,7 +267,6 @@ function Settings() {
         <section className="db-section" id="integrations" aria-labelledby="integrations-t">
           <div className="db-section-head">
             <h2 id="integrations-t"><span>02</span> Integrations</h2>
-            <span className="rc-label">Platforms</span>
           </div>
           <div className="db-grid">
             <section className="db-card" aria-label="LeetCode">
@@ -377,7 +374,6 @@ function Settings() {
         <section className="db-section" id="logs" aria-labelledby="logs-t">
           <div className="db-section-head">
             <h2 id="logs-t"><span>04</span> Logs</h2>
-            <span className="rc-label">Activity</span>
           </div>
           <LogsSection notify={notify} />
         </section>
@@ -385,12 +381,11 @@ function Settings() {
         <section className="db-section" id="about" aria-labelledby="about-t">
           <div className="db-section-head">
             <h2 id="about-t"><span>05</span> About</h2>
-            <span className="rc-label">v{version}</span>
           </div>
           <div className="db-about">
             <div className="db-panel">
-              <Row title="Recap" description="LeetCode and Codeforces reminders, streaks and GitHub sync. Free and open source (MIT).">
-                <Chip>v{version}</Chip>
+              <Row title="Recap extension" description={`v${version}, Manifest V3, stored in this browser`}>
+                <a className="rc-btn" href={`${REPO_URL}/releases`} target="_blank" rel="noreferrer">Changelog</a>
               </Row>
               <div className="db-links">
                 <a href={SITE_URL} target="_blank" rel="noreferrer">Website <ExternalLink size={11} aria-hidden="true" /></a>
