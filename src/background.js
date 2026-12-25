@@ -317,8 +317,28 @@ async function runSubmission(submissionId, manual) {
 const AUTH_NUDGE_KEY = "linkedinAuthNudgeAt";
 
 async function notifyLinkedIn(result, settings) {
-  const outcome = result.pending ? "waiting for your confirmation" : result.status;
-  await addLog(`LinkedIn ${outcome}: ${[result.problem, result.error || result.reason].filter(Boolean).join(" - ")}`);
+  // Format the log message more clearly
+  let logMessage = `LinkedIn ${result.status}`;
+  
+  if (result.pending) {
+    logMessage = "LinkedIn waiting for your confirmation";
+  } else if (result.status === "skipped") {
+    // Only show problem name for certain skip reasons, not all of them
+    if (result.reason === "Not an accepted submission" || result.reason === "Already posted") {
+      logMessage = `LinkedIn skipped: ${result.reason}`;
+    } else {
+      logMessage = `LinkedIn skipped: ${result.reason}`;
+    }
+  } else if (result.status === "error" || result.status === "queued") {
+    logMessage = `LinkedIn ${result.status}`;
+    if (result.problem) logMessage += `: ${result.problem}`;
+    if (result.error) logMessage += ` - ${result.error}`;
+  } else if (result.status === "ok") {
+    logMessage = `LinkedIn ok`;
+    if (result.problem) logMessage += `: ${result.problem}`;
+  }
+  
+  await addLog(logMessage);
   if (result.pending) {
     await createNotification("linkedin-confirm", {
       type: "basic",

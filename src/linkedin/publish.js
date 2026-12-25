@@ -17,8 +17,26 @@ const PROBLEM_WINDOW_MS = 24 * 60 * 60 * 1000; // one post per problem per day
 const QUEUE_MAX_AGE_MS = 6 * 60 * 60 * 1000; // "solved today" goes stale
 const MAX_ATTEMPTS = 4;
 const BACKOFF_MINUTES = [5, 15, 60];
-const noScreenshot = (reason) =>
-  `Not posted: the screenshot couldn't be taken${reason ? ` because ${reason}` : ""}. Keep the LeetCode problem tab in front and try Post from the popup.`;
+const noScreenshot = (reason) => {
+  if (!reason) return "Screenshot failed: please try again.";
+  
+  // Make error messages clearer and more actionable
+  if (reason.includes("the tab in front was on")) {
+    return "Screenshot failed: keep the LeetCode problem tab active when you post.";
+  }
+  if (reason.includes("Chrome refused")) {
+    return "Screenshot permission needed: turn off and back on \"Attach a screenshot\" in Settings.";
+  }
+  if (reason.includes("not a LeetCode")) {
+    return "Not posted: you must have a LeetCode problem page open to attach a screenshot.";
+  }
+  if (reason.includes("no active tab")) {
+    return "Screenshot failed: please open the LeetCode problem page and try again.";
+  }
+  
+  // Fallback for unexpected errors
+  return `Screenshot failed: ${reason}.`;
+};
 
 const hostOf = (url) => {
   try {
@@ -57,10 +75,13 @@ export async function captureProblemTab(onFail = () => {}) {
     }
   } catch (e) {
     const message = e?.message || String(e);
-    const hint = /all_urls|activeTab|permission/i.test(message)
-      ? " (turn \"Attach a screenshot\" off and on again in Settings to grant access)"
-      : "";
-    onFail(`Chrome refused: ${message.replace(/\.$/, "")}${hint}`);
+    const isPermissionError = /all_urls|activeTab|permission/i.test(message);
+    
+    if (isPermissionError) {
+      onFail("Chrome refused: turn off and back on \"Attach a screenshot\" in Settings to grant permission");
+    } else {
+      onFail(message.replace(/\.$/, ""));
+    }
     return "";
   }
 }
