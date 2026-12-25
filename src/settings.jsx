@@ -10,10 +10,7 @@ import {
   Info,
   Palette,
   Plug,
-<<<<<<< HEAD
   ScrollText,
-=======
->>>>>>> origin/main
   SlidersHorizontal,
 } from "lucide-react";
 
@@ -22,10 +19,7 @@ import "./dashboard.css";
 import { applyTheme, initTheme } from "./theme.js";
 import GitHubSection from "./GitHubSection.jsx";
 import LinkedInSection from "./LinkedInSection.jsx";
-<<<<<<< HEAD
 import LogsSection from "./LogsSection.jsx";
-=======
->>>>>>> origin/main
 import { Button, Chip, Dot, Segmented, Switch } from "./ui.jsx";
 import { getSnapshot } from "./leetcode.js";
 import { PRIVACY_URL, REPO_URL, SITE_URL, SUPPORT_URL, TERMS_URL } from "./links.js";
@@ -138,10 +132,7 @@ const NAV = [
   { id: "general", label: "General", icon: SlidersHorizontal },
   { id: "integrations", label: "Integrations", icon: Plug },
   { id: "appearance", label: "Appearance", icon: Palette },
-<<<<<<< HEAD
   { id: "logs", label: "Logs", icon: ScrollText },
-=======
->>>>>>> origin/main
   { id: "about", label: "About", icon: Info },
 ];
 
@@ -383,7 +374,6 @@ function Settings() {
           </div>
         </section>
 
-<<<<<<< HEAD
         <section className="db-section" id="logs" aria-labelledby="logs-t">
           <div className="db-section-head">
             <h2 id="logs-t"><span>04</span> Logs</h2>
@@ -395,11 +385,6 @@ function Settings() {
         <section className="db-section" id="about" aria-labelledby="about-t">
           <div className="db-section-head">
             <h2 id="about-t"><span>05</span> About</h2>
-=======
-        <section className="db-section" id="about" aria-labelledby="about-t">
-          <div className="db-section-head">
-            <h2 id="about-t"><span>04</span> About</h2>
->>>>>>> origin/main
             <span className="rc-label">v{version}</span>
           </div>
           <div className="db-about">

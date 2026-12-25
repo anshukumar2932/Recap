@@ -147,3 +147,6 @@ Algo_Understanding_using_LLM_Finetuning.md
 worker/*.before-storage-fix
 wrangler.toml.backup
 *.patch
+
+# release zips
+release/

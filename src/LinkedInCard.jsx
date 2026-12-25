@@ -77,11 +77,7 @@ export default function LinkedInCard({ state, reload }) {
     if (result?.status === "ok") {
       const screenshotInfo = result.screenshotCaptured 
         ? " Screenshot attached."
-<<<<<<< HEAD
         : "";
-=======
-        : " (Screenshot not captured - check permissions)";
->>>>>>> origin/main
       setMessage({ kind: "success", text: `Posted "${result.problem}" to LinkedIn.${screenshotInfo}` });
     } else if (result?.status === "error") {
       setMessage({ kind: "danger", text: result.error });

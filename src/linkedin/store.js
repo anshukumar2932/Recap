@@ -6,11 +6,7 @@ export const DEFAULT_TEMPLATE = [
   "Language: {{language}}",
   "Solution: {{repoUrl}}",
   "Synced automatically with Recap, an open-source Chrome extension: {{siteUrl}}",
-<<<<<<< HEAD
   "#LeetCode #DSA #CodingInterview #ProblemSolving #CodingJourney",
-=======
-  "#LeetCode #DSA #CodingJourney",
->>>>>>> origin/main
 ].join("\n");
 
 const DEFAULTS = {
