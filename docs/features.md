@@ -1,8 +1,8 @@
-# Recap v1.1.0 Features
+# Recap v1.2.0 Features
 
 ## GitHub Solution Sync
 
-Recap v1.1.0 automatically commits your accepted LeetCode solutions to your GitHub repository. Every commit includes:
+Recap v1.2.0 automatically commits your accepted LeetCode solutions to your GitHub repository. Every commit includes:
 
 - **Your solution code** in the language you submitted (Python, Java, C++, JavaScript, etc.)
 - **Problem README** with difficulty level, topic tags, problem statement link, and your performance metrics

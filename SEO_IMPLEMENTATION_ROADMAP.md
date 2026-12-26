@@ -1,4 +1,4 @@
-# SEO Implementation Roadmap – Recap v1.1.0
+# SEO Implementation Roadmap – Recap v1.2.0
 
 **Document:** Implementation guide for the 1,000-phrase, 20-page SEO strategy  
 **Created:** December 22, 2026  

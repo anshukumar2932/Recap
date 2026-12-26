@@ -32,7 +32,7 @@
       "schema": ["SoftwareApplication", "WebSite", "FAQPage", "BreadcrumbList", "Organization"],
       "internalLinksTo": 20,
       "targetWordCount": "2500-3000",
-      "cta": "Install Recap v1.1.0",
+      "cta": "Install Recap v1.2.0",
       "phase": 1
     },
     {
@@ -105,7 +105,7 @@
       "url": "/leetcode-github/",
       "type": "feature",
       "primaryKeyword": "LeetCode GitHub sync",
-      "title": "LeetCode to GitHub Sync – Automatically Push Solutions | Recap v1.1.0",
+      "title": "LeetCode to GitHub Sync – Automatically Push Solutions | Recap v1.2.0",
       "metaDescription": "Automatically sync accepted LeetCode solutions to GitHub with one-time setup. Recap commits your code, generates README, and builds your coding portfolio without manual effort.",
       "h1": "Automatically Sync LeetCode Solutions to GitHub",
       "canonical": "https://recap-streak.vercel.app/leetcode-github/",

@@ -1,4 +1,4 @@
-# Troubleshooting Recap v1.1.0
+# Troubleshooting Recap v1.2.0
 
 ## General Issues
 

@@ -12,7 +12,7 @@ Coming Soon !!!
 
 ## Option 2: Download a GitHub release
 
-1. Download `Recap-v1.1.0.zip` (or newer) from [GitHub Releases](https://github.com/anshukumar2932/Recap/releases/latest).
+1. Download `Recap-v1.2.0.zip` (or newer) from [GitHub Releases](https://github.com/anshukumar2932/Recap/releases/latest).
 2. Unzip it to a folder.
 3. Open `chrome://extensions` and enable Developer mode.
 4. Click Load unpacked and select the folder that contains `manifest.json` (if the zip unpacks into a `dist` folder, select that).

@@ -8,6 +8,17 @@ Recap is a free, open-source Chrome extension that reminds you to solve the Leet
 
 ![Recap Chrome extension popup in light and dark themes showing today's LeetCode Daily Challenge solved, a 162 day streak, and GitHub sync status](assets/readme-hero.png)
 
+<!-- release:start -->
+## What's new in v1.2.0
+
+- **Logs** in Settings: LinkedIn and GitHub results in plain text, kept in your browser only (up to 5 KB), with Copy and Clear.
+- More hashtags in the default LinkedIn post template. Edited templates are not changed.
+- A failed LinkedIn screenshot now says why, and Chrome's capture is retried once.
+- Removed a misleading "check permissions" note after posts without a screenshot.
+
+[Download v1.2.0](https://github.com/anshukumar2932/Recap/releases/download/v1.2.0/Recap-v1.2.0.zip) | [Full release notes](RELEASE_NOTES_1.2.0.md)
+<!-- release:end -->
+
 ## Why use Recap
 
 The LeetCode Daily Challenge changes every day, and one forgotten day breaks your streak. Recap checks your LeetCode account at the time you choose and keeps reminding you at the interval you choose until the challenge is solved. When you do solve it, the reminders stop and your solution is saved to GitHub, so your practice builds a portfolio without any copy and paste.

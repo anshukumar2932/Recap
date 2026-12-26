@@ -53,7 +53,7 @@ This specification defines SEO metadata, structured data, internal linking strat
 **Internal Links From:** N/A (this is entry point)  
 **Internal Links To:** 15–20 strategic links to all major feature pages
 
-**Suggested CTA:** "Install Recap v1.1.0" (high conversion, top of fold)
+**Suggested CTA:** "Install Recap v1.2.0" (high conversion, top of fold)
 
 ---
 
@@ -145,7 +145,7 @@ This specification defines SEO metadata, structured data, internal linking strat
 
 | Element | Value |
 |---------|-------|
-| **Title** | LeetCode to GitHub Sync – Automatically Push Solutions \| Recap v1.1.0 |
+| **Title** | LeetCode to GitHub Sync – Automatically Push Solutions \| Recap v1.2.0 |
 | **Meta Description** | Automatically sync accepted LeetCode solutions to GitHub with one-time setup. Recap commits your code, generates README, and builds your coding portfolio without manual effort. |
 | **H1** | Automatically Sync LeetCode Solutions to GitHub |
 | **Canonical** | https://recap-streak.vercel.app/leetcode-github/ |

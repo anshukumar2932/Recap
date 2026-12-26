@@ -1,4 +1,4 @@
-# Recap v1.1.0 Architecture: GitHub Sync, Manifest V3, and Multi-Platform Streaks
+# Recap v1.2.0 Architecture: GitHub Sync, Manifest V3, and Multi-Platform Streaks
 
 Recap is a Manifest V3 Chrome extension built with React, Chrome APIs, Webpack, and Babel. It syncs LeetCode solutions to GitHub, tracks streaks across LeetCode and Codeforces, and delivers smart daily reminders.
 
