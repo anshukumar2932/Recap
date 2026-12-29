@@ -345,20 +345,19 @@ function head({ title, description, keywords, canonicalPath, ogType, blocks }) {
     ${blocks.map(jsonBlock).join("\n    ")}
     <link rel="stylesheet" href="../assets/style.css">
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff27040f640f4f04bc47ea9a1eae0f90"}'></script><!-- End Cloudflare Web Analytics -->
-    <script src="../assets/site-url.js"></script>
 </head>`;
 }
 
 function nav() {
     return `<header>
         <div class="container narrow nav">
-            <a class="brand" href="../index.html">Recap</a>
+            <a class="brand" href="../">Recap</a>
             <nav class="nav-links" aria-label="Main navigation">
-                <a href="../index.html">Home</a>
-                <a href="../installation.html">Install</a>
-                <a href="../troubleshooting.html">Troubleshooting</a>
-                <a href="index.html">Blog</a>
-                <a href="../index.html#faq">FAQ</a>
+                <a href="../">Home</a>
+                <a href="../installation">Install</a>
+                <a href="../troubleshooting">Troubleshooting</a>
+                <a href="./">Blog</a>
+                <a href="../#faq">FAQ</a>
                 <a href="https://github.com/anshukumar2932/Recap">GitHub</a>
             </nav>
         </div>
@@ -369,12 +368,12 @@ function footer() {
     return `<footer class="site-footer">
         <div class="container narrow">
             <nav class="footer-nav" aria-label="Footer navigation">
-                <a href="../index.html">Recap</a>
-                <a href="../installation.html">Installation</a>
-                <a href="../troubleshooting.html">Troubleshooting</a>
-                <a href="index.html">Blog</a>
-                <a href="../privacy.html">Privacy</a>
-                <a href="../terms.html">Terms</a>
+                <a href="../">Recap</a>
+                <a href="../installation">Installation</a>
+                <a href="../troubleshooting">Troubleshooting</a>
+                <a href="./">Blog</a>
+                <a href="../privacy">Privacy</a>
+                <a href="../terms">Terms</a>
                 <a href="https://github.com/anshukumar2932/Recap">GitHub</a>
             </nav>
             <p class="footer-description">Recap is a free, open-source Chrome extension for LeetCode reminders and streak tracking.</p>
@@ -390,7 +389,7 @@ function breadcrumb(items) {
 }
 
 function articlePage(post) {
-    const canonicalPath = `blog/${post.slug}.html`;
+    const canonicalPath = `blog/${post.slug}`;
     const canonical = fallback + canonicalPath;
     const structured = [
         {
@@ -416,7 +415,7 @@ function articlePage(post) {
                     "@id": `${canonical}#breadcrumb`,
                     "itemListElement": [
                         { "@type": "ListItem", "position": 1, "name": "Recap", "item": fallback },
-                        { "@type": "ListItem", "position": 2, "name": "Blog", "item": `${fallback}blog/index.html` },
+                        { "@type": "ListItem", "position": 2, "name": "Blog", "item": `${fallback}blog/` },
                         { "@type": "ListItem", "position": 3, "name": post.title, "item": canonical }
                     ]
                 }
@@ -440,7 +439,7 @@ function articlePage(post) {
     ${nav()}
     <main id="main-content">
         <div class="container narrow">
-            ${breadcrumb([{ name: "Recap", href: "../index.html" }, { name: "Blog", href: "index.html" }, { name: post.cluster }])}
+            ${breadcrumb([{ name: "Recap", href: "../" }, { name: "Blog", href: "./" }, { name: post.cluster }])}
             <article class="prose">
                 <p class="eyebrow">Recap blog · ${escapeHtml(post.cluster)}</p>
                 <h1>${escapeHtml(post.title)}</h1>
@@ -455,8 +454,8 @@ function articlePage(post) {
                     </div>
                 </section>
 
-                <p><a class="button button-primary" href="../installation.html">Install Recap</a></p>
-                <p><a href="index.html">← Back to all articles</a></p>
+                <p><a class="button button-primary" href="../installation">Install Recap</a></p>
+                <p><a href="./">← Back to all articles</a></p>
             </article>
         </div>
     </main>
@@ -471,7 +470,7 @@ function indexPage() {
     const title = "Recap Blog – LeetCode Reminders, Streaks and Coding Habits";
     const description = "Practical guides to LeetCode reminders, streak tracking, Codeforces consistency and daily coding habits from the Recap Chrome extension.";
     const keywords = "leetcode reminder, leetcode streak tracker, codeforces streak tracker, coding habit tracker, daily coding reminder";
-    const canonicalPath = "blog/index.html";
+    const canonicalPath = "blog/";
     const canonical = fallback + canonicalPath;
     const structured = [
         {
@@ -491,7 +490,7 @@ function indexPage() {
                     "itemListElement": posts.map((post, index) => ({
                         "@type": "ListItem",
                         "position": index + 1,
-                        "url": `${fallback}blog/${post.slug}.html`,
+                        "url": `${fallback}blog/${post.slug}`,
                         "name": post.title
                     }))
                 },
@@ -508,9 +507,9 @@ function indexPage() {
     ];
 
     const cards = posts.map((post) => `<article class="feature">
-                        <h3><a href="${post.slug}.html">${escapeHtml(post.title)}</a></h3>
+                        <h3><a href="${post.slug}">${escapeHtml(post.title)}</a></h3>
                         <p>${escapeHtml(post.description)}</p>
-                        <p><a href="${post.slug}.html">Read article →</a></p>
+                        <p><a href="${post.slug}">Read article →</a></p>
                     </article>`).join("\n                    ");
 
     return `${head({ title, description, keywords, canonicalPath, ogType: "website", blocks: structured })}
@@ -519,7 +518,7 @@ function indexPage() {
     ${nav()}
     <main id="main-content">
         <div class="container narrow">
-            ${breadcrumb([{ name: "Recap", href: "../index.html" }, { name: "Blog" }])}
+            ${breadcrumb([{ name: "Recap", href: "../" }, { name: "Blog" }])}
             <section class="section-heading">
                 <p class="eyebrow">Recap blog</p>
                 <h1>Guides for consistent coding practice</h1>
@@ -540,6 +539,6 @@ function indexPage() {
 mkdirSync(new URL("../docs/blog/", import.meta.url), { recursive: true });
 writeFileSync(new URL("../docs/blog/index.html", import.meta.url), indexPage());
 for (const post of posts) {
-    writeFileSync(new URL(`../docs/blog/${post.slug}.html`, import.meta.url), articlePage(post));
+    writeFileSync(new URL(`../docs/blog/${post.slug}`, import.meta.url), articlePage(post));
 }
 console.log(`Generated blog index and ${posts.length} articles.`);

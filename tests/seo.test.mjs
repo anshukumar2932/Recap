@@ -168,17 +168,17 @@ test("SEO: blog articles are linked from the index and site navigation", () => {
     assert.ok(blogFiles.length >= 8);
 
     for (const file of blogFiles) {
-        assert.ok(blogIndex.includes(`href="${file.replace(".html", "")}.html"`), file);
+        assert.ok(blogIndex.includes(`href="${file.replace(".html", "")}"`), file);
         assert.ok(paths.includes(`blog/${file}`), file);
     }
 
     for (const page of ["index.html", "installation.html", "troubleshooting.html", "privacy.html", "terms.html"]) {
-        assert.match(read(page), /href="blog\/index\.html"/, page);
+        assert.match(read(page), /href="blog\/"/, page);
     }
 
     for (const page of paths.filter((path) => path.startsWith("blog/"))) {
-        assert.match(read(page), /href="\.\.\/index\.html"/, page);
-        assert.match(read(page), /href="(\.\.\/blog\/)?index\.html"/, page);
+        assert.match(read(page), /href="\.\.\/"/, page);
+        assert.match(read(page), /href="(\.\/|\.\.\/blog\/)"/, page);
     }
 });
 
